@@ -121,13 +121,15 @@
       consoleEl.appendChild(strips);
       container.appendChild(consoleEl);
 
+      // Scale only when the container has a size; #app is display:none during build, so an early call would be scale(0).
       function scale() {
         const parent = container;
+        if (!parent.clientWidth || !parent.clientHeight) return;
         const scale = Math.min(parent.clientWidth / QL1_CONFIG.width, parent.clientHeight / QL1_CONFIG.height, 1);
         consoleEl.style.transform = `scale(${scale})`;
       }
-      scale();
       window.addEventListener('resize', scale);
+      return scale;
     }
 
     async function init() {
@@ -137,7 +139,7 @@
 
         setProgress(50, 'Baue QL1 Oberfläche...');
         const container = document.getElementById('console-container');
-        buildQL1(container);
+        const scaleQL1 = buildQL1(container);
 
         setProgress(80, 'Lade Tutorials...');
         const list = document.getElementById('tutorial-list');
@@ -154,6 +156,7 @@
 
         document.getElementById('loading-overlay').style.display = 'none';
         document.getElementById('app').style.display = 'flex';
+        scaleQL1();
       } catch (e) {
         setProgress(0, 'Fehler: ' + e.message);
       }

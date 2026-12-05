@@ -1,0 +1,179 @@
+/*
+ * tutorial.css – Tutorial-System: Highlight auf der Konsole, Fenster im
+ * Touchscreen (VIRTUAL RACK …) und Chat-Panel mit Schrittkarte.
+ * Highlight-Farbe/-Puls kommen als CSS-Variablen aus js/tutorials/config.js.
+ */
+:root {
+  /* Standardwerte; werden von highlighter.js aus HIGHLIGHT überschrieben. */
+  --tut-highlight-color: #ff2d2d;
+  --tut-highlight-width: 2px;
+  --tut-highlight-offset: 1px;
+  --tut-highlight-glow: 10px;
+  --tut-highlight-pulse: 1100ms;
+  /* Chat-Panel */
+  --tut-panel-width: 320px;
+  /* Gleiche Höhe wie bisher (app.css), damit die Konsole nicht kleiner wird. */
+  --tut-panel-mobile-max-height: var(--tutorial-panel-mobile-max-height);
+  --tut-msg-user: #12415a;
+  --tut-msg-bot: #242424;
+  --tut-msg-system: transparent;
+  --tut-radius: 10px;
+}
+
+/* ---------- Highlight (sitzt direkt am Element in der skalierten Konsole) ---------- */
+.tut-highlight {
+  outline: var(--tut-highlight-width) solid var(--tut-highlight-color) !important;
+  outline-offset: var(--tut-highlight-offset);
+  animation: tut-pulse var(--tut-highlight-pulse) ease-in-out infinite;
+  z-index: 60 !important;
+  cursor: pointer;
+}
+@keyframes tut-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tut-highlight-color) 85%, transparent); }
+  50% { box-shadow: 0 0 var(--tut-highlight-glow) calc(var(--tut-highlight-glow) / 2) color-mix(in srgb, var(--tut-highlight-color) 55%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-highlight { animation: none; box-shadow: 0 0 0 calc(var(--tut-highlight-width) * 2) color-mix(in srgb, var(--tut-highlight-color) 40%, transparent); }
+}
+
+/* ---------- Fenster im Touchscreen (Konsolen-Designpixel, Schrift wie .ql1-screen) ---------- */
+.tut-sw {
+  flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  background: #202326; border: 1px solid #6b7177; border-radius: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+.tut-sw__title { background: #3b4046; color: #fff; font-weight: 700; padding: 2px 4px; letter-spacing: 0.04em; }
+.tut-sw__body { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 3px; min-height: 0; }
+.tut-sw__btn {
+  font: inherit; font-size: 5px; font-weight: 700; color: var(--screen-text);
+  background: var(--screen-panel); border: 1px solid var(--screen-line); border-radius: 2px;
+  padding: 2px 2px; min-height: 12px; cursor: pointer; touch-action: manipulation;
+}
+.tut-sw__btn.is-active { background: #c9ccd0; color: #222; }
+.tut-sw__btn.is-primary { background: #2c5f8a; color: #fff; }
+.tut-sw__btn.is-wide { flex: 1; text-align: left; }
+.tut-sw__tabs { display: flex; gap: 2px; }
+.tut-sw__tabs .tut-sw__btn { flex: 1; }
+.tut-sw__racks { flex: 1; display: grid; gap: 2px; min-height: 0; }
+.tut-sw__rack {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 2px;
+  background: #15171a; border: 1px solid var(--screen-line); border-radius: 2px; padding: 2px;
+}
+.tut-sw__rack.is-mounted { background: #1d2f22; border-color: #4ec25a; }
+.tut-sw__rack-name { color: #fff; font-weight: 700; text-align: center; margin-bottom: auto; padding-top: 4px; }
+.tut-sw__rack-sub { color: var(--screen-text-dim); text-align: center; }
+.tut-sw__grid { display: grid; gap: 2px; align-content: start; }
+.tut-sw__footer { display: flex; justify-content: flex-end; gap: 3px; margin-top: auto; }
+.tut-sw__footer .tut-sw__btn { min-width: 30px; }
+.tut-sw__split { flex: 1; display: grid; grid-template-columns: 1fr 3fr; gap: 3px; min-height: 0; }
+.tut-sw__column { display: flex; flex-direction: column; gap: 2px; }
+.tut-sw__row { display: flex; align-items: center; gap: 3px; }
+.tut-sw__hint { color: var(--screen-text-dim); }
+.tut-sw__inserts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; flex: 1; }
+.tut-sw__insert {
+  display: flex; flex-direction: column; gap: 3px; padding: 3px;
+  background: var(--screen-panel); border: 1px solid var(--screen-line); border-radius: 2px;
+}
+.tut-sw__insert > span { font-weight: 700; color: #fff; }
+.tut-sw__params { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.tut-sw__param {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px;
+  background: var(--screen-panel); border: 1px solid var(--screen-line); border-radius: 2px;
+}
+.tut-sw__param b { color: #fff; font-size: 6px; }
+.tut-sw__curve { flex: 1 1 0; width: 100%; min-height: 0; background: #111; }
+.tut-sw__curve + .tut-sw__params { flex: 0 0 auto; }
+.tut-sw__curve + .tut-sw__params .tut-sw__param { padding: 6px 3px; }
+.tut-sw__curve + .tut-sw__params .tut-sw__param b { font-size: 8px; }
+/* Größere Auswahltasten (RACK MOUNTER, EFFECT TYPE). */
+.tut-sw__grid.is-large { flex: 1; align-content: center; }
+.tut-sw__grid.is-large .tut-sw__btn { min-height: 28px; font-size: 6px; }
+.tut-sw__curve path { fill: none; stroke: #5ad45a; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tut-sw__am { flex: 1; display: grid; gap: 2px; min-height: 0; }
+.tut-sw__am-ch {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px;
+  background: var(--screen-panel); border: 1px solid var(--screen-line); border-radius: 2px;
+}
+.tut-sw__am-level { flex: 1; width: 5px; background: linear-gradient(0deg, var(--screen-meter-green) 0 35%, #333 35%); }
+.tut-sw__knob {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #c9cdd1, var(--screen-knob-grey) 60%, #4a4d50);
+  box-shadow: 0 0 0 1.5px #111;
+}
+
+/* ---------- Chat-Panel ---------- */
+#tutorial-panel {
+  width: var(--tut-panel-width); padding: 0; display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0;
+}
+.tut-panel__header {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+}
+.tut-panel__header h2 { margin: 0; font-size: 1.05rem; }
+.tut-panel__toggle {
+  display: none; min-width: var(--touch-target-min); min-height: var(--touch-target-min);
+  background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 1.1rem;
+  cursor: pointer; touch-action: manipulation;
+}
+.tut-panel__toggle span { display: inline-block; transition: transform 0.2s; }
+#tutorial-panel.is-collapsed .tut-panel__toggle span { transform: rotate(180deg); }
+.tut-panel__body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+/* Schrittkarte */
+.tut-step {
+  margin: 0.6rem 0.75rem 0; padding: 0.7rem 0.8rem; border-radius: var(--tut-radius);
+  background: #2a1414; border: 1px solid color-mix(in srgb, var(--tut-highlight-color) 60%, transparent);
+}
+.tut-step__head { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: #bbb; }
+.tut-step__title { font-weight: 700; color: #fff; }
+.tut-step__progress { height: 4px; background: #3a2222; border-radius: 2px; margin: 0.45rem 0; overflow: hidden; }
+.tut-step__progress span { display: block; height: 100%; width: 0; background: var(--tut-highlight-color); transition: width 0.25s; }
+.tut-step__text { margin: 0.25rem 0; font-size: 0.95rem; line-height: 1.35; }
+.tut-step__target { margin: 0.2rem 0 0.5rem; font-size: 0.78rem; color: #f3a0a0; }
+.tut-step__target:empty { display: none; }
+.tut-step__buttons { display: flex; gap: 0.4rem; }
+.tut-step__buttons button, .tut-chat__form button {
+  flex: 1; min-height: var(--touch-target-min); border-radius: 8px; border: 1px solid var(--border);
+  background: #222; color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer; touch-action: manipulation;
+}
+.tut-step__buttons .is-primary, .tut-chat__form button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tut-step__buttons button:disabled { opacity: 0.4; cursor: default; }
+
+/* Chatverlauf */
+.tut-chat__log { flex: 1; overflow-y: auto; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; }
+.tut-msg { max-width: 92%; padding: 0.5rem 0.7rem; border-radius: var(--tut-radius); font-size: 0.9rem; line-height: 1.35; }
+.tut-msg p { margin: 0; }
+.tut-msg--user { align-self: flex-end; background: var(--tut-msg-user); }
+.tut-msg--bot { align-self: flex-start; background: var(--tut-msg-bot); }
+.tut-msg--system { align-self: center; background: var(--tut-msg-system); color: #999; font-size: 0.8rem; padding: 0.1rem; }
+.tut-msg.is-typing { color: #888; }
+.tut-msg__actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+
+/* Vorschlags-Chips (in Bot-Nachrichten) */
+.tut-chip {
+  min-height: 34px; padding: 0.3rem 0.65rem; border-radius: 17px; border: 1px solid var(--border);
+  background: #1a1a1a; color: var(--text); font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer;
+  touch-action: manipulation;
+}
+.tut-chip:hover, .tut-chip:focus-visible { border-color: var(--accent); color: #fff; }
+.tut-chip--tutorial { border-color: #3a5566; }
+
+/* Eingabe */
+.tut-chat__form { display: flex; gap: 0.4rem; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.tut-chat__form input {
+  flex: 1; min-width: 0; min-height: var(--touch-target-min); padding: 0 0.7rem; border-radius: 8px;
+  border: 1px solid var(--border); background: #111; color: var(--text);
+  font: inherit; font-size: 16px; /* ≥16px verhindert Auto-Zoom auf iOS */
+}
+.tut-chat__form button { flex: none; padding: 0 1rem; }
+
+/* Telefon/schmal: Panel unten, einklappbar (Breakpoint = CHAT.dockRightMinWidthPx - 1). */
+@media (max-width: 768px) {
+  #tutorial-panel { width: 100%; max-height: var(--tut-panel-mobile-max-height); flex: none; }
+  .tut-panel__header { padding: 0.25rem 0.75rem; }
+  .tut-panel__toggle { display: inline-flex; align-items: center; justify-content: center; }
+  #tutorial-panel.is-collapsed .tut-panel__body { display: none; }
+  .tut-step { margin: 0.4rem 0.6rem 0.5rem; padding: 0.5rem 0.65rem; }
+  .tut-step__text { font-size: 0.9rem; }
+}

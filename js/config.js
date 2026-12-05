@@ -139,6 +139,23 @@ export const TOUCHSCREEN = {
   /** EQ-Bänder im Bildschirm (oben nach unten) und Regler pro Band. */
   eqBands: ['HIGH', 'HIGH-MID', 'LOW-MID', 'LOW'],
   eqKnobsPerBand: 3,
+  /** Innenabstand und Spaltenabstand des Bildschirmrasters (wie .ql1-screen in ql1.css). */
+  screenPadding: 2,
+  screenGap: 2,
+  /**
+   * Function Access Area rechts (Handbuch S. 20, Nr. 5–9, Foto: 2 Spalten).
+   * Reihenfolge = Rasterreihenfolge (zeilenweise, 2 Spalten).
+   */
+  // UNSICHER: Auf dem Foto sind die Tasten als Symbole dargestellt; hier
+  // werden die Handbuch-Namen als Text gezeigt.
+  functionAccess: [
+    { id: 'sends-on-fader', label: 'SENDS ON FADER' },
+    { id: 'ch-job', label: 'CH JOB' },
+    { id: 'io-device', label: 'I/O DEVICE' },
+    { id: 'monitor', label: 'MONITOR' },
+    { id: 'rack', label: 'RACK' },
+    { id: 'monitor-level', label: 'MONITOR LEVEL', knob: true }
+  ],
   /** Funktionsleiste unten (Foto: Brightness-Regler + Scene). */
   functionBarItems: ['BRIGHTNESS A.LAMP', 'BRIGHTNESS PANEL', 'BRIGHTNESS LAMP', 'SCENE SELECT']
 };
@@ -403,6 +420,6 @@ export const APP = {
   /** Kurze Pausen, damit die Prozentanzeige sichtbar fortschreitet (ms). */
   loadingStepDelayMs: 150,
   loadingFinishDelayMs: 250,
-  progress: { start: 10, modulesLoaded: 40, consoleBuilt: 60, rearBuilt: 70, stageMixBuilt: 80, tutorialsLoaded: 90, done: 100 },
-  tutorials: ['Automixer einrichten', 'Gain & HPF', 'EQ einstellen']
+  progress: { start: 10, modulesLoaded: 40, consoleBuilt: 60, rearBuilt: 70, stageMixBuilt: 80, tutorialsLoaded: 90, done: 100 }
+  // Tutorials: siehe js/tutorials/data/index.js
 };

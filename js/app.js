@@ -1,7 +1,8 @@
 /**
  * app.js – Einstiegspunkt: Ladeanzeige (Prozent), Aufbau der Ansichten
  * (Vorderseite, Rückseite, StageMix), Tutorial-Liste, Ansichtsumschaltung
- * und Skalierung, sobald #app sichtbar ist.
+ * und Skalierung, sobald #app sichtbar ist. Das Tutorial-System (Chat,
+ * Schritte, Highlights) liegt in js/tutorials/.
  */
 import { APP } from './config.js';
 
@@ -13,33 +14,19 @@ function setProgress(percent, text) {
   if (text) document.querySelector('.loading-text').textContent = text;
 }
 
-function buildTutorialList() {
-  const list = document.getElementById('tutorial-list');
-  list.innerHTML = '';
-  APP.tutorials.forEach((title) => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'tutorial-item';
-    button.textContent = title;
-    button.addEventListener('click', () => alert(`Tutorial: ${title} (kommt als Nächstes)`));
-    item.append(button);
-    list.append(item);
-  });
-}
-
 async function init() {
   try {
     setProgress(APP.progress.start, 'Starte...');
     await wait(APP.loadingStepDelayMs);
 
     setProgress(APP.progress.modulesLoaded, 'Lade Module...');
-    const [{ createState }, { buildConsole }, { createRearView }, { createStageMixView }, { initViews }] = await Promise.all([
+    const [{ createState }, { buildConsole }, { createRearView }, { createStageMixView }, { initViews }, { initTutorials }] = await Promise.all([
       import('./state.js'),
       import('./console.js'),
       import('./rear/rearPanel.js'),
       import('./stagemix/stageMix.js'),
-      import('./views.js')
+      import('./views.js'),
+      import('./tutorials/index.js')
     ]);
 
     setProgress(APP.progress.consoleBuilt, 'Baue QL1 Oberfläche...');
@@ -67,7 +54,13 @@ async function init() {
     });
 
     setProgress(APP.progress.tutorialsLoaded, 'Lade Tutorials...');
-    buildTutorialList();
+    initTutorials({
+      panel: document.getElementById('tutorial-panel'),
+      windowLayer: frontContainer.querySelector('.ql1-screen__window-layer'),
+      state,
+      // Panel ein-/ausklappen ändert die Größe der Ansicht → neu skalieren.
+      rescale: () => views.show()
+    });
 
     setProgress(APP.progress.done, 'Fertig');
     await wait(APP.loadingFinishDelayMs);

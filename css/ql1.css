@@ -271,6 +271,8 @@
   width: 100%; height: 100%; display: grid; gap: 2px; padding: 2px;
   background: var(--screen-bg); color: var(--screen-text);
   font-family: Arial, sans-serif; font-size: 5px; overflow: hidden;
+  /* Bezugsrahmen für die Fensterebene (.ql1-screen__window-layer). */
+  position: relative;
 }
 .ql1-screen__left { display: flex; flex-direction: column; gap: 2px; min-height: 0; }
 .ql1-screen__tabs { display: flex; gap: 2px; }
@@ -300,16 +302,21 @@
 .ql1-screen__center {
   display: grid; gap: 2px; min-height: 0;
   grid-template-columns: 1fr 1fr 1.1fr;
-  grid-template-rows: 1fr 1fr 1.1fr 2.4fr;
+  /* Foto: INSERT-Feld über dem FADER-Feld (die Summe 0.8 + 1.6 = alte 2.4). */
+  grid-template-rows: 1fr 1fr 1.1fr 0.8fr 1.6fr;
   grid-template-areas:
     "gain  dyn1  dyn1"
     "pan   dyn2  dyn2"
     "hpf   graph graph"
+    "eq    insert dca"
     "eq    fader dca";
 }
 .area-gain { grid-area: gain; } .area-dyn1 { grid-area: dyn1; } .area-pan { grid-area: pan; }
 .area-dyn2 { grid-area: dyn2; } .area-hpf { grid-area: hpf; } .area-graph { grid-area: graph; }
 .area-eq { grid-area: eq; } .area-fader { grid-area: fader; } .area-dca { grid-area: dca; }
+.area-insert { grid-area: insert; }
+/* Popup-Symbol (kleines Dreieck) wie bei den Popup-Feldern im Foto. */
+.ql1-screen__popup { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid var(--screen-text-dim); }
 .ql1-screen__block {
   position: relative; background: var(--screen-panel); border: 1px solid var(--screen-line); border-radius: 2px;
   padding: 8px 3px 3px; display: flex; align-items: center; justify-content: space-around; gap: 2px;
@@ -335,6 +342,17 @@
   background: var(--screen-channel-bg); color: #fff; padding: 3px 4px; font-family: "Courier New", monospace;
   font-weight: 700; font-size: 9px; line-height: 1.1; display: flex; flex-direction: column;
 }
+/* Function Access Area (RACK, CH JOB …): 2 Spalten wie im Foto. */
+.ql1-screen__fa { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 16px; gap: 2px; }
+.ql1-screen__fa-button {
+  font: inherit; font-size: 4.5px; font-weight: 700; line-height: 1.1; padding: 0 1px;
+  background: var(--screen-panel); color: var(--screen-text); border: 1px solid var(--screen-line); border-radius: 2px;
+  cursor: pointer; touch-action: manipulation;
+}
+.ql1-screen__fa-knob { display: flex; align-items: center; justify-content: center; }
+/* Fenster im Hauptbereich (vom Tutorial-System befüllt, siehe js/tutorials/screenWindows.js). */
+.ql1-screen__window-layer { position: absolute; z-index: 5; display: flex; }
+.ql1-screen__window-layer[hidden] { display: none; }
 .ql1-screen__meter-title { text-align: center; color: var(--screen-text-dim); margin-top: auto; }
 .ql1-screen__meters { flex: 2.2; display: flex; gap: 2px; padding: 0 4px; min-height: 0; }
 .ql1-screen__meters span {

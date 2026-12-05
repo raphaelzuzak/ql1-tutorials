@@ -14,6 +14,8 @@
   --tutorial-panel-mobile-max-height: 40vh;
   /* Mindesthöhe von Touch-Zielen (Apple HIG / Material: ca. 44px). */
   --touch-target-min: 44px;
+  /* Höhe der Segment-Buttons (zusammen mit dem Rahmen ≈ Touch-Mindestgröße). */
+  --view-switch-height: 38px;
 }
 
 * { box-sizing: border-box; }
@@ -47,9 +49,36 @@ body {
 /* App-Layout */
 #app { display: none; flex-direction: column; height: 100%; }
 header { padding: 0.75rem 1rem; background: var(--panel); border-bottom: 1px solid var(--border); }
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 0.5rem 1rem;
+}
 header h1 { margin: 0; font-size: 1.25rem; }
 header p { margin: 0.25rem 0 0; color: #999; font-size: 0.9rem; }
 main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+/* Ansichtsumschaltung (Segment-Steuerung im Header). Höhe bleibt unter der
+   Höhe des Titelblocks, damit der Header auf dem Desktop nicht wächst. */
+.view-switch {
+  display: inline-flex; padding: 3px; gap: 3px;
+  background: #0d0d0d; border: 1px solid var(--border); border-radius: 10px;
+}
+.view-switch button {
+  min-height: var(--view-switch-height); min-width: var(--touch-target-min); padding: 0 0.9rem;
+  border: 0; border-radius: 7px; background: transparent; color: #bbb;
+  font: inherit; font-size: 0.9rem; cursor: pointer; touch-action: manipulation;
+}
+.view-switch button:hover { color: #fff; }
+.view-switch button.is-active { background: var(--accent); color: #fff; font-weight: 600; }
+.view-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* Container der neuen Ansichten: gleiches Layout wie #console-container. */
+.view-container { position: relative; }
+.view-container[hidden] { display: none !important; }
+#rear-container, #stagemix-container {
+  flex: 1; overflow: auto; padding: 1rem; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
 #console-container {
   flex: 1; overflow: auto; padding: 1rem; min-width: 0; min-height: 0;
   display: flex; align-items: center; justify-content: center;
@@ -74,4 +103,7 @@ main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
     border-left: none; border-top: 1px solid var(--border);
   }
   #console-container { padding: 0.5rem; }
+  #rear-container, #stagemix-container { padding: 0.5rem; }
+  .view-switch { width: 100%; }
+  .view-switch button { flex: 1; padding: 0 0.4rem; }
 }

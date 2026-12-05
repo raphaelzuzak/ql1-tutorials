@@ -403,6 +403,6 @@ export const APP = {
   /** Kurze Pausen, damit die Prozentanzeige sichtbar fortschreitet (ms). */
   loadingStepDelayMs: 150,
   loadingFinishDelayMs: 250,
-  progress: { start: 10, modulesLoaded: 40, consoleBuilt: 75, tutorialsLoaded: 90, done: 100 },
+  progress: { start: 10, modulesLoaded: 40, consoleBuilt: 60, rearBuilt: 70, stageMixBuilt: 80, tutorialsLoaded: 90, done: 100 },
   tutorials: ['Automixer einrichten', 'Gain & HPF', 'EQ einstellen']
 };

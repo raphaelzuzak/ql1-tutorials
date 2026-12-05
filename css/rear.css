@@ -1,0 +1,105 @@
+/*
+ * rear.css – Optik der QL1-Rückseite (Farben nach Yamaha-Produktfoto).
+ * Maße und Positionen stehen in js/rear/config.js.
+ */
+:root {
+  --rear-body: #3b3a37;
+  --rear-body-dark: #2f2e2b;
+  --rear-cheek: #55534f;
+  --rear-upper: #403f3b;
+  --rear-print: #e4e4e0;
+  --rear-frame: #c8c8c4;
+  --rear-tab: #c9c9c5;
+  --rear-tab-text: #2a2a28;
+  --rear-metal-light: #e3e4e2;
+  --rear-metal: #a9aaa7;
+  --rear-metal-dark: #5e5f5c;
+  --rear-black: #0e0e0d;
+  --rear-highlight: #00a0e9;
+  --rear-led-link: #5fe07a;
+  --rear-led-gigabit: #f4a63a;
+}
+
+.rear-panel { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+.rear-svg { display: block; overflow: visible; font-family: "Helvetica Neue", Arial, sans-serif; }
+
+.rear-body { fill: var(--rear-body); }
+.rear-rim { fill: #4a4945; }
+.rear-cheek { fill: var(--rear-cheek); }
+.rear-upper-panel { fill: var(--rear-upper); }
+.rear-step { stroke: #1f1e1c; stroke-width: 3; }
+.rear-foot { fill: #1c1c1b; }
+.rear-print { fill: var(--rear-print); }
+.rear-print--bold { font-weight: 700; }
+.rear-wordmark { fill: #e8e8e4; font-weight: 800; letter-spacing: 1px; }
+.rear-model { fill: none; stroke: #e8e8e4; stroke-width: 2; font-weight: 900; font-style: italic; }
+.rear-emblem circle, .rear-emblem line { fill: none; stroke: #e8e8e4; stroke-width: 4; stroke-linecap: round; }
+.rear-dante-logo { fill: #e8e8e4; font-weight: 700; font-style: italic; }
+.rear-notice { fill: #8d8d89; opacity: 0.6; }
+
+.rear-group__frame { fill: none; stroke: var(--rear-frame); }
+.rear-group__label-bg { fill: var(--rear-body); }
+.rear-group__label { fill: var(--rear-print); font-weight: 700; }
+.rear-number-tab rect, .rear-label-box rect, .rear-label-box-plain { fill: var(--rear-tab); }
+.rear-number-tab text, .rear-label-box text, .rear-label-box-text { fill: var(--rear-tab-text); font-weight: 700; }
+
+.rear-screw circle { fill: var(--rear-metal-dark); stroke: #222; stroke-width: 0.8; }
+.rear-screw__slot { stroke: #1a1a1a; stroke-width: 1.2; }
+
+.rear-xlr__flange { fill: #262624; stroke: #111; stroke-width: 1; }
+.rear-xlr__ring { fill: var(--rear-black); stroke: var(--rear-metal); stroke-width: 2.5; }
+.rear-xlr__insert { fill: #1c1c1b; }
+.rear-xlr__pin { fill: var(--rear-metal-light); }
+.rear-xlr__socket { fill: #000; stroke: #3a3a38; stroke-width: 0.6; }
+.rear-push rect { fill: #b9bab7; }
+.rear-push text { fill: #222; font-weight: 700; }
+
+.rear-din__body { fill: var(--rear-black); stroke: var(--rear-metal); stroke-width: 1.5; }
+.rear-din__insert { fill: #1c1c1b; }
+.rear-bnc__nut { fill: var(--rear-metal); }
+.rear-bnc__body, .rear-bnc__lug { fill: var(--rear-metal-light); stroke: var(--rear-metal-dark); stroke-width: 0.8; }
+.rear-bnc__collar { fill: #2a2a28; }
+.rear-bnc__pin { fill: #d9c27a; }
+.rear-dsub__flange { fill: var(--rear-metal); }
+.rear-dsub__shell { fill: #1a1a19; stroke: var(--rear-metal-light); stroke-width: 1.5; }
+
+.rear-rj45__body { fill: var(--rear-metal); }
+.rear-rj45__opening { fill: #0b0b0b; }
+.rear-rj45__contact { stroke: #d9c27a; stroke-width: 0.8; }
+.rear-ethercon__housing { fill: var(--rear-metal-light); stroke: var(--rear-metal-dark); stroke-width: 1; }
+.rear-ethercon__insert { fill: #1a1a19; }
+
+.rear-ac__flange { fill: #1d1d1c; stroke: #555; stroke-width: 1; }
+.rear-ac__socket { fill: #0b0b0b; stroke: #333; stroke-width: 1; }
+.rear-ac__pin { fill: #c9b26a; }
+.rear-fan__frame { fill: #1e1e1d; }
+.rear-fan__blade-area { fill: #2a2a29; }
+.rear-fan__hub { fill: #cfd0cd; }
+.rear-fan__ring, .rear-fan__strut { fill: none; stroke: #d8d9d6; stroke-width: 2.5; }
+.rear-rocker__bezel { fill: #151514; stroke: #444; stroke-width: 1; }
+.rear-rocker__paddle { fill: #262625; }
+.rear-rocker__paddle-top { fill: #333331; }
+.rear-slot { fill: #1f1f1e; stroke: #111; stroke-width: 1; }
+.rear-led { stroke: #111; stroke-width: 0.6; }
+.rear-led--link { fill: var(--rear-led-link); }
+.rear-led--gigabit { fill: var(--rear-led-gigabit); }
+.rear-network-icon path { fill: none; stroke: var(--rear-print); stroke-width: 2.5; }
+
+/* Interaktion: Tippfläche, Hover/Fokus/aktiv */
+.rear-hit { fill: transparent; }
+.rear-connector { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.rear-connector:hover > g, .rear-connector:focus-visible > g, .rear-connector.is-active > g {
+  filter: drop-shadow(0 0 4px var(--rear-highlight)) drop-shadow(0 0 8px var(--rear-highlight));
+}
+
+/* Info-Label (HTML, nicht skaliert → immer lesbar) */
+.rear-info {
+  position: absolute; left: 50%; bottom: 0.75rem; transform: translateX(-50%);
+  width: min(92%, 34rem); padding: 0.6rem 0.85rem;
+  background: rgba(20, 20, 20, 0.94); border: 1px solid var(--rear-highlight); border-radius: 8px;
+  color: #e8e8e8; font-size: 0.92rem; line-height: 1.35;
+  display: flex; flex-direction: column; gap: 0.2rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6); pointer-events: none; z-index: 5;
+}
+.rear-info[hidden] { display: none; }
+.rear-info strong { color: var(--rear-highlight); font-size: 1rem; }

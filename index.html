@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QL1 Tutorials</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --panel: #1a1a1a;
+      --accent: #00a0e9;
+      --text: #e0e0e0;
+      --border: #333;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+    #loading-overlay {
+      position: fixed; inset: 0; background: #0f0f0f; display: flex; align-items: center; justify-content: center; z-index: 1000;
+    }
+    .loading-content { text-align: center; max-width: 340px; width: 90%; }
+    .spinner {
+      width: 48px; height: 48px; border: 4px solid #333; border-top-color: #00a0e9; border-radius: 50%;
+      margin: 0 auto 1.5rem; animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 1.1rem; margin-bottom: 1.25rem; color: #ccc; }
+    .progress-bar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 0.5rem; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00a0e9, #4af); transition: width 0.25s ease; }
+    .progress-percent { font-size: 0.95rem; color: #888; }
+    #app { display: none; flex-direction: column; height: 100%; }
+    header { padding: 0.75rem 1rem; background: var(--panel); border-bottom: 1px solid var(--border); }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    main { display: flex; flex: 1; overflow: hidden; }
+    #console-container { flex: 1; overflow: auto; padding: 1rem; display: flex; align-items: center; justify-content: center; }
+    #tutorial-panel { width: 280px; background: var(--panel); border-left: 1px solid var(--border); padding: 1rem; overflow-y: auto; }
+    @media (max-width: 768px) {
+      main { flex-direction: column; }
+      #tutorial-panel { width: 100%; max-height: 40vh; border-left: none; border-top: 1px solid var(--border); }
+    }
+    .ql1-console {
+      position: relative; background: #111; border: 2px solid #333; border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6); transform-origin: center center;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-overlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <div class="loading-text">QL1 Oberfläche wird geladen...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-percent" id="progress-percent">0%</div>
+    </div>
+  </div>
+
+  <div id="app">
+    <header>
+      <h1>Yamaha QL1 – Interactive Tutorials</h1>
+      <p>Modulare Lernoberfläche</p>
+    </header>
+    <main>
+      <div id="console-container"></div>
+      <aside id="tutorial-panel">
+        <h2>Tutorials</h2>
+        <ul id="tutorial-list"></ul>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const QL1_CONFIG = {
+      width: 1100,
+      height: 720,
+      channelStrip: { count: 16, width: 38, height: 380 },
+      screen: { width: 440, height: 260 }
+    };
+
+    function setProgress(percent, text) {
+      document.getElementById('progress-fill').style.width = percent + '%';
+      document.getElementById('progress-percent').textContent = Math.round(percent) + '%';
+      if (text) document.querySelector('.loading-text').textContent = text;
+    }
+
+    function buildQL1(container) {
+      container.innerHTML = '';
+      const consoleEl = document.createElement('div');
+      consoleEl.className = 'ql1-console';
+      consoleEl.style.width = QL1_CONFIG.width + 'px';
+      consoleEl.style.height = QL1_CONFIG.height + 'px';
+
+      const screen = document.createElement('div');
+      screen.style.cssText = `
+        position:absolute; top:36px; left:160px;
+        width:${QL1_CONFIG.screen.width}px; height:${QL1_CONFIG.screen.height}px;
+        background:#0a1a2a; border:3px solid #222; border-radius:4px;
+        color:#4af; padding:12px; font-size:13px;
+      `;
+      screen.innerHTML = 'Touchscreen<br><small>Selected Channel View</small>';
+      consoleEl.appendChild(screen);
+
+      const strips = document.createElement('div');
+      strips.style.cssText = 'position:absolute; bottom:16px; left:16px; display:flex; gap:2px;';
+      for (let i = 1; i <= QL1_CONFIG.channelStrip.count; i++) {
+        const strip = document.createElement('div');
+        strip.style.cssText = `
+          width:${QL1_CONFIG.channelStrip.width}px; height:${QL1_CONFIG.channelStrip.height}px;
+          background:#1c1c1c; border:1px solid #333; border-radius:3px;
+          display:flex; flex-direction:column; align-items:center; padding:4px 0; font-size:10px; color:#aaa;
+        `;
+        strip.innerHTML = `
+          <div style="height:26px;">SEL</div>
+          <div style="height:26px;">CUE</div>
+          <div style="flex:1; width:6px; background:#333; margin:4px 0; position:relative;">
+            <div style="position:absolute; bottom:35%; left:-3px; width:12px; height:16px; background:#555; border-radius:2px;"></div>
+          </div>
+          <div style="height:22px; background:#333; width:100%; text-align:center; line-height:22px;">ON</div>
+          <div style="margin-top:4px;">${i}</div>
+        `;
+        strips.appendChild(strip);
+      }
+      consoleEl.appendChild(strips);
+      container.appendChild(consoleEl);
+
+      function scale() {
+        const parent = container;
+        const scale = Math.min(parent.clientWidth / QL1_CONFIG.width, parent.clientHeight / QL1_CONFIG.height, 1);
+        consoleEl.style.transform = `scale(${scale})`;
+      }
+      scale();
+      window.addEventListener('resize', scale);
+    }
+
+    async function init() {
+      try {
+        setProgress(20, 'Starte...');
+        await new Promise(r => setTimeout(r, 200));
+
+        setProgress(50, 'Baue QL1 Oberfläche...');
+        const container = document.getElementById('console-container');
+        buildQL1(container);
+
+        setProgress(80, 'Lade Tutorials...');
+        const list = document.getElementById('tutorial-list');
+        ['Automixer einrichten', 'Gain & HPF', 'EQ einstellen'].forEach(title => {
+          const li = document.createElement('li');
+          li.textContent = title;
+          li.style.cssText = 'cursor:pointer; padding:0.5rem 0;';
+          li.onclick = () => alert('Tutorial: ' + title + ' (kommt als Nächstes)');
+          list.appendChild(li);
+        });
+
+        setProgress(100, 'Fertig');
+        await new Promise(r => setTimeout(r, 300));
+
+        document.getElementById('loading-overlay').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+      } catch (e) {
+        setProgress(0, 'Fehler: ' + e.message);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

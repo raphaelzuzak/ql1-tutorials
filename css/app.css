@@ -1,0 +1,77 @@
+/*
+ * app.css – Seitenlayout: Ladeanzeige, Kopfzeile, Konsolenbereich,
+ * Tutorial-Panel. Die Konsole selbst wird in ql1.css gestaltet.
+ */
+:root {
+  --bg: #0f0f0f;
+  --panel: #1a1a1a;
+  --accent: #00a0e9;
+  --text: #e0e0e0;
+  --border: #333;
+  /* Breite des Tutorial-Panels auf großen Bildschirmen. */
+  --tutorial-panel-width: 280px;
+  /* Ab dieser Breite (siehe @media) wird das Panel unter die Konsole gelegt. */
+  --tutorial-panel-mobile-max-height: 40vh;
+  /* Mindesthöhe von Touch-Zielen (Apple HIG / Material: ca. 44px). */
+  --touch-target-min: 44px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Ladeanzeige */
+#loading-overlay {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.loading-content { text-align: center; max-width: 340px; width: 90%; }
+.spinner {
+  width: 48px; height: 48px; border: 4px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; margin: 0 auto 1.5rem; animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 1.1rem; margin-bottom: 1.25rem; color: #ccc; }
+.progress-bar { height: 8px; background: #222; border-radius: 4px; overflow: hidden; margin-bottom: 0.5rem; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #4af); transition: width 0.25s ease; }
+.progress-percent { font-size: 0.95rem; color: #888; }
+
+/* App-Layout */
+#app { display: none; flex-direction: column; height: 100%; }
+header { padding: 0.75rem 1rem; background: var(--panel); border-bottom: 1px solid var(--border); }
+header h1 { margin: 0; font-size: 1.25rem; }
+header p { margin: 0.25rem 0 0; color: #999; font-size: 0.9rem; }
+main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+#console-container {
+  flex: 1; overflow: auto; padding: 1rem; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+#tutorial-panel {
+  width: var(--tutorial-panel-width); background: var(--panel);
+  border-left: 1px solid var(--border); padding: 1rem; overflow-y: auto;
+}
+#tutorial-panel h2 { margin-top: 0; font-size: 1.1rem; }
+#tutorial-list { list-style: none; margin: 0; padding: 0; }
+.tutorial-item {
+  width: 100%; min-height: var(--touch-target-min); text-align: left;
+  background: none; border: 0; border-bottom: 1px solid var(--border);
+  color: var(--text); font: inherit; cursor: pointer; padding: 0.5rem 0;
+}
+.tutorial-item:hover, .tutorial-item:focus-visible { color: var(--accent); }
+
+@media (max-width: 768px) {
+  main { flex-direction: column; }
+  #tutorial-panel {
+    width: 100%; max-height: var(--tutorial-panel-mobile-max-height);
+    border-left: none; border-top: 1px solid var(--border);
+  }
+  #console-container { padding: 0.5rem; }
+}

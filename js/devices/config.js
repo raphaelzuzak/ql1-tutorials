@@ -1,6 +1,6 @@
 /**
  * devices/config.js – Geräteauswahl (QL1, Chamsys QuickQ 20, MagicQ MQ250M,
- * MA Lighting grandMA3 light, Video: ATEM Mini Pro, Beamer, Monitor).
+ * MA Lighting grandMA3 light, Video: ATEM Mini Pro, Beamer, Monitor, Midas M32).
  *
  * Jedes Gerät ist über den URL-Hash erreichbar. Das QL1 bleibt Standard und
  * behält seine eigenen Ansichts-Hashes (#front, #rear, #stagemix, ohne Hash).
@@ -40,6 +40,20 @@ export const DEVICES = [
     linkHash: 'front',
     category: 'audio',
     subcategory: 'consoles'
+  },
+  {
+    id: 'midas-m32',
+    label: 'Midas M32',
+    shortLabel: 'M32',
+    title: 'Midas M32 – Interactive Tutorials',
+    subtitle: 'Digitalmischpult · 32 Kanäle, 25 Busse, Touchscreen',
+    hashes: ['midas-m32', 'm32'],
+    linkHash: 'midas-m32',
+    category: 'audio',
+    subcategory: 'consoles',
+    manufacturer: 'Midas',
+    keywords: ['midas', 'm32', 'm32r', 'mischpult', 'digital mixer'],
+    module: './midas/m32/device.js'
   },
   {
     id: 'quickq20',

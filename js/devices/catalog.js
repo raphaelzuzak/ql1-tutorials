@@ -81,14 +81,16 @@ export function findSubcategory(categoryId, subcategoryId) {
 
 /**
  * Löst Kategorie, Hersteller und Suchbegriffe eines Geräts auf.
- * Das optionale Feld am Geräte-Eintrag hat Vorrang vor der Map.
+ * Die Felder `category` und `subcategory` am Geräte-Eintrag haben Vorrang vor der Map.
  * keywords am Eintrag werden mit der Map zusammengeführt.
  */
 export function resolveDeviceMeta(device) {
   const mapped = DEVICE_CATEGORY_MAP[device.id] ?? {};
   const override = parseCategoryField(device.category);
   const category = override?.category ?? mapped.category ?? null;
-  const subcategory = override?.subcategory ?? mapped.subcategory ?? null;
+  // Eigenes Feld `subcategory` am Eintrag (Namensvertrag) hat Vorrang vor der Kurzform 'audio/consoles' und der Map.
+  const subcategory = device.subcategory ?? override?.subcategory
+    ?? (override?.category && override.category !== mapped.category ? null : mapped.subcategory) ?? null;
   const knownTop = findCategory(category);
   const knownSub = knownTop ? findSubcategory(category, subcategory) : null;
   const manufacturer = device.manufacturer ?? mapped.manufacturer ?? '';
@@ -132,12 +134,15 @@ export function deviceMatchesQuery(device, query, meta = resolveDeviceMeta(devic
 /**
  * Gruppiert sichtbare Geräte nach Ober- und Unterkategorie.
  * @param {Array<Object>} devices  Einträge aus DEVICES
- * @param {{ categoryId?: string, query?: string }} [filter]
+ * @param {{ categoryId?: string, subcategoryId?: string, query?: string }} [filter]
+ *   subcategoryId wirkt nur zusammen mit einer gewählten Kategorie
  */
-export function groupDevices(devices, { categoryId = PICKER.allId, query = '' } = {}) {
+export function groupDevices(devices, { categoryId = PICKER.allId, subcategoryId = PICKER.allId, query = '' } = {}) {
+  const hasCategory = Boolean(categoryId) && categoryId !== PICKER.allId;
   const resolved = devices.map((device) => ({ device, meta: resolveDeviceMeta(device) }));
   const filtered = resolved.filter(({ device, meta }) => {
     if (categoryId && categoryId !== PICKER.allId && meta.category !== categoryId) return false;
+    if (hasCategory && subcategoryId !== PICKER.allId && meta.subcategory !== subcategoryId) return false;
     return deviceMatchesQuery(device, query, meta);
   });
 
@@ -150,6 +155,7 @@ export function groupDevices(devices, { categoryId = PICKER.allId, query = '' } 
   const groups = [];
   for (const top of tops) {
     for (const sub of top.subcategories) {
+      if (hasCategory && subcategoryId !== PICKER.allId && sub.id !== subcategoryId) continue;
       const items = filtered.filter((entry) => entry.meta.category === top.id && entry.meta.subcategory === sub.id);
       if (items.length === 0 && !showEmpty) continue;
       groups.push({ top, sub, items });
@@ -174,4 +180,18 @@ export function deviceMetaLine(meta) {
     parts.push(meta.categoryLabel);
   }
   return parts.join(' · ');
+}
+
+/**
+ * Anzahl Geräte je Unterkategorie eines Bereichs (für die Zähler der Unterbereichs-Leiste).
+ * @returns {Map<string, number>}
+ */
+export function countBySubcategory(devices, categoryId, query = '') {
+  const counts = new Map();
+  devices.forEach((device) => {
+    const meta = resolveDeviceMeta(device);
+    if (meta.category !== categoryId || !deviceMatchesQuery(device, query, meta)) return;
+    counts.set(meta.subcategory, (counts.get(meta.subcategory) ?? 0) + 1);
+  });
+  return counts;
 }

@@ -309,12 +309,12 @@ Geänderte gemeinsame Dateien (minimal):
 
 1. Ordner `js/devices/<hersteller>/<gerät>/` nach dem Muster von `quickq20/` anlegen. Positionen gehören nur in `config.js`.
 2. In `js/devices/config.js` einen Eintrag mit `id`, `label`, `hashes`, `linkHash`, `title`, `subtitle` und `module` ergänzen.
-3. In `js/devices/categoryMap.js` die ID dem passenden Bereich zuordnen (`category`, `subcategory`, optional `manufacturer`, `keywords`). Alternativ kann der Geräte-Eintrag selbst ein Feld `category` tragen (`'audio/consoles'` oder `{ category, subcategory }`) sowie `manufacturer` / `keywords` / `aliases`; diese Angaben überschreiben bzw. ergänzen die Map. Ein Eintrag in der Map darf schon vor dem Geräte-Eintrag stehen (so etwa `grandma3`), dann wird das Gerät automatisch einsortiert, sobald es in `DEVICES` landet.
+3. Gerät einordnen: im Geräte-Eintrag in `js/devices/config.js` die Felder `category` (`'audio'`, `'licht'` oder `'video'`) und `subcategory` setzen, z. B. `category: 'video', subcategory: 'regien'`. Gültige IDs (alle klein): Audio `consoles`, `amps`, `stageboxen`, `software`; Licht `consoles`, `lampen`, `moving-heads`; Video `regien`, `beamer`, `screens` (Definition in `categories.js`). Optional `manufacturer`, `keywords`, `aliases` für die Suche. Fehlen die Felder, greift `js/devices/categoryMap.js` (Zuordnung per Geräte-ID, darf schon vor dem Geräte-Eintrag stehen). Ein Gerät ohne gültige Einordnung erscheint unter „Weitere Geräte“ und verschwindet nie.
 4. Ziele mit eindeutigem Präfix benennen, Tutorials nach dem Schema in `js/tutorials/data/` anlegen.
 
 ### Geräteauswahl (Suche und Kategorien)
 
-Die Auswahl im Header ersetzt die frühere Knopfleiste. Ein kompakter Knopf („Gerät: QL1“) öffnet ein Panel mit Suchfeld, Bereichs-Tabs (Alle / Audio / Licht / Video) und den Unterkategorien. Eine Auswahl setzt denselben Hash wie bisher (`linkHash`, z. B. `#front`, `#quickq20`, `#mq250m`, `#gma3light`). Die bestehenden QL1-Hashes bleiben unverändert.
+Die Auswahl im Header ersetzt die frühere Knopfleiste. Ein kompakter Knopf („Gerät: QL1“) öffnet ein Panel mit Suchfeld, Bereichs-Tabs (Alle / Audio / Licht / Video) und – sobald ein Bereich gewählt ist – einer Leiste mit seinen Unterbereichen (Chips mit Zähler, z. B. Consoles 3, Lampen 0). Die Liste darunter ist nach Unterkategorien gruppiert. Eine Auswahl setzt denselben Hash wie bisher (`linkHash`, z. B. `#front`, `#quickq20`, `#mq250m`, `#gma3light`). Die bestehenden QL1-Hashes bleiben unverändert.
 
 Oberkategorien und Unterkategorien stehen nur in `js/devices/categories.js`:
 
@@ -324,11 +324,11 @@ Oberkategorien und Unterkategorien stehen nur in `js/devices/categories.js`:
 | Licht | Consoles, Lampen, Moving Heads |
 | Video | Regien, Beamer, Screens |
 
-Leere Unterkategorien zeigen den Hinweis „noch keine Geräte“. Mit `PICKER.hideEmptySubcategories` in `categories.js` lassen sie sich ausblenden. Eine neue Unterkategorie wird nur in dieser Datei ergänzt.
+Leere Unterkategorien zeigen den Hinweis „noch keine Geräte“. Mit `PICKER.hideEmptySubcategories` in `categories.js` lassen sie sich ausblenden. Eine neue Unterkategorie wird nur in dieser Datei ergänzt. Ein Wechsel des Bereichs setzt den Unterbereich auf „Alle“ zurück; Suche, Bereich und Unterbereich wirken gemeinsam (UND).
 
 Die Suche ist unabhängig von Groß/Kleinschreibung und Umlauten und prüft Bezeichnung, Titel, Untertitel, Hersteller, Kategorie und hinterlegte Suchbegriffe/Aliase. Beispiele: „ql“, „yamaha“, „chamsys“, „licht“, „bühne“ / „buehne“.
 
-Aktuelle Einsortierung (über `categoryMap.js`): Yamaha QL1 → Audio / Consoles; Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light (`gma3light`) → Licht / Consoles. Die ID `grandma3` ist dort ebenfalls als Licht / Consoles vorausgetragen, falls ein Gerät später unter diesem Namen landet.
+Aktuelle Einsortierung (Felder in `config.js`, Hersteller/Suchbegriffe in `categoryMap.js`): Yamaha QL1 → Audio / Consoles; Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light (`gma3light`) → Licht / Consoles. Die ID `grandma3` ist dort ebenfalls als Licht / Consoles vorausgetragen, falls ein Gerät später unter diesem Namen landet.
 
 ### Tutorials
 

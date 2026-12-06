@@ -10,7 +10,7 @@
  */
 import { DEVICES } from './config.js';
 import { CATEGORIES, PICKER } from './categories.js';
-import { deviceMetaLine, groupDevices } from './catalog.js';
+import { countBySubcategory, deviceMetaLine, findCategory, groupDevices } from './catalog.js';
 import { el } from '../dom.js';
 
 const HOST_ID = 'device-picker-host';
@@ -101,11 +101,17 @@ export function createDevicePicker(header) {
     tabs.append(tab);
   });
 
+  // Unterbereichs-Leiste: erscheint, sobald ein Bereich gewählt ist (Alle + Unterkategorien des Bereichs).
+  const subtabs = el('div', 'device-picker__subtabs');
+  subtabs.setAttribute('role', 'group');
+  subtabs.setAttribute('aria-label', PICKER.subcategoriesLabel);
+  subtabs.hidden = true;
+
   const results = el('div', 'device-picker__results');
   results.setAttribute('role', 'listbox');
   results.setAttribute('aria-label', 'Geräte');
 
-  panel.append(toolbar, searchWrap, tabs, results);
+  panel.append(toolbar, searchWrap, tabs, subtabs, results);
   root.append(trigger, panel);
 
   const host = findHost(header);
@@ -115,6 +121,7 @@ export function createDevicePicker(header) {
 
   let activeId = DEVICES[0]?.id ?? '';
   let categoryId = PICKER.allId;
+  let subcategoryId = PICKER.allId;
   let query = '';
   let open = false;
   let itemNodes = [];
@@ -129,8 +136,35 @@ export function createDevicePicker(header) {
     trigger.setAttribute('aria-label', `${PICKER.triggerKicker}: ${device?.label ?? ''}`);
   }
 
+  /** Baut die Unterbereichs-Leiste des gewählten Bereichs neu (mit Zählern aus der aktuellen Suche). */
+  function renderSubtabs() {
+    const top = categoryId === PICKER.allId ? null : findCategory(categoryId);
+    subtabs.hidden = !top;
+    subtabs.replaceChildren();
+    if (!top) return;
+    const counts = countBySubcategory(DEVICES, top.id, query);
+    const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+    [{ id: PICKER.allId, label: PICKER.allLabel, count: total }, ...top.subcategories.map((sub) => ({ ...sub, count: counts.get(sub.id) ?? 0 }))]
+      .forEach((entry) => {
+        const chip = el('button', 'device-picker__subtab');
+        chip.type = 'button';
+        chip.dataset.subcategory = entry.id;
+        const selected = entry.id === subcategoryId;
+        chip.classList.toggle('is-active', selected);
+        chip.classList.toggle('is-empty', entry.count === 0);
+        chip.setAttribute('aria-pressed', String(selected));
+        chip.append(el('span', '', entry.label), el('span', 'device-picker__subtab-count', String(entry.count)));
+        chip.addEventListener('click', () => {
+          subcategoryId = entry.id;
+          renderResults();
+        });
+        subtabs.append(chip);
+      });
+  }
+
   function setCategory(id) {
     categoryId = id;
+    subcategoryId = PICKER.allId;
     tabButtons.forEach((tab, tabId) => {
       const selected = tabId === categoryId;
       tab.classList.toggle('is-active', selected);
@@ -140,7 +174,8 @@ export function createDevicePicker(header) {
   }
 
   function renderResults() {
-    const groups = groupDevices(DEVICES, { categoryId, query });
+    renderSubtabs();
+    const groups = groupDevices(DEVICES, { categoryId, subcategoryId, query });
     results.replaceChildren();
     itemNodes = [];
 

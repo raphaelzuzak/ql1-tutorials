@@ -14,11 +14,16 @@ export const DEFAULT_DEVICE = 'ql1';
 /**
  * Reihenfolge = Reihenfolge der Knöpfe im Header.
  * @type {Array<{ id: string, label: string, title: string, subtitle: string,
- *                hashes: string[], linkHash: string, shortLabel?: string, module?: string }>}
+ *                hashes: string[], linkHash: string, shortLabel?: string, module?: string,
+ *                category?: string, subcategory?: string }>}
  *  hashes    alle Hash-Namen, die zu diesem Gerät gehören
  *  linkHash  Hash, den der Geräteknopf setzt
  *  shortLabel  optional: Kurzform, wenn der Header sonst umbrechen würde
  *              (Tablet/Telefon, siehe fitSwitcher in index.js)
+ *  category, subcategory  Einordnung in der Geräteauswahl (IDs aus categories.js,
+ *            klein geschrieben): category 'audio' | 'licht' | 'video', z. B.
+ *            subcategory 'consoles', 'regien', 'beamer', 'screens'. Hersteller und
+ *            Suchbegriffe optional als manufacturer / keywords (sonst categoryMap.js)
  *  module    Pfad (relativ zu js/devices/) des Gerätemoduls; QL1 hat keines,
  *            es wird weiterhin von js/app.js aufgebaut
  */
@@ -29,7 +34,9 @@ export const DEVICES = [
     title: 'Yamaha QL1 – Interactive Tutorials',
     subtitle: 'Modulare Lernoberfläche',
     hashes: ['', 'front', 'rear', 'stagemix'],
-    linkHash: 'front'
+    linkHash: 'front',
+    category: 'audio',
+    subcategory: 'consoles'
   },
   {
     id: 'quickq20',
@@ -39,6 +46,8 @@ export const DEVICES = [
     subtitle: 'Lichtpult · Touchscreen, 20 Fixture- und 10 Playback-Fader',
     hashes: ['quickq20'],
     linkHash: 'quickq20',
+    category: 'licht',
+    subcategory: 'consoles',
     module: './chamsys/quickq20/device.js'
   },
   {
@@ -48,6 +57,8 @@ export const DEVICES = [
     subtitle: 'Lichtpult · 15″-Touchscreen, 10 Motorfader, 10 Encoder-Playbacks',
     hashes: ['mq250m'],
     linkHash: 'mq250m',
+    category: 'licht',
+    subcategory: 'consoles',
     module: './chamsys/mq250m/device.js'
   },
   {
@@ -58,6 +69,8 @@ export const DEVICES = [
     subtitle: 'Lichtpult · 2 × 15,6″-Multitouch, 15 Motorfader, 60 Executoren, 5 Dual-Encoder',
     hashes: ['gma3light'],
     linkHash: 'gma3light',
+    category: 'licht',
+    subcategory: 'consoles',
     module: './ma/grandma3light/device.js'
   }
 ];

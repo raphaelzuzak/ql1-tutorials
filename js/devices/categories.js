@@ -5,6 +5,10 @@
  * Reihenfolge). Die Zuordnung der Geräte liegt in categoryMap.js, die Suche
  * und Gruppierung in catalog.js, die Oberfläche in picker.js.
  *
+ * Namensvertrag (IDs klein, mit Bindestrich): Geräte-Einträge tragen
+ * `category: 'audio' | 'licht' | 'video'` und `subcategory: 'consoles' | 'amps' |
+ * 'stageboxen' | 'software' | 'lampen' | 'moving-heads' | 'regien' | 'beamer' | 'screens'`.
+ *
  * Eine neue Unterkategorie: hier einen Eintrag ergänzen. Ein neues Gerät
  * braucht keinen Eintrag hier, sondern eine Zuordnung in categoryMap.js
  * (oder das optionale Feld `category` am Geräte-Eintrag in config.js).
@@ -21,7 +25,7 @@ export const CATEGORIES = [
     subcategories: [
       { id: 'consoles', label: 'Consoles' },
       { id: 'amps', label: 'Amps' },
-      { id: 'stageboxes', label: 'Stageboxen' },
+      { id: 'stageboxen', label: 'Stageboxen' },
       { id: 'software', label: 'Software' }
     ]
   },
@@ -30,7 +34,7 @@ export const CATEGORIES = [
     label: 'Licht',
     subcategories: [
       { id: 'consoles', label: 'Consoles' },
-      { id: 'lamps', label: 'Lampen' },
+      { id: 'lampen', label: 'Lampen' },
       { id: 'moving-heads', label: 'Moving Heads' }
     ]
   },
@@ -60,6 +64,8 @@ export const PICKER = {
   /** Tab-ID und Beschriftung für „alle Bereiche“. */
   allId: 'all',
   allLabel: 'Alle',
+  /** Beschriftung der Unterbereichs-Leiste (Screenreader). */
+  subcategoriesLabel: 'Unterbereiche',
   /** Hinweis in einer Unterkategorie ohne Treffer. */
   emptyText: 'noch keine Geräte',
   /** Hinweis, wenn die Suche nichts ergibt. */

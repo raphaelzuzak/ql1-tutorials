@@ -1,6 +1,7 @@
 /*
  * app.css – Seitenlayout: Ladeanzeige, Kopfzeile, Konsolenbereich,
- * Tutorial-Panel. Die Konsole selbst wird in ql1.css gestaltet.
+ * Chat-Panel, Zoom-Leiste. Breakpoints kommen als body[data-layout]/[data-height]
+ * aus js/layout.js. Die Konsole selbst wird in ql1.css gestaltet.
  */
 :root {
   --bg: #0f0f0f;
@@ -8,10 +9,10 @@
   --accent: #00a0e9;
   --text: #e0e0e0;
   --border: #333;
-  /* Breite des Tutorial-Panels auf großen Bildschirmen. */
-  --tutorial-panel-width: 280px;
-  /* Ab dieser Breite (siehe @media) wird das Panel unter die Konsole gelegt. */
-  --tutorial-panel-mobile-max-height: 40vh;
+  /* Breite/Höhe des Chat-Panels: Werte kommen aus LAYOUT (js/config.js),
+     gesetzt von js/layout.js. Die Zahlen hier sind nur Rückfallwerte. */
+  --tutorial-panel-width: 340px;
+  --tutorial-panel-mobile-max-height: 40dvh;
   /* Mindesthöhe von Touch-Zielen (Apple HIG / Material: ca. 44px). */
   --touch-target-min: 44px;
   /* Höhe der Segment-Buttons (zusammen mit dem Rahmen ≈ Touch-Mindestgröße). */
@@ -72,38 +73,61 @@ main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
 .view-switch button.is-active { background: var(--accent); color: #fff; font-weight: 600; }
 .view-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 
-/* Container der neuen Ansichten: gleiches Layout wie #console-container. */
+/* Bereich links vom Chat: enthält die Ansichten und die Zoom-Leiste. */
+#stage { position: relative; flex: 1; display: flex; min-width: 0; min-height: 0; }
+
+/* Container der Ansichten. Der Inhalt zentriert sich per margin:auto; ist er
+   (gezoomt) größer als der Bereich, scrollt der Container ohne abgeschnittenen
+   Rand. Scrollleisten sind dünn; auf Touchgeräten wird per Wischen verschoben. */
 .view-container { position: relative; }
 .view-container[hidden] { display: none !important; }
-#rear-container, #stagemix-container {
+.view-container {
   flex: 1; overflow: auto; padding: 1rem; min-width: 0; min-height: 0;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; scrollbar-width: thin; overscroll-behavior: contain;
 }
-#console-container {
-  flex: 1; overflow: auto; padding: 1rem; min-width: 0; min-height: 0;
-  display: flex; align-items: center; justify-content: center;
-}
+.view-container > .ql1-viewport { margin: auto; }
 #tutorial-panel {
   width: var(--tutorial-panel-width); background: var(--panel);
   border-left: 1px solid var(--border); padding: 1rem; overflow-y: auto;
 }
 #tutorial-panel h2 { margin-top: 0; font-size: 1.1rem; }
-#tutorial-list { list-style: none; margin: 0; padding: 0; }
-.tutorial-item {
-  width: 100%; min-height: var(--touch-target-min); text-align: left;
-  background: none; border: 0; border-bottom: 1px solid var(--border);
-  color: var(--text); font: inherit; cursor: pointer; padding: 0.5rem 0;
-}
-.tutorial-item:hover, .tutorial-item:focus-visible { color: var(--accent); }
 
-@media (max-width: 768px) {
-  main { flex-direction: column; }
-  #tutorial-panel {
-    width: 100%; max-height: var(--tutorial-panel-mobile-max-height);
-    border-left: none; border-top: 1px solid var(--border);
-  }
-  #console-container { padding: 0.5rem; }
-  #rear-container, #stagemix-container { padding: 0.5rem; }
-  .view-switch { width: 100%; }
-  .view-switch button { flex: 1; padding: 0 0.4rem; }
+/* Zoom-Leiste (js/layout.js) */
+.zoom-bar {
+  position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 20;
+  display: flex; align-items: center; gap: 2px; padding: 3px;
+  background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); border-radius: 10px;
+  backdrop-filter: blur(4px);
 }
+.zoom-bar__btn {
+  min-width: var(--touch-target-min); min-height: var(--touch-target-min); padding: 0 0.5rem;
+  border: 0; border-radius: 7px; background: transparent; color: var(--text);
+  font: inherit; font-size: 1.15rem; cursor: pointer; touch-action: manipulation;
+}
+.zoom-bar__btn:hover:not(:disabled) { background: #2a2a2a; }
+.zoom-bar__btn:disabled { opacity: 0.35; cursor: default; }
+.zoom-bar__btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.zoom-bar__auto { font-size: 0.8rem; }
+.zoom-bar__auto.is-on { background: var(--accent); color: #fff; }
+.zoom-bar__level { min-width: 3.2rem; text-align: center; font-size: 0.78rem; color: #aaa; font-variant-numeric: tabular-nums; }
+
+/* Niedriger Bildschirm (Handy quer): kompakter Kopf, schmaleres Panel. */
+body[data-height="short"] header { padding: 0.25rem 0.75rem; }
+body[data-height="short"] header p { display: none; }
+body[data-height="short"] header h1 { font-size: 0.95rem; }
+body[data-height="short"] .view-switch button { min-height: 32px; }
+body[data-height="short"] .view-container { padding: 0.35rem; }
+body[data-height="short"] .zoom-bar { right: 0.4rem; bottom: 0.4rem; }
+body[data-height="short"][data-layout="wide"] #tutorial-panel { width: var(--tut-panel-width-short); }
+
+/* Chat unten (schmale Fenster, Hochformat) */
+body[data-layout="stacked"] main { flex-direction: column; }
+body[data-layout="stacked"] #tutorial-panel {
+  width: 100%; max-height: var(--tutorial-panel-mobile-max-height);
+  border-left: none; border-top: 1px solid var(--border);
+}
+body[data-layout="stacked"] .view-container { padding: 0.5rem; }
+body[data-layout="stacked"] header p { display: none; }
+body[data-layout="stacked"] header h1 { font-size: 1.05rem; }
+body[data-layout="stacked"] .view-switch { width: 100%; }
+body[data-layout="stacked"] .view-switch button { flex: 1; padding: 0 0.4rem; }

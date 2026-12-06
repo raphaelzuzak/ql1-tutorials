@@ -1,8 +1,9 @@
 /**
  * tutorials/chatPanel.js – Chat-Bereich mit Schrittkarte.
  *
- * Auf breiten Bildschirmen rechts angedockt, auf Telefonen unten und
- * einklappbar (Umschaltung per CSS-Breakpoint, siehe css/tutorial.css).
+ * Auf breiten Bildschirmen rechts angedockt, auf schmalen unten; beides ist
+ * einklappbar (Umschaltung über body[data-layout], siehe js/layout.js und
+ * css/tutorial.css).
  * Enthält: Schrittkarte (Text, Fortschritt, Zurück/Weiter/Beenden),
  * Chatverlauf (Begrüßung mit Vorschlags-Chips) und Eingabefeld.
  */
@@ -120,9 +121,13 @@ export function createChatPanel({ root, tutorials, onAsk, onStartTutorial, contr
     toggle.setAttribute('aria-expanded', String(!collapsed));
     onLayoutChange();
   }
-  toggle.addEventListener('click', () => setCollapsed(!root.classList.contains('is-collapsed')));
+  const flip = () => setCollapsed(!root.classList.contains('is-collapsed'));
+  toggle.addEventListener('click', flip);
+  // Die ganze Titelzeile ist ein großes Tippziel zum Auf-/Zuklappen.
+  $('#tut-panel-title').addEventListener('click', flip);
 
-  const isDockedBottom = () => window.innerWidth < CHAT.dockRightMinWidthPx;
+  /** Layout kommt aus js/layout.js (body[data-layout]). */
+  const isDockedBottom = () => document.body.dataset.layout === 'stacked';
 
   /** @param {import('./tutorialEngine.js').EngineSnapshot} snap */
   function renderStep(snap) {
@@ -144,9 +149,16 @@ export function createChatPanel({ root, tutorials, onAsk, onStartTutorial, contr
       $('[data-action="next"]').textContent = snap.index === snap.total - 1 ? 'Fertig' : 'Weiter';
       // Auf dem Telefon den Chat einklappen, damit die Konsole Platz hat.
       if (wasHidden && isDockedBottom()) setCollapsed(true);
+      // Rechts eingeklappt wären die Schritte unerreichbar → aufklappen.
+      if (wasHidden && !isDockedBottom() && root.classList.contains('is-collapsed')) setCollapsed(false);
     }
     if (wasHidden !== stepCard.hidden) onLayoutChange();
   }
+
+  // Unten angedockt (Handy hochkant) startet der Chat eingeklappt, damit die
+  // Konsole den Platz bekommt; die Titelzeile bleibt als Leiste sichtbar.
+  if (document.body.dataset.layout === 'stacked') root.classList.add('is-collapsed');
+  toggle.setAttribute('aria-expanded', String(!root.classList.contains('is-collapsed')));
 
   return { addMessage, showTyping, renderStep, setCollapsed, greet };
 }

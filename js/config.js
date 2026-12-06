@@ -415,6 +415,58 @@ export const DEMO_STATE = {
   meterOffsetDb: 14
 };
 
+/**
+ * Seitenlayout, Skalierung und Zoom (js/layout.js, js/scaling.js, js/zoom.js).
+ * Alle Breiten in CSS-Pixeln. Die Breakpoints werden von layout.js als
+ * body[data-layout] / body[data-height] gesetzt; das CSS fragt diese
+ * Attribute ab (kein zweiter, abweichender Zahlenwert im CSS).
+ */
+export const LAYOUT = {
+  breakpoints: {
+    /** Bis zu dieser Fensterbreite liegt der Chat UNTEN (data-layout="stacked"), darüber rechts ("wide"). */
+    stackedMaxWidthPx: 768,
+    /** Bis zu dieser Fensterhöhe gilt der kompakte Kopf (data-height="short"), z. B. Handy quer. */
+    shortMaxHeightPx: 520
+  },
+  chat: {
+    /** Breite des Chat-Panels rechts (wide). */
+    widthPx: 340,
+    /** Schmalere Breite auf niedrigen Bildschirmen (Handy quer). */
+    widthShortPx: 280,
+    /** Breite des eingeklappten Panels rechts (nur der Knopf). */
+    collapsedWidthPx: 52,
+    /** Maximale Höhe des Panels unten (stacked) als Anteil der Fensterhöhe. */
+    stackedMaxHeightFraction: 0.4
+  },
+  scale: {
+    /**
+     * Obergrenze der Gesamt-Skalierung (Anpassung × Zoom), 1 = Originalgröße
+     * der Design-Koordinaten. Über 1 wird nur durch Zoom gegangen.
+     */
+    totalMax: 3.5,
+    /** Obergrenze der reinen Anpassung an den Platz (ohne Zoom). 1 = nie größer als Designgröße. */
+    fitMax: 1.5,
+    /** Untergrenze (Schutz gegen winzige Container). */
+    min: 0.05
+  },
+  zoom: {
+    /** 1 = Gesamtansicht (Konsole passt komplett in den Bereich). */
+    min: 1,
+    max: 10,
+    /** Faktor pro Druck auf + / −. */
+    step: 1.35,
+    /**
+     * Auto-Zoom auf das Ziel: Das Ziel soll mindestens so viele Bildschirm-
+     * pixel groß sein (größere Kante). Apple HIG / Material: ca. 44 px zum Tippen.
+     */
+    targetMinPx: { stacked: 44, wide: 36 },
+    /** … aber höchstens diesen Anteil der kleineren Bereichskante füllen (Kontext bleibt sichtbar). */
+    targetMaxViewportFraction: 0.5,
+    /** Auto-Zoom beim Start eingeschaltet. */
+    autoDefault: true
+  }
+};
+
 /** Seiten-Layout und Lade-Ablauf (app.js). */
 export const APP = {
   /** Kurze Pausen, damit die Prozentanzeige sichtbar fortschreitet (ms). */

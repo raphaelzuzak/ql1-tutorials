@@ -24,8 +24,11 @@ export function initViews({ views, switcher }) {
   const defaultId = views[0].id;
   const byId = new Map(views.map((view) => [view.id, view]));
 
+  let activeId = defaultId;
+
   const show = (id) => {
     const active = byId.has(id) ? id : defaultId;
+    activeId = active;
     views.forEach((view) => { view.container.hidden = view.id !== active; });
     buttons.forEach((button) => {
       const selected = button.dataset.view === active;
@@ -48,5 +51,12 @@ export function initViews({ views, switcher }) {
   });
   window.addEventListener('hashchange', () => show(fromHash()));
 
-  return { show: () => show(fromHash()) };
+  return {
+    show: () => show(fromHash()),
+    /** Aktive Ansicht neu skalieren (z. B. nach Größen- oder Zoomänderung). */
+    rescale: () => byId.get(activeId).scale(),
+    /** Anpassungs- und Gesamtfaktor der aktiven Ansicht (falls der Skalierer ihn liefert). */
+    scaleInfo: () => byId.get(activeId).scale.info?.() ?? null,
+    activeContainer: () => byId.get(activeId).container
+  };
 }

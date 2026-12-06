@@ -30,8 +30,10 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {ReturnType<import('./highlighter.js').createHighlighter>} deps.highlighter
  * @param {(id: string) => Object|null} deps.getTutorial
  * @param {(snapshot: EngineSnapshot) => void} deps.onChange
+ * @param {(node: HTMLElement) => void} [deps.onTarget]  nach dem Markieren (Zoom/Scrollen)
+ * @param {() => void} [deps.onFinish]                   Tutorial beendet/abgebrochen
  */
-export function createTutorialEngine({ state, screenWindows, highlighter, getTutorial, onChange }) {
+export function createTutorialEngine({ state, screenWindows, highlighter, getTutorial, onChange, onTarget, onFinish }) {
   let tutorial = null;
   let params = {};
   let index = 0;
@@ -82,7 +84,8 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
     if (myToken !== token) return;
     const screen = screenFor(index);
     screenWindows.show(screen.id, { ...params, ...screen.params });
-    highlighter.highlight(target?.control ?? null);
+    const node = highlighter.highlight(target);
+    if (node) onTarget?.(node);
   }
 
   /** Nebenwirkungen beim Abschließen eines Schritts (auch per "Weiter"). */
@@ -100,6 +103,7 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
     screenWindows.hide();
     tutorial = null;
     onChange({ active: false, reason, tutorial: finished });
+    onFinish?.();
   }
 
   function next() {

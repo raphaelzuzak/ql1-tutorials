@@ -307,6 +307,7 @@ export function createStageMixView(container, sharedState) {
   model.subscribe(render);
   selectBank(currentBank);
 
+  device.dataset.tutRoot = ''; // Bezugsrahmen für Tutorial-Highlights
   viewport.append(device);
   container.append(viewport);
   const scale = createScaler({ container, viewport, content: device, width: DEVICE.width, height: DEVICE.height });

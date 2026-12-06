@@ -11,6 +11,7 @@ import {
   CONSOLE, BRANDING, USB, TOP_PANEL, STRIPS, STRIP_LAYOUT
 } from './config.js';
 import { el, svg, place } from './dom.js';
+import { createScaler } from './scaling.js';
 import { createChannelStrip } from './components/channelStrip.js';
 import { createTouchscreen } from './components/touchscreen.js';
 import { createSendsOnFader } from './sections/sendsOnFader.js';
@@ -162,6 +163,8 @@ export function buildConsole(container, state) {
   const consoleEl = el('div', 'ql1-console');
   consoleEl.style.width = `${CONSOLE.width}px`;
   consoleEl.style.height = `${CONSOLE.height}px`;
+  // Bezugsrahmen für Tutorial-Highlights (js/tutorials/highlighter.js).
+  consoleEl.dataset.tutRoot = '';
 
   const strips = [];
   for (let index = 0; index < STRIPS.channelCount; index++) {
@@ -193,18 +196,9 @@ export function buildConsole(container, state) {
   };
   state.subscribe(update);
 
-  // Skaliert nur, wenn der Container eine Größe hat; #app ist während des
-  // Aufbaus display:none, ein früher Aufruf ergäbe sonst scale(0).
-  function scale() {
-    const style = getComputedStyle(container);
-    const availableWidth = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    const availableHeight = container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-    if (availableWidth <= 0 || availableHeight <= 0) return;
-    const factor = Math.min(availableWidth / CONSOLE.width, availableHeight / CONSOLE.height, 1);
-    consoleEl.style.transform = `scale(${factor})`;
-    viewport.style.width = `${CONSOLE.width * factor}px`;
-    viewport.style.height = `${CONSOLE.height * factor}px`;
-  }
+  // Gemeinsamer Skalierer (js/scaling.js): skaliert nur, wenn der Container
+  // eine Größe hat; #app ist während des Aufbaus display:none (sonst scale(0)).
+  const scale = createScaler({ container, viewport, content: consoleEl, width: CONSOLE.width, height: CONSOLE.height });
   window.addEventListener('resize', scale);
 
   return { scale, update };

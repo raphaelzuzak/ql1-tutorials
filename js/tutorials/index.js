@@ -19,9 +19,10 @@ import { createChatPanel } from './chatPanel.js';
  * @param {HTMLElement} options.windowLayer  Fensterebene des Touchscreens
  * @param {ReturnType<import('../state.js').createState>} options.state
  * @param {() => void} options.rescale       aktive Ansicht neu skalieren
+ * @param {{ focus: (node: HTMLElement) => void, overview: () => void }} options.zoom  Zoom auf das Ziel / zurück
  * @param {{ answer: Function }} [options.answerProvider]
  */
-export function initTutorials({ panel, windowLayer, state, rescale, answerProvider }) {
+export function initTutorials({ panel, windowLayer, state, rescale, zoom, answerProvider }) {
   const provider = answerProvider ?? createLocalAnswerProvider({ getTutorial });
   const highlighter = createHighlighter();
   const screenWindows = createScreenWindows(windowLayer);
@@ -32,6 +33,8 @@ export function initTutorials({ panel, windowLayer, state, rescale, answerProvid
     screenWindows,
     highlighter,
     getTutorial,
+    onTarget: (node) => zoom.focus(node),
+    onFinish: () => zoom.overview(),
     onChange(snap) {
       chat.renderStep(snap);
       if (!snap.active && snap.reason === 'finished') chat.addMessage('system', `✓ „${snap.tutorial.title}“ abgeschlossen.`);

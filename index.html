@@ -35,9 +35,12 @@
       </nav>
     </header>
     <main>
-      <div id="console-container" class="view-container" data-view-id="front"></div>
-      <div id="rear-container" class="view-container" data-view-id="rear" hidden></div>
-      <div id="stagemix-container" class="view-container" data-view-id="stagemix" hidden></div>
+      <!-- #stage: Bereich links vom Chat; enthält die Ansichten und die Zoom-Leiste (js/layout.js). -->
+      <div id="stage">
+        <div id="console-container" class="view-container" data-view-id="front"></div>
+        <div id="rear-container" class="view-container" data-view-id="rear" hidden></div>
+        <div id="stagemix-container" class="view-container" data-view-id="stagemix" hidden></div>
+      </div>
       <!-- Chat + Schritt-für-Schritt-Führung (js/tutorials/chatPanel.js füllt das Panel). -->
       <aside id="tutorial-panel" aria-labelledby="tut-panel-title"></aside>
     </main>

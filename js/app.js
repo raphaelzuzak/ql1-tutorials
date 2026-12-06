@@ -5,6 +5,7 @@
  * Schritte, Highlights) liegt in js/tutorials/.
  */
 import { APP } from './config.js';
+import { initLayoutMode, initZoom } from './layout.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -16,6 +17,8 @@ function setProgress(percent, text) {
 
 async function init() {
   try {
+    // Breakpoints → body[data-layout]/[data-height], bevor irgendetwas skaliert wird.
+    initLayoutMode();
     setProgress(APP.progress.start, 'Starte...');
     await wait(APP.loadingStepDelayMs);
 
@@ -54,12 +57,15 @@ async function init() {
     });
 
     setProgress(APP.progress.tutorialsLoaded, 'Lade Tutorials...');
+    const zoom = initZoom({ stage: document.getElementById('stage'), views });
+
     initTutorials({
       panel: document.getElementById('tutorial-panel'),
       windowLayer: frontContainer.querySelector('.ql1-screen__window-layer'),
       state,
       // Panel ein-/ausklappen ändert die Größe der Ansicht → neu skalieren.
-      rescale: () => views.show()
+      rescale: () => views.rescale(),
+      zoom
     });
 
     setProgress(APP.progress.done, 'Fertig');

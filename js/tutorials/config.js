@@ -5,20 +5,30 @@
  * den data-control-Elementen der Ansichten (siehe targets.js).
  */
 
-/** Darstellung der Hervorhebung (wird als CSS-Variablen gesetzt). */
+/**
+ * Darstellung der Hervorhebung (Overlay-Rahmen, siehe highlighter.js).
+ * Rahmen und Glühen sind in BILDSCHIRM-Pixeln angegeben: Sie bleiben bei jeder
+ * Skalierung/Zoomstufe gleich dick (css/tutorial.css rechnet über --ui-scale um).
+ * Positionen/Größen der einzelnen Ziele: js/tutorials/targets.js.
+ */
 export const HIGHLIGHT = {
   /** Farbe des pulsierenden Rahmens. */
   color: '#ff2d2d',
-  /** Rahmenbreite in Konsolen-Designpixeln (skaliert mit der Konsole mit). */
-  outlineWidthPx: 2,
-  /** Abstand des Rahmens zum Element. */
-  outlineOffsetPx: 1,
-  /** Radius des äußeren Leuchtens beim stärksten Puls. */
-  glowPx: 10,
+  /** Rahmenbreite (Bildschirm-Pixel). */
+  outlineWidthScreenPx: 3,
+  /** Eckenradius des Rahmens (Bildschirm-Pixel). */
+  radiusScreenPx: 4,
+  /** Radius des äußeren Leuchtens beim stärksten Puls (Bildschirm-Pixel). */
+  glowScreenPx: 14,
   /** Dauer eines Pulses. */
   pulseMs: 1100,
-  /** CSS-Klasse am hervorgehobenen Element. */
-  className: 'tut-highlight'
+  /**
+   * Standard-Polster um das Zielelement in DESIGN-Pixeln (Koordinaten der
+   * Ansicht), damit der Rahmen das Element nicht berührt.
+   */
+  paddingPx: 2,
+  /** CSS-Klasse des Overlays. */
+  overlayClass: 'tut-overlay'
 };
 
 /** Ablauf der Schritte. */
@@ -41,8 +51,6 @@ export const CHAT = {
   maxMessages: 60,
   /** Simulierte "Denkpause" der lokalen Antworten, damit der Ablauf natürlich wirkt. */
   localReplyDelayMs: 200,
-  /** Ab dieser Fensterbreite liegt der Chat rechts, darunter unten (muss zu @media in tutorial.css passen). */
-  dockRightMinWidthPx: 769,
   /** Beispielfragen, die als Chips angeboten werden. */
   examples: [
     'Wie aktiviere ich den Automixer?',

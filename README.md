@@ -19,7 +19,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
 
 ```
 index.html                 Grundgerüst, Ladeanzeige, Ansichts-Schalter, drei Ansichts-Container
-css/app.css                Seitenlayout, Header, Ansichts-Schalter, Ladeanzeige, Tutorial-Panel
+css/app.css                Seitenlayout (wide/stacked), Header, Ansichts-Schalter, Zoom-Leiste, Ladeanzeige
 css/ql1.css                Optik der Konsole (Vorderseite)
 css/rear.css               Optik der Rückseite, Hervorhebung, Info-Label
 css/stagemix.css           Optik von Tablet und StageMix
@@ -28,7 +28,9 @@ js/app.js                  Einstieg: lädt Module, baut alle Ansichten, startet 
 js/config.js               Maße und Konstanten der Vorderseite, Ladefortschritt
 js/state.js                Gemeinsamer Zustand (Kanäle 1–16, A, B: ON/CUE/Fader/Regler, Auswahl)
 js/dom.js                  DOM-/SVG-Helfer (el, svg, place, onDrag …)
-js/scaling.js              Gemeinsame Skalierung fester Koordinatensysteme
+js/scaling.js              Gemeinsamer Skalierer aller Ansichten (Anpassung × Zoom, Seitenverhältnis bleibt)
+js/zoom.js                 Gemeinsamer Zoom-Zustand (1 = Gesamtansicht)
+js/layout.js               Breakpoints → body[data-layout]/[data-height], Zoom-Leiste, Zoom auf Ziele
 js/views.js                Ansichts-Router (Hash, Schalter, Skalierung beim Einblenden)
 js/console.js              Vorderseite: Aufbau und Skalierung
 js/components/             Bausteine der Vorderseite (button, knob, fader, meter, channelStrip …)
@@ -44,7 +46,7 @@ js/tutorials/config.js     Konstanten: Highlight-Farbe/Puls, Ablauf-Verzögerung
 js/tutorials/targets.js    Register aller Highlight-Ziele (Schlüssel → data-control, Ansicht, Label)
 js/tutorials/screens.js    Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT …)
 js/tutorials/screenWindows.js  Zeigt ein Fenster in der Fensterebene des Touchscreens
-js/tutorials/highlighter.js    Setzt/entfernt die Highlight-Klasse am Ziel-Element
+js/tutorials/highlighter.js    Zeichnet/entfernt den Overlay-Rahmen am Ziel (offset/padding/size/rect aus targets.js)
 js/tutorials/tutorialEngine.js Schrittablauf (Ansicht wechseln, Fenster, Highlight, Weiter/Zurück)
 js/tutorials/chatPanel.js  Chat-UI: Verlauf, Vorschläge, Eingabe, Schrittkarte, Einklappen
 js/tutorials/answerProvider.js Schnittstelle zur "KI": lokaler Provider + Vorlage für Remote-KI
@@ -58,6 +60,28 @@ Kein Build-Schritt: reine ES-Module, läuft direkt auf GitHub Pages.
 ### Koordinaten und Skalierung
 
 Jede Ansicht wird in einem festen Koordinatensystem gezeichnet: Vorderseite (siehe `js/config.js`), Rückseite 1200 × 720 (`REAR` in `js/rear/config.js`), StageMix 1024 × 768 plus Tablet-Rahmen (`SCREEN`/`DEVICE` in `js/stagemix/config.js`). Alle Positionen und Größen stehen kommentiert in der jeweiligen `config.js`; im Zeichencode gibt es keine unbenannten Maße. Eine CSS-Transformation skaliert das Ganze auf den verfügbaren Platz. `js/scaling.js` rechnet nur, wenn der Container sichtbar ist und eine Größe hat. Sonst würde eine versteckte Ansicht auf die Größe 0 skaliert.
+
+### Layout, Skalierung und Zoom
+
+Alle Zahlen stehen in `LAYOUT` (`js/config.js`):
+
+| Konstante | Bedeutung |
+|---|---|
+| `breakpoints.stackedMaxWidthPx` | bis zu dieser Breite liegt der Chat **unten** (`body[data-layout="stacked"]`), darüber **rechts** (`wide`) |
+| `breakpoints.shortMaxHeightPx` | bis zu dieser Höhe kompakter Kopf und schmaleres Panel (`body[data-height="short"]`, Handy quer) |
+| `chat.widthPx`, `widthShortPx`, `collapsedWidthPx` | Chatbreite rechts, auf niedrigen Bildschirmen, eingeklappt |
+| `chat.stackedMaxHeightFraction` | maximale Höhe des Chats unten (Anteil der Fensterhöhe) |
+| `scale.fitMax`, `scale.totalMax`, `scale.min` | Obergrenze der Anpassung, Obergrenze Anpassung × Zoom, Untergrenze |
+| `zoom.min/max/step` | Zoombereich (1 = Gesamtansicht) und Faktor pro Druck auf +/− |
+| `zoom.targetMinPx.{stacked,wide}` | so groß (Bildschirmpixel) soll ein Tutorial-Ziel mindestens sein |
+| `zoom.targetMaxViewportFraction` | …aber höchstens dieser Anteil der kleineren Bereichskante |
+
+`js/layout.js` wertet die Breakpoints per `matchMedia` aus und setzt sie als Attribute am `<body>`. Das CSS fragt nur diese Attribute ab, deshalb gibt es keine zweite Zahl im Stylesheet.
+
+- **Anpassung:** Jede Ansicht wird proportional (nie verzerrt) so groß gemacht, wie der Bereich links vom Chat erlaubt (`#stage`), höchstens `scale.fitMax`. Die Vorderseite nutzt dabei etwa 90 % der Fensterhöhe. Ein `ResizeObserver` skaliert bei jeder Größenänderung neu (Fenster drehen, Chat ein-/ausklappen).
+- **Zoom:** `+`/`−`/`⤢` (Gesamtansicht) in der Zoom-Leiste unten rechts. Gezoomt scrollt bzw. wischt der Bereich. Der Faktor wirkt auf alle Ansichten, ein Wechsel der Ansicht setzt ihn zurück.
+- **Auto-Zoom auf das Ziel** (Schalter `Auto`, standardmäßig an): Hebt ein Tutorial-Schritt ein Element hervor, vergrößert die App es auf mindestens `zoom.targetMinPx` und scrollt es in die Mitte. Der Zoom wächst nur, springt also nicht zwischen den Schritten hin und her. Am Ende oder beim Abbruch des Tutorials geht es zurück zur Gesamtansicht.
+- **Chat:** rechts oder unten, jeweils einklappbar. Rechts eingeklappt bleibt nur ein schmaler Knopf; er klappt beim Start eines Tutorials von selbst auf. Unten (Handy hochkant) startet er eingeklappt als Titelleiste und klappt per Tippen auf die Leiste auf.
 
 ### Ansichtswechsel
 
@@ -108,11 +132,27 @@ Eingabe im Chat ──► answerProvider.answer(frage, kontext)
                  tutorialEngine.start(id, params)
                    pro Schritt: 1. Ansicht wechseln (#rear → #front), falls das Ziel woanders liegt
                                 2. Touchscreen-Fenster zeigen (screens.js)
-                                3. Ziel markieren (highlighter.js, CSS-Klasse .tut-highlight)
+                                3. Ziel markieren (highlighter.js, Overlay-Rahmen) und hinzoomen (layout.js)
                    weiter: "Weiter" oder Klick auf das markierte Element (advance: 'click')
 ```
 
-**Highlights:** Die Klasse `.tut-highlight` sitzt direkt am Element mit der passenden `data-control`-ID. Weil das Element zur skalierten Konsole gehört, wandert die Markierung bei jeder Skalierung mit, ohne dass Positionen nachgerechnet werden müssen. Farbe, Rahmenbreite und Pulsdauer stehen in `HIGHLIGHT` (`js/tutorials/config.js`) und werden als CSS-Variablen gesetzt.
+**Highlights:** Der Rahmen ist ein `<div class="tut-overlay">` im skalierten Bezugsrahmen der Ansicht (`[data-tut-root]`, z. B. `.ql1-console`). `highlighter.js` misst das Zielelement (`data-control`), rechnet es in Design-Pixel um und setzt das Overlay dorthin. Es liegt also im selben Koordinatensystem wie die Konsole und ist unabhängig von Skalierung, Zoom und Scrollen. Rahmenbreite und Glühen sind in **Bildschirmpixeln** angegeben (`HIGHLIGHT` in `js/tutorials/config.js`) und werden über `--ui-scale` umgerechnet, damit der Rahmen bei jeder Zoomstufe gleich dick und gut sichtbar bleibt.
+
+**Position eines Highlights anpassen (zentral):** Alle Ziele stehen in `js/tutorials/targets.js`. Ein Eintrag kann ein optionales Feld `highlight` mit Design-Pixeln der jeweiligen Ansicht haben (Maße in `js/config.js`, `js/rear/config.js`, `js/stagemix/config.js`):
+
+```js
+'screen-rack': {
+  control: 'screen-fa-rack', view: 'front', label: 'RACK-Taste im Touchscreen',
+  highlight: {
+    offset: { x: 0, y: -1 },                    // Rahmen verschieben
+    padding: 3,                                 // rundum größer (negativ = kleiner); Standard HIGHLIGHT.paddingPx
+    size: { width: 40, height: 20 },            // Rahmengröße setzen (um die Mitte des Elements)
+    // rect: { x: 600, y: 140, width: 40, height: 20 }   // oder feste Fläche in Ansichtskoordinaten
+  }
+}
+```
+
+Ablauf: `rect` hat Vorrang (das Element wird dann nicht vermessen); sonst `size`, danach `padding`, danach `offset`. Ohne `highlight` gilt das gemessene Element plus `HIGHLIGHT.paddingPx`. Ändert sich die Lage eines Elements (neue Fotos), passt man die Position meist in der `config.js` der Ansicht an. Das Highlight folgt dann automatisch. `highlight` ist für Feinkorrekturen oder Ziele ohne eigenes Element gedacht.
 
 **Ziele zentral:** Tutorials kennen keine Selektoren oder Koordinaten, sondern nur Schlüssel aus `js/tutorials/targets.js`. Ein Eintrag sieht so aus: `'strip-sel': { control: 'strip-{channel}-sel', view: 'front', label: '[SEL] Kanal {channel}' }`. Platzhalter wie `{channel}` füllt das System mit den Parametern des Tutorials, die aus der Frage kommen („Kanal 2“) oder als Standardwert hinterlegt sind.
 
@@ -176,7 +216,7 @@ Später kann die KI auch eigene Schrittfolgen liefern. Solange sie nur Ziel-Schl
 
 ### Prüfen
 
-`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in 390×844, 1024×768 und 1280×800 über den Chat durch. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar und anklickbar ist und keine Konsolenfehler auftreten.
+`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) über den Chat durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar und mindestens so groß wie `zoom.targetMinPx` ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten.
 
 ### Unsicherheiten
 
@@ -184,6 +224,7 @@ Geschätzte Werte sind im Code mit `// UNSICHER:` markiert, bewusste Entscheidun
 
 - Markenembleme und Logos (Yamaha, Dante) werden nicht nachgebildet, sondern nur als Schriftzug oder neutraler Platzhalter angedeutet.
 - Der Sicherheitshinweis der Rückseite ist nur als Linien angedeutet. Die Dante-LEDs leuchten statisch als Demo-Zustand.
+- Layout: Bei Zoom scrollt die Info-Karte der Rückseite mit dem Inhalt mit. Das Auto-Zoom-Verhalten (Mindestgröße, Wachstum nur nach oben) ist eine Designentscheidung und über `LAYOUT.zoom` einstellbar. Die Hervorhebungs-Positionen und das endgültige Aussehen werden mit präzisen Fotos nachjustiert.
 - Tutorial-System: Die Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT/DIRECT OUT, AUTOMIXER, EFFECT EDIT, HPF/EQ) sind schematisch und folgen dem Quick Guide des Handbuchs (S. 37–40), nicht Bildschirmfotos. Die Function-Access-Tasten sind beschriftet statt mit Symbolen dargestellt. Der OK-Schritt im RACK MOUNTER und CLOSE im CH SELECT sind angenommen. Die Feldbezeichnung „AUTOMIXER (POST FADER)“ ist eine Interpretation von „INSERT field farthest to the right“. Einen Effekttyp „Octaver“ gibt es nicht, deshalb wird HQ.PITCH −12 verwendet. Die EQ-Werte im Gitarren-Tutorial sind übliche Startwerte, keine Herstellerangabe.
 - StageMix: Der Tablet-Rahmen ist generisch. Ohne die Layer-Tasten (CH 1-32/33-64, beim QL1 nicht nötig) sind die Bank-Blöcke gleichmäßig verteilt. Die unteren Navigationstasten sind leicht zusammengerückt. Es gilt dieselbe Faderkennlinie wie an der Konsole, und die Meterpegel sind reine Demo-Werte.
 

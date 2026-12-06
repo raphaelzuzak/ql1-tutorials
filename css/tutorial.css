@@ -4,36 +4,39 @@
  * Highlight-Farbe/-Puls kommen als CSS-Variablen aus js/tutorials/config.js.
  */
 :root {
-  /* Standardwerte; werden von highlighter.js aus HIGHLIGHT überschrieben. */
+  /* Standardwerte; werden von highlighter.js aus HIGHLIGHT überschrieben (Bildschirm-Pixel). */
   --tut-highlight-color: #ff2d2d;
-  --tut-highlight-width: 2px;
-  --tut-highlight-offset: 1px;
-  --tut-highlight-glow: 10px;
+  --tut-highlight-width: 3px;
+  --tut-highlight-radius: 4px;
+  --tut-highlight-glow: 14px;
   --tut-highlight-pulse: 1100ms;
-  /* Chat-Panel */
-  --tut-panel-width: 320px;
-  /* Gleiche Höhe wie bisher (app.css), damit die Konsole nicht kleiner wird. */
-  --tut-panel-mobile-max-height: var(--tutorial-panel-mobile-max-height);
+  /* Chat-Panel: Breiten kommen aus LAYOUT (js/config.js) via js/layout.js. */
+  --tut-panel-width-short: 280px;
+  --tut-panel-collapsed-width: 52px;
   --tut-msg-user: #12415a;
   --tut-msg-bot: #242424;
   --tut-msg-system: transparent;
   --tut-radius: 10px;
 }
 
-/* ---------- Highlight (sitzt direkt am Element in der skalierten Konsole) ---------- */
-.tut-highlight {
-  outline: var(--tut-highlight-width) solid var(--tut-highlight-color) !important;
-  outline-offset: var(--tut-highlight-offset);
+/* ---------- Highlight ----------
+   Overlay-Div im Koordinatensystem der Ansicht (js/tutorials/highlighter.js).
+   Rahmenbreite und Glühen sind in BILDSCHIRM-Pixeln angegeben und werden durch
+   --ui-scale (aktueller Gesamtfaktor, gesetzt von js/scaling.js) in
+   Design-Pixel umgerechnet. So bleibt der Rahmen bei jeder Skalierung gleich
+   dick und gut sichtbar. */
+.tut-overlay {
+  position: absolute; pointer-events: none; z-index: 100; box-sizing: border-box;
+  border: calc(var(--tut-highlight-width) / var(--ui-scale, 1)) solid var(--tut-highlight-color);
+  border-radius: calc(var(--tut-highlight-radius) / var(--ui-scale, 1));
   animation: tut-pulse var(--tut-highlight-pulse) ease-in-out infinite;
-  z-index: 60 !important;
-  cursor: pointer;
 }
 @keyframes tut-pulse {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tut-highlight-color) 85%, transparent); }
-  50% { box-shadow: 0 0 var(--tut-highlight-glow) calc(var(--tut-highlight-glow) / 2) color-mix(in srgb, var(--tut-highlight-color) 55%, transparent); }
+  50% { box-shadow: 0 0 calc(var(--tut-highlight-glow) / var(--ui-scale, 1)) calc(var(--tut-highlight-glow) / var(--ui-scale, 1) / 2) color-mix(in srgb, var(--tut-highlight-color) 60%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tut-highlight { animation: none; box-shadow: 0 0 0 calc(var(--tut-highlight-width) * 2) color-mix(in srgb, var(--tut-highlight-color) 40%, transparent); }
+  .tut-overlay { animation: none; box-shadow: 0 0 calc(var(--tut-highlight-glow) / var(--ui-scale, 1) / 2) color-mix(in srgb, var(--tut-highlight-color) 50%, transparent); }
 }
 
 /* ---------- Fenster im Touchscreen (Konsolen-Designpixel, Schrift wie .ql1-screen) ---------- */
@@ -103,21 +106,23 @@
 
 /* ---------- Chat-Panel ---------- */
 #tutorial-panel {
-  width: var(--tut-panel-width); padding: 0; display: flex; flex-direction: column;
-  overflow: hidden; min-height: 0;
+  padding: 0; display: flex; flex-direction: column; overflow: hidden; min-height: 0; flex: none;
 }
 .tut-panel__header {
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
   padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
 }
-.tut-panel__header h2 { margin: 0; font-size: 1.05rem; }
+.tut-panel__header h2 { margin: 0; font-size: 1.05rem; flex: 1; cursor: pointer; }
 .tut-panel__toggle {
-  display: none; min-width: var(--touch-target-min); min-height: var(--touch-target-min);
+  display: inline-flex; align-items: center; justify-content: center; min-width: var(--touch-target-min); min-height: var(--touch-target-min);
   background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 1.1rem;
   cursor: pointer; touch-action: manipulation;
 }
 .tut-panel__toggle span { display: inline-block; transition: transform 0.2s; }
-#tutorial-panel.is-collapsed .tut-panel__toggle span { transform: rotate(180deg); }
+/* Chat rechts: Pfeil zeigt zum Einklappen nach rechts, eingeklappt nach links. */
+body[data-layout="wide"] .tut-panel__toggle span { transform: rotate(-90deg); }
+body[data-layout="wide"] #tutorial-panel.is-collapsed .tut-panel__toggle span { transform: rotate(90deg); }
+body[data-layout="stacked"] #tutorial-panel.is-collapsed .tut-panel__toggle span { transform: rotate(180deg); }
 .tut-panel__body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
 /* Schrittkarte */
@@ -168,12 +173,19 @@
 }
 .tut-chat__form button { flex: none; padding: 0 1rem; }
 
-/* Telefon/schmal: Panel unten, einklappbar (Breakpoint = CHAT.dockRightMinWidthPx - 1). */
-@media (max-width: 768px) {
-  #tutorial-panel { width: 100%; max-height: var(--tut-panel-mobile-max-height); flex: none; }
-  .tut-panel__header { padding: 0.25rem 0.75rem; }
-  .tut-panel__toggle { display: inline-flex; align-items: center; justify-content: center; }
-  #tutorial-panel.is-collapsed .tut-panel__body { display: none; }
-  .tut-step { margin: 0.4rem 0.6rem 0.5rem; padding: 0.5rem 0.65rem; }
-  .tut-step__text { font-size: 0.9rem; }
-}
+/* Chat rechts eingeklappt: nur der Knopf bleibt, die Konsole bekommt die volle Breite. */
+body[data-layout="wide"] #tutorial-panel.is-collapsed { width: var(--tut-panel-collapsed-width); }
+body[data-layout="wide"] #tutorial-panel.is-collapsed h2,
+body[data-layout="wide"] #tutorial-panel.is-collapsed .tut-panel__body,
+body[data-layout="wide"] #tutorial-panel.is-collapsed .tut-step { display: none; }
+body[data-layout="wide"] #tutorial-panel.is-collapsed .tut-panel__header { justify-content: center; padding: 0.6rem 0; }
+
+/* Chat unten (stacked): einklappbar, Schrittkarte bleibt sichtbar. */
+body[data-layout="stacked"] #tutorial-panel { flex: none; }
+body[data-layout="stacked"] .tut-panel__header { padding: 0.25rem 0.75rem; }
+body[data-layout="stacked"] #tutorial-panel.is-collapsed .tut-panel__body { display: none; }
+body[data-layout="stacked"] .tut-step { margin: 0.4rem 0.6rem 0.5rem; padding: 0.5rem 0.65rem; }
+body[data-layout="stacked"] .tut-step__text { font-size: 0.9rem; }
+body[data-height="short"] .tut-step { margin: 0.3rem 0.5rem; padding: 0.4rem 0.55rem; }
+body[data-height="short"] .tut-step__text { font-size: 0.85rem; margin: 0.1rem 0; }
+body[data-height="short"] .tut-step__target { margin-bottom: 0.3rem; }

@@ -291,6 +291,7 @@ export function createRearView(container) {
   });
 
   content.append(root);
+  content.dataset.tutRoot = ''; // Bezugsrahmen für Tutorial-Highlights
   viewport.append(content);
   container.append(viewport, info);
 

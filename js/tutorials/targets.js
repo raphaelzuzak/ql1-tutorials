@@ -8,13 +8,33 @@
  *  - view:    Ansicht, in der das Element liegt (#front, #rear, #stagemix);
  *             das System wechselt bei Bedarf automatisch dorthin
  *  - label:   Anzeigename für Chat und Barrierefreiheit
+ *  - highlight (optional): Feinabstimmung der Markierung, alles in DESIGN-Pixeln
+ *             (Koordinaten der jeweiligen Ansicht, siehe js/config.js):
+ *       offset:  { x, y }               Rahmen gegenüber dem Element verschieben
+ *       padding: n                      Rahmen rundum um n vergrößern/verkleinern
+ *                                       (Standard: HIGHLIGHT.paddingPx)
+ *       size:    { width, height }      Rahmen auf diese Größe setzen (um die Mitte
+ *                                       des Elements; fehlt ein Wert, bleibt er)
+ *       rect:    { x, y, width, height } feste Fläche in Ansichtskoordinaten, das
+ *                                       Element selbst wird dann nicht vermessen
+ *                                       (für Ziele ohne eigenes Element)
+ *     Reihenfolge: rect ODER (size → padding → offset).
+ *     Beispiel:  'screen-rack': { …, highlight: { padding: 3, offset: { x: 0, y: -1 } } }
  *
  * Die Positionen selbst stehen dort, wo die Elemente gebaut werden
  * (js/config.js, js/rear/config.js, js/stagemix/config.js). Dadurch folgt die
  * Hervorhebung automatisch der skalierten Konsole.
  */
 
-/** @typedef {{ control: string, view: 'front'|'rear'|'stagemix', label: string }} Target */
+/**
+ * @typedef {Object} HighlightTuning
+ * @property {{x: number, y: number}} [offset]
+ * @property {number} [padding]
+ * @property {{width?: number, height?: number}} [size]
+ * @property {{x: number, y: number, width: number, height: number}} [rect]
+ *
+ * @typedef {{ control: string, view: 'front'|'rear'|'stagemix', label: string, highlight?: HighlightTuning }} Target
+ */
 
 /** @type {Record<string, Target>} */
 export const TARGETS = {
@@ -83,5 +103,5 @@ export function fillTemplate(text, params = {}) {
 export function resolveTarget(key, params) {
   const target = TARGETS[key];
   if (!target) return null;
-  return { ...target, control: fillTemplate(target.control, params), label: fillTemplate(target.label, params) };
+  return { ...target, key, control: fillTemplate(target.control, params), label: fillTemplate(target.label, params) };
 }

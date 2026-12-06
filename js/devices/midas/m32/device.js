@@ -1,28 +1,17 @@
 /**
- * midas/m32/device.js – Einstieg für das Midas M32.
- *
- * Noch eine minimale Platzhalter-Oberfläche.
- * Wird später mit echter Config, Tutorials und Erklärfenstern erweitert.
+ * midas/m32/device.js – Midas M32 (Platzhalter, korrektes Modulformat).
  */
 
-export const device = {
+export default {
   id: 'midas-m32',
-  label: 'Midas M32',
-  title: 'Midas M32 – Interactive Tutorials',
-  subtitle: 'Digitalmischpult · 32 Kanäle, 25 Busse, Touchscreen',
-  category: 'audio',
-  subcategory: 'consoles',
-  manufacturer: 'Midas',
-  keywords: ['midas', 'm32', 'm32r', 'mischpult', 'digital mixer'],
-  hashes: ['midas-m32', 'm32'],
-  linkHash: 'midas-m32',
-
-  // Platzhalter – echte Oberfläche folgt
-  mount(container) {
-    container.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:1.1rem;">
-        Midas M32 – Oberfläche wird aufgebaut
-      </div>
-    `;
-  }
+  design: { width: 1200, height: 700 },
+  build(content) {
+    content.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:1.1rem;">Midas M32 – Oberfläche wird aufgebaut</div>';
+    return {};
+  },
+  targets: {},
+  tutorials: [],
+  intents: [],
+  greeting: 'Midas M32 – Tutorials folgen.',
+  placeholder: 'Frag etwas zum M32…'
 };

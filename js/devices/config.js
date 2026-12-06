@@ -1,35 +1,9 @@
 /**
- * devices/config.js – Geräteauswahl (QL1, Chamsys QuickQ 20, MagicQ MQ250M,
- * MA Lighting grandMA3 light, Video: ATEM Mini Pro, Beamer, Monitor, Midas M32).
- *
- * Jedes Gerät ist über den URL-Hash erreichbar. Das QL1 bleibt Standard und
- * behält seine eigenen Ansichts-Hashes (#front, #rear, #stagemix, ohne Hash).
- * Die weiteren Pulte haben je eine Ansicht (#quickq20, #mq250m, #gma3light).
- * Maße der Pulte stehen NICHT hier, sondern in der config.js des Geräts.
+ * devices/config.js – Geräteauswahl.
  */
 
-/** ID des Standardgeräts (unbekannte Hashes landen hier). */
 export const DEFAULT_DEVICE = 'ql1';
 
-/**
- * Reihenfolge = Reihenfolge der Knöpfe im Header.
- * @type {Array<{ id: string, label: string, title: string, subtitle: string,
- *                hashes: string[], linkHash: string, shortLabel?: string, module?: string,
- *                category?: string, subcategory?: string }>}
- *  hashes    alle Hash-Namen, die zu diesem Gerät gehören
- *  linkHash  Hash, den der Geräteknopf setzt
- *  shortLabel  optional: Kurzform, wenn der Header sonst umbrechen würde
- *              (Tablet/Telefon, siehe fitSwitcher in index.js)
- *  category, subcategory  Einordnung in der Geräteauswahl (IDs aus categories.js,
- *            klein geschrieben): category 'audio' | 'licht' | 'video', z. B.
- *            subcategory 'consoles', 'regien', 'beamer', 'screens'. Hersteller und
- *            Suchbegriffe optional als manufacturer / keywords (sonst categoryMap.js)
- *  placements  optional: weitere Einordnungen ({ category, subcategory, note?, linkHash? })
- *  status    optional: 'soon' = in der Liste grau, nicht wählbar, ohne Routing;
- *            Standard und Freischalten: 'live' (hashes, linkHash, title, subtitle, module)
- *  module    Pfad (relativ zu js/devices/) des Gerätemoduls; QL1 hat keines,
- *            es wird weiterhin von js/app.js aufgebaut
- */
 export const DEVICES = [
   {
     id: 'ql1',
@@ -54,6 +28,58 @@ export const DEVICES = [
     manufacturer: 'Midas',
     keywords: ['midas', 'm32', 'm32r', 'mischpult', 'digital mixer'],
     module: './midas/m32/device.js'
+  },
+  {
+    id: 'dante-controller',
+    label: 'Dante Controller',
+    title: 'Dante Controller – Interactive Tutorials',
+    subtitle: 'Routing und Patching für Dante-Netzwerke',
+    hashes: ['dante-controller', 'dante'],
+    linkHash: 'dante-controller',
+    category: 'audio',
+    subcategory: 'software',
+    manufacturer: 'Audinate',
+    keywords: ['dante', 'controller', 'routing', 'patch', 'network'],
+    module: './software/dante-controller/device.js'
+  },
+  {
+    id: 'logic-pro',
+    label: 'Logic Pro',
+    title: 'Logic Pro – Interactive Tutorials',
+    subtitle: 'DAW · Tracks, Plugins, Bus-Routing',
+    hashes: ['logic-pro', 'logic'],
+    linkHash: 'logic-pro',
+    category: 'audio',
+    subcategory: 'software',
+    manufacturer: 'Apple',
+    keywords: ['logic', 'logic pro', 'daw', 'recording', 'plugin'],
+    module: './software/logic-pro/device.js'
+  },
+  {
+    id: 'soundbase',
+    label: 'Soundbase',
+    title: 'Soundbase – Interactive Tutorials',
+    subtitle: 'Sound-Management und Show-Files',
+    hashes: ['soundbase'],
+    linkHash: 'soundbase',
+    category: 'audio',
+    subcategory: 'software',
+    manufacturer: 'Soundbase',
+    keywords: ['soundbase', 'show', 'management'],
+    module: './software/soundbase/device.js'
+  },
+  {
+    id: 'ewdx',
+    label: 'EW-DX',
+    title: 'Sennheiser EW-DX – Interactive Tutorials',
+    subtitle: 'Funkstrecke · Empfänger, Handsender, Taschensender',
+    hashes: ['ewdx', 'ew-dx'],
+    linkHash: 'ewdx',
+    category: 'audio',
+    subcategory: 'wireless',
+    manufacturer: 'Sennheiser',
+    keywords: ['ewdx', 'ew-dx', 'sennheiser', 'wireless', 'funk', 'mikro'],
+    module: './wireless/ewdx/device.js'
   },
   {
     id: 'quickq20',
@@ -90,7 +116,6 @@ export const DEVICES = [
     subcategory: 'consoles',
     module: './ma/grandma3light/device.js'
   },
-  // --- Video: Regien, Beamer, Screens (AV-Bausteine in js/devices/av/) ---------
   {
     id: 'atem-mini-pro',
     label: 'ATEM',
@@ -103,6 +128,19 @@ export const DEVICES = [
     subcategory: 'regien',
     manufacturer: 'Blackmagic Design',
     keywords: ['atem', 'atem mini', 'blackmagic', 'videoregie', 'bildmischer', 'video switcher', 'mischer', 'program', 'preview', 'stream', 'livestream']
+  },
+  {
+    id: 'pixelhue',
+    label: 'PixelHue',
+    title: 'PixelHue – Interactive Tutorials',
+    subtitle: 'Videoregier / Pixel-Mapping',
+    hashes: ['pixelhue'],
+    linkHash: 'pixelhue',
+    category: 'video',
+    subcategory: 'regien',
+    manufacturer: 'PixelHue',
+    keywords: ['pixelhue', 'pixel', 'mapping', 'led', 'videoregie'],
+    module: './video/pixelhue/device.js'
   },
   {
     id: 'beamer',
@@ -132,29 +170,9 @@ export const DEVICES = [
   }
 ];
 
-/**
- * Skalierung und Desktop-Layout der Geräteansichten (gemeinsamer Skalierer
- * js/scaling.js). Gilt für alle weiteren Pulte (Chamsys, MA); das QL1 nutzt weiterhin
- * LAYOUT in js/config.js. js/devices/index.js setzt diese Werte als
- * CSS-Variablen, css/devices.css wendet sie bei body[data-layout="wide"] an.
- */
 export const DEVICE_VIEW = {
-  /**
-   * Obergrenze der Anpassung an den Platz. > 1 erlaubt, dass die Pulte auf
-   * großen Monitoren größer als ihre Designgröße gezeichnet werden
-   * (2 reicht für 2560 × 1440 und darüber).
-   */
   maxScale: 2,
-  /** Chat-Panel rechts (nur Desktop, "wide"): schmaler als beim QL1, damit das Pult mehr Platz bekommt. */
-  chat: {
-    /** Breite als Anteil der Fensterbreite (in vw) … */
-    widthVw: 22,
-    /** … mindestens und höchstens so viele Pixel. */
-    minPx: 280,
-    maxPx: 340
-  },
-  /** Innenabstand um das Pult (Desktop); QL1 und mobil: 1rem bzw. 0.5rem aus app.css. */
+  chat: { widthVw: 22, minPx: 280, maxPx: 340 },
   viewPaddingPx: 8,
-  /** Vertikaler Innenabstand der Kopfzeile (Desktop); spart Höhe für das Pult. */
   headerPaddingYPx: 6
 };

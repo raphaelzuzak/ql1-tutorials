@@ -35,7 +35,7 @@ js/scaling.js              Gemeinsamer Skalierer aller Ansichten (Anpassung × Z
 js/zoom.js                 Gemeinsamer Zoom-Zustand (1 = Gesamtansicht)
 js/layout.js               Breakpoints → body[data-layout]/[data-height], Zoom-Leiste, Knopf „Gesamtansicht“, Zoom-Führung bei Tutorial-Schritten
 js/zoomZone.js             Rot blinkende Zoom-Zone um das Tutorial-Ziel (Overlay in Design-Pixeln)
-js/pinchZoom.js            Zwei-Finger-Zoom und Verschieben auf der Pult-Fläche (Touch)
+js/pinchZoom.js            Zwei-Finger-Zoom und Verschieben auf der Pult-Fläche (Touch), Strg/⌘ + Mausrad (Desktop)
 js/zoomAnimation.js        Weiche Zoom-Fahrt (Zoom + Scroll, Easing) vom aktuellen Blickpunkt
 js/overviewButton.js       Knopf „Gesamtansicht“ mit ausweichender Platzierung
 js/views.js                Ansichts-Router (Hash, Schalter, Skalierung beim Einblenden)
@@ -97,7 +97,7 @@ Alle Zahlen stehen in `LAYOUT` (`js/config.js`):
 
 - **Anpassung:** Jede Ansicht wird proportional (nie verzerrt) so groß gemacht, wie der Bereich links vom Chat erlaubt (`#stage`), höchstens `scale.fitMax`. Die Vorderseite nutzt dabei etwa 90 % der Fensterhöhe. Ein `ResizeObserver` skaliert bei jeder Größenänderung neu (Fenster drehen, Chat ein-/ausklappen).
 - **Zoom:** `+`/`−`/`⤢` (Gesamtansicht) in der Zoom-Leiste unten rechts. Gezoomt scrollt bzw. wischt der Bereich. Der Faktor wirkt auf alle Ansichten, ein Wechsel der Ansicht setzt ihn zurück.
-- **Pinch-Zoom:** Auf Touchgeräten zoomt man auf der Pult-Fläche mit zwei Fingern; der Punkt zwischen den Fingern bleibt dabei stehen, Bewegen beider Finger verschiebt. Ein Finger bleibt beim Browser (Tippen auf Bedienelemente, Wischen/Scrollen). Die Pult-Fläche hat `touch-action: pan-x pan-y`, damit nicht die ganze Seite vergrößert wird; der Chat ist nicht betroffen.
+- **Pinch-Zoom:** Auf Touchgeräten zoomt man auf der Pult-Fläche mit zwei Fingern; der Punkt zwischen den Fingern bleibt dabei stehen, Bewegen beider Finger verschiebt. Ein Finger bleibt beim Browser (Tippen auf Bedienelemente, Wischen/Scrollen). Die Pult-Fläche hat `touch-action: pan-x pan-y`, damit nicht die ganze Seite vergrößert wird; der Chat ist nicht betroffen. Am Desktop zoomt **Strg/⌘ + Mausrad** (und Trackpad-Pinch, das der Browser als `wheel` mit `ctrlKey` meldet) um den Mauszeiger (`pinch.wheel`, `pinch.wheelSensitivity`); ohne Strg/⌘ scrollt das Rad wie gewohnt.
 - **Knopf „⤢ Gesamtansicht“** oben in der Ansicht, sichtbar sobald gezoomt ist (zusätzlich zu `⤢` in der Zoom-Leiste).
 
 ### Zoom-Führung bei Tutorial-Schritten (`ZOOM_GUIDE`)
@@ -124,6 +124,7 @@ Gilt für alle Geräte (QL1 Vorderseite/Rückseite/StageMix, Chamsys, weitere Pu
 | `overviewButton.enabled`, `label`, `compactLabel` | Knopf „Gesamtansicht“ (Voll- und Kurzform) |
 | `overviewButton.positions`, `marginPx`, `targetClearancePx`, `zoomBarGapPx` | Reihenfolge der Positionen (`bottom-right`, `bottom-left`, `top-right`, `top-left`, `top-center`, `bottom-center`), Randabstand, Freiraum um das Ziel und um die Zoom-Leiste |
 | `pinch.enabled`, `pinch.minZoom`, `pinch.maxZoom`, `pinch.minFingerDistancePx` | Zwei-Finger-Zoom |
+| `pinch.wheel`, `pinch.wheelSensitivity` | Strg/⌘ + Mausrad am Desktop (an/aus, Zoom pro Pixel Rad) |
 - **Chat:** rechts oder unten, jeweils einklappbar. Rechts eingeklappt bleibt nur ein schmaler Knopf; er klappt beim Start eines Tutorials von selbst auf. Unten (Handy hochkant) startet er eingeklappt als Titelleiste und klappt per Tippen auf die Leiste auf.
 
 ### Ansichtswechsel

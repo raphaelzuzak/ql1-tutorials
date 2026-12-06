@@ -564,7 +564,11 @@ export const ZOOM_GUIDE = {
     minZoom: LAYOUT.zoom.min,
     maxZoom: LAYOUT.zoom.max,
     /** Kleinster Fingerabstand, ab dem gerechnet wird (Schutz vor Division durch ~0). */
-    minFingerDistancePx: 8
+    minFingerDistancePx: 8,
+    /** Desktop: Strg/⌘ + Mausrad und Trackpad-Pinch (kommt als wheel mit ctrlKey). */
+    wheel: true,
+    /** Zoomänderung pro Pixel Mausrad (exponentiell). */
+    wheelSensitivity: 0.0025
   }
 };
 

@@ -6,6 +6,7 @@
  * Scrollen funktionieren unverändert. Der Chat liegt außerhalb und ist nicht
  * betroffen. Der Punkt unter der Fingermitte bleibt beim Zoomen unter der
  * Fingermitte (Bewegen beider Finger verschiebt also auch).
+ * Am Desktop zoomt Strg/⌘ + Mausrad (bzw. Trackpad-Pinch) um den Mauszeiger.
  * Werte: ZOOM_GUIDE.pinch (js/config.js).
  */
 import { ZOOM_GUIDE } from './config.js';
@@ -62,4 +63,21 @@ export function initPinchZoom({ stage, views, getZoom, setZoom }) {
   };
   stage.addEventListener('touchend', end, { passive: true });
   stage.addEventListener('touchcancel', end, { passive: true });
+
+  // Desktop: Strg/⌘ + Mausrad bzw. Trackpad-Pinch; der Punkt unter dem
+  // Mauszeiger bleibt stehen. Ohne Strg/⌘ scrollt das Rad normal.
+  if (cfg.wheel) {
+    stage.addEventListener('wheel', (event) => {
+      const container = views.activeContainer();
+      const frame = frameOf();
+      if (!(event.ctrlKey || event.metaKey) || !container?.contains(event.target) || !frame) return;
+      event.preventDefault();
+      const before = frame.getBoundingClientRect();
+      const u = (event.clientX - before.left) / before.width;
+      const v = (event.clientY - before.top) / before.height;
+      setZoom(Math.min(cfg.maxZoom, Math.max(cfg.minZoom, getZoom() * Math.exp(-event.deltaY * cfg.wheelSensitivity))));
+      const after = frame.getBoundingClientRect();
+      container.scrollBy(after.left + u * after.width - event.clientX, after.top + v * after.height - event.clientY);
+    }, { passive: false });
+  }
 }

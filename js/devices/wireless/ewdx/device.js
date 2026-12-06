@@ -1,18 +1,17 @@
 /**
- * wireless/ewdx/device.js – Platzhalter für Sennheiser EW-DX.
+ * wireless/ewdx/device.js – Sennheiser EW-DX (Platzhalter, korrektes Modulformat).
  */
-export const device = {
+
+export default {
   id: 'ewdx',
-  label: 'EW-DX',
-  title: 'Sennheiser EW-DX – Interactive Tutorials',
-  subtitle: 'Funkstrecke · Empfänger, Handsender, Taschensender',
-  category: 'audio',
-  subcategory: 'wireless',
-  manufacturer: 'Sennheiser',
-  keywords: ['ewdx', 'ew-dx', 'sennheiser', 'wireless', 'funk', 'mikro'],
-  hashes: ['ewdx', 'ew-dx'],
-  linkHash: 'ewdx',
-  mount(container) {
-    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Sennheiser EW-DX – Oberfläche wird aufgebaut</div>';
-  }
+  design: { width: 1000, height: 600 },
+  build(content) {
+    content.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Sennheiser EW-DX – Oberfläche wird aufgebaut</div>';
+    return {};
+  },
+  targets: {},
+  tutorials: [],
+  intents: [],
+  greeting: 'EW-DX – Tutorials folgen.',
+  placeholder: 'Frag etwas zur Funkstrecke…'
 };

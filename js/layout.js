@@ -18,6 +18,8 @@ import { getZoom, setZoom, onZoomChange } from './zoom.js';
 import { el } from './dom.js';
 import { createZoomZone } from './zoomZone.js';
 import { initPinchZoom } from './pinchZoom.js';
+import { createZoomAnimator } from './zoomAnimation.js';
+import { createOverviewButton } from './overviewButton.js';
 
 /** Breakpoint-Attribute am <body> setzen und bei Änderung aktualisieren. */
 export function initLayoutMode() {
@@ -77,27 +79,32 @@ export function initZoom({ stage, views }) {
   }
   stage.append(bar);
 
-  // Großer Knopf „Gesamtansicht“ oben in der Ansicht, nur sichtbar, wenn gezoomt.
-  let overviewFab = null;
-  if (ZOOM_GUIDE.overviewButton.enabled) {
-    overviewFab = el('button', 'zoom-overview', ZOOM_GUIDE.overviewButton.label);
-    overviewFab.type = 'button';
-    overviewFab.setAttribute('aria-label', 'Zurück zur Gesamtansicht');
-    overviewFab.addEventListener('click', () => overviewNow());
-    stage.append(overviewFab);
-  }
+  // Knopf „Gesamtansicht“: sichtbar, sobald gezoomt ist; weicht dem Ziel aus.
+  const overviewFab = ZOOM_GUIDE.overviewButton.enabled
+    ? createOverviewButton({
+      stage,
+      zoomBar: bar,
+      getContainer: () => views.activeContainer(),
+      getTarget: () => document.querySelector('[data-tut-target]'),
+      onClick: () => overviewNow()
+    })
+    : null;
+  const animator = createZoomAnimator({ getContainer: () => views.activeContainer(), setZoom });
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function refresh() {
     const zoom = getZoom();
     out.disabled = zoom <= LAYOUT.zoom.min;
     inn.disabled = zoom >= LAYOUT.zoom.max;
     overview.disabled = isOverview();
-    if (overviewFab) overviewFab.hidden = isOverview();
+    overviewFab?.setVisible(!isOverview());
     autoBtn?.setAttribute('aria-pressed', String(auto));
     autoBtn?.classList.toggle('is-on', auto);
     level.textContent = `${Math.round(zoom * 100)} %`;
-    // Zone nur in der Gesamtansicht aktiv; gezoomt ruht sie (Tippen bedient wieder).
-    zone.setArmed(isOverview());
+    // Zone antippbar, solange noch nicht so weit gezoomt wie das Zonen-Ziel
+    // (auch teilweise gezoomt); sonst oder während der Fahrt ruht sie.
+    const current = zone.current();
+    zone.setArmed(Boolean(current) && !animator.isRunning() && zoom < current.zoom - ZOOM_GUIDE.zone.restZoomTolerance);
   }
 
   function centerOnContent() {
@@ -106,6 +113,7 @@ export function initZoom({ stage, views }) {
   }
 
   function overviewNow() {
+    animator.cancel();
     setZoom(LAYOUT.zoom.min);
     rescale();
     centerOnContent();
@@ -124,12 +132,13 @@ export function initZoom({ stage, views }) {
       queued = false;
       rescale();
       const current = zone.current();
-      if (current && isOverview()) showZone(current.node);
+      if (current && !animator.isRunning()) showZone(current.node);
+      overviewFab?.update();
     });
   }).observe(stage);
 
   // Ansichtswechsel von Hand: Zoom zurücksetzen.
-  window.addEventListener('hashchange', () => { setZoom(LAYOUT.zoom.min); rescale(); });
+  window.addEventListener('hashchange', () => { animator.cancel(); setZoom(LAYOUT.zoom.min); rescale(); });
 
   const area = () => {
     const container = views.activeContainer();
@@ -142,10 +151,11 @@ export function initZoom({ stage, views }) {
 
   /**
    * Zoomwert, bei dem das Ziel gut bedienbar ist (LAYOUT.zoom.targetMinPx,
-   * höchstens targetMaxViewportFraction), optional mindestens minFactor × aktuell.
+   * höchstens targetMaxViewportFraction), mindestens floorZoom. Funktioniert
+   * von jedem aktuellen Zoom aus (die Zielgröße wird mit dem Zoom mitgemessen).
    * Nie über LAYOUT.scale.totalMax bzw. LAYOUT.zoom.max.
    */
-  function zoomFor(node, minFactor = 1) {
+  function zoomFor(node, floorZoom = getZoom()) {
     const size = (rect) => Math.max(rect.width, rect.height);
     const before = size(node.getBoundingClientRect());
     if (before <= 0) return getZoom();
@@ -156,19 +166,45 @@ export function initZoom({ stage, views }) {
     const wantedPx = Math.min(Math.max(minPx, before), Math.max(maxPx, before));
     const fit = views.scaleInfo()?.fit;
     const zoomCap = Math.min(LAYOUT.zoom.max, fit ? LAYOUT.scale.totalMax / fit : LAYOUT.zoom.max);
-    return Math.min(Math.max(getZoom() * (wantedPx / before), getZoom() * minFactor), zoomCap);
+    return Math.min(Math.max(getZoom() * (wantedPx / before), floorZoom), zoomCap);
   }
 
-  /** Zoomen und das Element (Ziel oder Zone) in die Mitte scrollen. */
-  function zoomOnto(node, zoom) {
-    if (zoom > getZoom()) setZoom(zoom); // rescale läuft über onZoomChange
+  const scrollOf = () => {
     const container = views.activeContainer();
-    const rect = node.getBoundingClientRect();
-    const box = container.getBoundingClientRect();
-    container.scrollBy({
-      left: rect.left + rect.width / 2 - (box.left + box.width / 2),
-      top: rect.top + rect.height / 2 - (box.top + box.height / 2),
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    return { left: container.scrollLeft, top: container.scrollTop };
+  };
+
+  /**
+   * Zoomt weich vom AKTUELLEN Zoom/Scroll des Users aus auf `zoom` und
+   * scrollt das Element (Ziel oder Zone) in die Mitte. Der Endzustand wird
+   * vorab gemessen (kurz anwenden, lesen, zurücksetzen – ohne Zeichnen),
+   * damit Zoom und Scroll gemeinsam interpoliert werden können.
+   */
+  function zoomOnto(node, zoom) {
+    animator.cancel();
+    const container = views.activeContainer();
+    const from = { zoom: getZoom(), ...scrollOf() };
+    const centerOnNode = (behavior) => {
+      const rect = node.getBoundingClientRect();
+      const box = container.getBoundingClientRect();
+      container.scrollBy({
+        left: rect.left + rect.width / 2 - (box.left + box.width / 2),
+        top: rect.top + rect.height / 2 - (box.top + box.height / 2),
+        behavior
+      });
+    };
+    setZoom(Math.max(zoom, from.zoom));
+    centerOnNode('instant');
+    const to = { zoom: getZoom(), ...scrollOf() };
+    setZoom(from.zoom);
+    container.scrollTo({ left: from.left, top: from.top, behavior: 'instant' });
+    const durationMs = reducedMotion() ? 0 : ZOOM_GUIDE.zone.zoomAnimationMs;
+    zone.setArmed(false);
+    animator.run(from, to, {
+      durationMs,
+      easing: ZOOM_GUIDE.zone.zoomEasing,
+      onFrame: () => overviewFab?.update(),
+      onDone: () => { refresh(); overviewFab?.update(); }
     });
   }
 
@@ -176,8 +212,8 @@ export function initZoom({ stage, views }) {
   function showZone(node) {
     zone.clear();
     if (!ZOOM_GUIDE.zone.enabled || !node.isConnected) return;
-    const zoom = zoomFor(node, ZOOM_GUIDE.zone.minZoomFactor);
-    if (zoom / getZoom() < ZOOM_GUIDE.zone.minUsefulZoomFactor) return;
+    const zoom = zoomFor(node, LAYOUT.zoom.min * ZOOM_GUIDE.zone.minZoomFactor);
+    if (zoom / LAYOUT.zoom.min < ZOOM_GUIDE.zone.minUsefulZoomFactor) return;
     const fit = views.scaleInfo()?.fit ?? 1;
     const factorAfter = Math.min(fit * zoom, Math.max(fit, LAYOUT.scale.totalMax));
     zone.show(node, zoom, area(), factorAfter);
@@ -190,24 +226,49 @@ export function initZoom({ stage, views }) {
     zoomOnto(current.overlay, current.zoom);
   }
 
-  // Tipp in die aktive Zone → hineinzoomen. Capture am window, damit es vor
-  // Bedienelementen und der Klick-Weiterschaltung der Engines (document) läuft.
+  // Tipp in die aktive Zone → hineinzoomen. Erkannt über Pointer-Ereignisse
+  // (Rohkoordinaten): Das nachfolgende click-Ereignis kann auf Touchgeräten
+  // vom Browser auf ein nahes kleines Bedienelement „korrigiert“ werden und
+  // läge dann außerhalb der Zone. Capture am window, damit es vor den
+  // Bedienelementen und der Klick-Weiterschaltung der Engines läuft.
   // Andere Bedienelemente in der Zone werden dabei NICHT ausgelöst; das
   // markierte Ziel selbst bleibt (targetTapPassesThrough) normal bedienbar.
+  /** @type {{ id: number, x: number, y: number }|null} */
+  let pendingTap = null;
+  let swallowClickUntil = 0;
   const intercepts = (event) => {
     if (!zone.isArmed() || !views.activeContainer()?.contains(event.target)) return false;
     if (ZOOM_GUIDE.zone.targetTapPassesThrough && event.target.closest?.('[data-tut-target]')) return false;
     return zone.hit(event.clientX, event.clientY);
   };
   window.addEventListener('pointerdown', (event) => {
-    if (intercepts(event)) event.stopImmediatePropagation();
-  }, true);
-  window.addEventListener('click', (event) => {
-    if (!intercepts(event)) return;
-    event.preventDefault();
+    pendingTap = null;
+    if (!event.isPrimary || !intercepts(event)) return; // zweiter Finger (Pinch) oder außerhalb
     event.stopImmediatePropagation();
+    pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }, true);
+  window.addEventListener('pointerup', (event) => {
+    const tap = pendingTap;
+    pendingTap = null;
+    if (!tap || tap.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > ZOOM_GUIDE.zone.tapSlopPx) return;
+    swallowClickUntil = performance.now() + ZOOM_GUIDE.zone.clickSwallowMs;
     zoomIntoZone();
   }, true);
+  window.addEventListener('pointercancel', () => { pendingTap = null; }, true); // Wischen/Scrollen
+  window.addEventListener('click', (event) => {
+    if (performance.now() > swallowClickUntil) return;
+    swallowClickUntil = 0;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
+  // Eigene Eingabe (Finger, Rad, Maus) bricht eine laufende Zoom-Fahrt ab.
+  ['touchstart', 'wheel', 'pointerdown'].forEach((type) => {
+    stage.addEventListener(type, () => { if (animator.isRunning()) { animator.cancel(); refresh(); } }, { capture: true, passive: true });
+  });
+  // Scrollen verschiebt das Ziel → Knopf neu platzieren.
+  stage.addEventListener('scroll', () => overviewFab?.schedule(), { capture: true, passive: true });
 
   initPinchZoom({ stage, views, getZoom, setZoom });
 

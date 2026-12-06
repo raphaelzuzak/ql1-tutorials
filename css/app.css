@@ -160,19 +160,21 @@ body[data-layout="stacked"] .view-switch button { flex: 1; padding: 0 0.4rem; }
   .zoom-zone { animation: none; }
 }
 
-/* Knopf „Gesamtansicht“ (sichtbar, sobald gezoomt ist). */
+/* Knopf „Gesamtansicht“ (sichtbar, sobald gezoomt ist). Position setzt
+   js/overviewButton.js (left/top), damit er das Ziel nicht verdeckt. */
 .zoom-overview {
-  position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); z-index: 21;
+  position: absolute; left: 0; top: 0; z-index: 21;
   min-height: var(--touch-target-min); padding: 0 1rem;
   border: 1px solid var(--border); border-radius: 999px;
   background: rgba(20, 20, 20, 0.92); color: var(--text); backdrop-filter: blur(4px);
   font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; touch-action: manipulation;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); white-space: nowrap;
 }
+.zoom-overview.is-compact { min-width: var(--touch-target-min); padding: 0; font-size: 1.15rem; }
 .zoom-overview[hidden] { display: none; }
 .zoom-overview:hover { background: #2a2a2a; }
 .zoom-overview:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-body[data-height="short"] .zoom-overview { top: 0.4rem; min-height: 32px; }
+body[data-height="short"] .zoom-overview { min-height: 32px; }
 
 /* Pult-Fläche: Ein Finger scrollt (Browser), zwei Finger zoomen per
    js/pinchZoom.js statt die ganze Seite zu vergrößern. */

@@ -35,6 +35,8 @@ js/zoom.js                 Gemeinsamer Zoom-Zustand (1 = Gesamtansicht)
 js/layout.js               Breakpoints → body[data-layout]/[data-height], Zoom-Leiste, Knopf „Gesamtansicht“, Zoom-Führung bei Tutorial-Schritten
 js/zoomZone.js             Rot blinkende Zoom-Zone um das Tutorial-Ziel (Overlay in Design-Pixeln)
 js/pinchZoom.js            Zwei-Finger-Zoom und Verschieben auf der Pult-Fläche (Touch)
+js/zoomAnimation.js        Weiche Zoom-Fahrt (Zoom + Scroll, Easing) vom aktuellen Blickpunkt
+js/overviewButton.js       Knopf „Gesamtansicht“ mit ausweichender Platzierung
 js/views.js                Ansichts-Router (Hash, Schalter, Skalierung beim Einblenden)
 js/console.js              Vorderseite: Aufbau und Skalierung
 js/components/             Bausteine der Vorderseite (button, knob, fader, meter, channelStrip …)
@@ -93,9 +95,9 @@ Gilt für alle Geräte (QL1 Vorderseite/Rückseite/StageMix, Chamsys, weitere Pu
 
 1. **Kein Auto-Zoom:** Jeder Schritt (Start, Weiter, Zurück, Klick auf das Ziel) setzt zuerst auf die Gesamtansicht zurück (`resetToOverviewOnStep`).
 2. **Zoom-Zone:** Danach umrandet `js/zoomZone.js` den Bereich, der beim Hineinzoomen sichtbar würde, rot gestrichelt und blinkend mit leichter Füllung und dem Hinweis „🔍 Antippen zum Vergrößern“. Der pulsierende Rahmen um das Bedienelement bleibt zusätzlich. Die Zone liegt wie das Highlight im Bezugsrahmen `[data-tut-root]` (Design-Pixel) und folgt Skalierung und Scrollen.
-3. **Tippen in die Zone zoomt** auf den Zoomwert der bisherigen Zielgrößen-Logik (`zoom.targetMinPx`, höchstens `targetMaxViewportFraction`), mindestens `zone.minZoomFactor`, und scrollt die Zone in die Mitte. Andere Bedienelemente in der Zone werden dabei nicht ausgelöst; das markierte Ziel selbst bleibt direkt bedienbar (`zone.targetTapPassesThrough`). Gezoomt ruht die Zone (unsichtbar).
+3. **Tippen in die Zone zoomt** auf den Zoomwert der bisherigen Zielgrößen-Logik (`zoom.targetMinPx`, höchstens `targetMaxViewportFraction`), mindestens `zone.minZoomFactor` (relativ zur Gesamtansicht), und scrollt die Zone in die Mitte. Das passiert als **weiche Fahrt** (`zone.zoomAnimationMs`, `zone.zoomEasing`; `js/zoomAnimation.js`), die vom **aktuellen** Zoom und Scroll des Users startet: Hat er schon gepincht, `+` gedrückt oder verschoben, beginnt die Animation exakt dort, nicht in der Gesamtansicht. Skalierung (geometrisch) und Scrollposition werden gemeinsam interpoliert; der Endzustand wird vorab gemessen. Der Zonen-Tipp wird über Pointer-Ereignisse mit den Rohkoordinaten erkannt (`zone.tapSlopPx`, `zone.clickSwallowMs`), weil Touch-Browser das folgende `click` auf ein nahes kleines Bedienelement umlenken können; Wischen und ein zweiter Finger (Pinch) zählen nicht als Tipp. Eigene Eingabe (Finger, Rad, Maus) bricht die Fahrt ab; bei `prefers-reduced-motion` springt sie sofort. Die Zone bleibt auch **teilweise gezoomt** antippbar, solange der Zoom unter dem Zoomwert der Zone liegt (`zone.restZoomTolerance`); darüber ruht sie. Andere Bedienelemente in der Zone werden dabei nicht ausgelöst; das markierte Ziel selbst bleibt direkt bedienbar (`zone.targetTapPassesThrough`). Gezoomt ruht die Zone (unsichtbar).
 4. **Pinch** siehe oben (`pinch`).
-5. **Zurück zur Gesamtansicht** mit dem Knopf „⤢ Gesamtansicht“ (oder `⤢`/`−`/Pinch). In der Gesamtansicht ist die Zone wieder aktiv.
+5. **Zurück zur Gesamtansicht** mit dem Knopf „⤢ Gesamtansicht“ (oder `⤢`/`−`/Pinch). In der Gesamtansicht ist die Zone wieder aktiv. Der Knopf verdeckt das Ziel nicht (`js/overviewButton.js`): Er sitzt standardmäßig unten rechts im sichtbaren Bereich (über der Zoom-Leiste) und wählt, sobald das markierte Ziel (plus `targetClearancePx`) oder die Zoom-Leiste ihn überlappen würde, die nächste freie Position aus `overviewButton.positions`. Passt keine, wird er kompakt (`⤢`), zuletzt gewinnt die Position mit der geringsten Überdeckung. Die Position wird bei Zoom, Scrollen und Größenänderung neu berechnet.
 6. Beim nächsten Schritt wieder ab 1.; am Ende oder beim Abbruch verschwindet die Zone.
 
 | Schlüssel (`ZOOM_GUIDE` in `js/config.js`) | Bedeutung |
@@ -104,9 +106,12 @@ Gilt für alle Geräte (QL1 Vorderseite/Rückseite/StageMix, Chamsys, weitere Pu
 | `showAutoToggle` | Schalter „Auto“ in der Zoom-Leiste anzeigen |
 | `resetToOverviewOnStep` | jeder Schritt beginnt in der Gesamtansicht |
 | `zone.enabled`, `zone.minZoomFactor`, `zone.minUsefulZoomFactor` | Zone an/aus, Mindestfaktor beim Tippen, keine Zone unter diesem erreichbaren Faktor |
+| `zone.zoomAnimationMs`, `zone.zoomEasing` | Dauer (ms, 0 = sofort) und Easing-Kurve der Zoom-Fahrt (`linear`, `easeInOutQuad`, `easeInOutCubic`, `easeOutCubic`) |
+| `zone.restZoomTolerance` | Zone ruht ab Zielzoom minus diesem Wert |
 | `zone.targetTapPassesThrough` | Tippen direkt auf das Ziel bedient es (kein Zoom) |
 | `zone.color`, `outlineWidthScreenPx`, `radiusScreenPx`, `blinkMs`, `blinkMinOpacity`, `fillOpacity`, `label`, `labelFontScreenPx` | Aussehen und Blinken (Bildschirm-Pixel, via `--ui-scale` umgerechnet) |
-| `overviewButton.enabled`, `overviewButton.label` | Knopf „Gesamtansicht“ |
+| `overviewButton.enabled`, `label`, `compactLabel` | Knopf „Gesamtansicht“ (Voll- und Kurzform) |
+| `overviewButton.positions`, `marginPx`, `targetClearancePx`, `zoomBarGapPx` | Reihenfolge der Positionen (`bottom-right`, `bottom-left`, `top-right`, `top-left`, `top-center`, `bottom-center`), Randabstand, Freiraum um das Ziel und um die Zoom-Leiste |
 | `pinch.enabled`, `pinch.minZoom`, `pinch.maxZoom`, `pinch.minFingerDistancePx` | Zwei-Finger-Zoom |
 - **Chat:** rechts oder unten, jeweils einklappbar. Rechts eingeklappt bleibt nur ein schmaler Knopf; er klappt beim Start eines Tutorials von selbst auf. Unten (Handy hochkant) startet er eingeklappt als Titelleiste und klappt per Tippen auf die Leiste auf.
 
@@ -243,7 +248,7 @@ Später kann die KI auch eigene Schrittfolgen liefern. Solange sie nur Ziel-Schl
 
 ### Prüfen
 
-`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) über den Chat durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten. `/workspace/zoom-tools/verify-zoom.js` prüft die Zoom-Führung für alle Geräte (1280×800 und 390×844): kein Auto-Zoom, Zone sichtbar, Tipp in die Zone zoomt ohne Schrittwechsel, „Gesamtansicht“ setzt zurück, Weiter/Zurück beginnen in der Gesamtansicht, Pinch per Touch-Events hinein/heraus, Tipp auf das Ziel schaltet weiter, nach Beenden keine Zone.
+`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) über den Chat durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten. `/workspace/zoom-tools/verify-zoom.js` prüft die Zoom-Führung für alle Geräte (1280×800 und 390×844): kein Auto-Zoom, Zone sichtbar, Tipp in die Zone zoomt ohne Schrittwechsel, „Gesamtansicht“ setzt zurück, Weiter/Zurück beginnen in der Gesamtansicht, Pinch per Touch-Events hinein/heraus, die Zoom-Fahrt startet am aktuellen Blickpunkt (150 % + Verschiebung, Zwischenbilder werden abgetastet) und dauert `zoomAnimationMs`, der Knopf „Gesamtansicht“ überlappt in 1280×800, 1024×768 und 390×844 weder Ziel noch Zoom-Leiste (auch wenn das Ziel in seine Ecke geschoben wird), Tipp auf das Ziel schaltet weiter, nach Beenden keine Zone.
 
 ### Unsicherheiten
 

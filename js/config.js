@@ -490,6 +490,23 @@ export const ZOOM_GUIDE = {
     minZoomFactor: 2,
     /** Unter diesem erreichbaren Faktor lohnt sich keine Zone (z. B. Obergrenze erreicht). */
     minUsefulZoomFactor: 1.15,
+    /**
+     * Zoom-Fahrt beim Tippen in die Zone: Dauer (ms) und Easing-Kurve
+     * (Name aus EASINGS in js/zoomAnimation.js). Start ist immer der aktuelle
+     * Zoom/Scroll des Users. 0 = sofort. prefers-reduced-motion = sofort.
+     */
+    zoomAnimationMs: 1100,
+    zoomEasing: 'easeInOutCubic',
+    /**
+     * Die Zone bleibt antippbar, solange der aktuelle Zoom unter dem Zoomwert
+     * der Zone liegt (auch teilweise gezoomt). Ab Zielzoom minus diese Toleranz
+     * ruht sie.
+     */
+    restZoomTolerance: 0.02,
+    /** Ein Tipp darf sich höchstens so weit bewegen (Bildschirm-Pixel), sonst gilt es als Wischen. */
+    tapSlopPx: 10,
+    /** So lange (ms) nach einem Zonen-Tipp wird das folgende click-Ereignis verworfen. */
+    clickSwallowMs: 500,
     /** Tippen direkt auf das markierte Bedienelement bedient es normal (kein Zoom). */
     targetTapPassesThrough: true,
     /** Farbe der Zone (wie der Highlight-Rahmen, aber gestrichelt + Füllung). */
@@ -512,9 +529,22 @@ export const ZOOM_GUIDE = {
     overlayClass: 'zoom-zone'
   },
   overviewButton: {
-    /** Großer Knopf oben in der Ansicht, sichtbar sobald gezoomt ist. */
+    /** Knopf oben/unten in der Ansicht, sichtbar sobald gezoomt ist. */
     enabled: true,
-    label: '⤢ Gesamtansicht'
+    label: '⤢ Gesamtansicht',
+    /** Kurzform, wenn die Vollform nirgends frei Platz hat. */
+    compactLabel: '⤢',
+    /**
+     * Reihenfolge der Positionen (vertikal-horizontal). Die erste ohne
+     * Überlappung mit Ziel und Zoom-Leiste gewinnt.
+     */
+    positions: ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'top-center', 'bottom-center'],
+    /** Abstand zum Rand des sichtbaren Bereichs. */
+    marginPx: 12,
+    /** Freier Rand um das markierte Ziel (Bildschirm-Pixel). */
+    targetClearancePx: 12,
+    /** Freier Rand um die Zoom-Leiste (sie liegt unten rechts in der Ansicht). */
+    zoomBarGapPx: 8
   },
   pinch: {
     /** Zwei-Finger-Zoom auf der Pult-Fläche (Touch). */

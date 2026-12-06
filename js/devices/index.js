@@ -33,6 +33,15 @@ function deviceForHash(hash) {
     ?? DEVICES.find((device) => device.id === DEFAULT_DEVICE);
 }
 
+/** Desktop-Maße der Pulte (DEVICE_VIEW) als CSS-Variablen; css/devices.css wertet sie aus. */
+function applyViewVariables() {
+  const root = document.documentElement.style;
+  const { chat, viewPaddingPx, headerPaddingYPx } = DEVICE_VIEW;
+  root.setProperty('--device-chat-width', `clamp(${chat.minPx}px, ${chat.widthVw}vw, ${chat.maxPx}px)`);
+  root.setProperty('--device-view-padding', `${viewPaddingPx}px`);
+  root.setProperty('--device-header-pad-y', `${headerPaddingYPx}px`);
+}
+
 function ensureStylesheet() {
   if (document.querySelector(`link[href="${STYLESHEET}"]`)) return;
   const link = document.createElement('link');
@@ -126,6 +135,7 @@ function mountDevice(device, module, viewAnchor, panelAnchor, zoom) {
  */
 export function createDeviceRouter({ ql1 }) {
   ensureStylesheet();
+  applyViewVariables();
   const header = document.querySelector('#app header');
   const qlContainer = document.getElementById('console-container');
   const qlPanel = document.getElementById(PANEL_ID);

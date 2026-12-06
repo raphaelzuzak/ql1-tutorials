@@ -7,6 +7,10 @@
  *    Anzahl, Patch-Taste unten rechts)
  *  - "Recording Items with QuickQ → Playing Back a Cue Stack" (Cue-Liste,
  *    laufender Cue grün umrandet, Go To Cue, "change to cue stack")
+ *  - "Recording Items with QuickQ → Recording a Palette" (Colour-Fenster mit
+ *    Paletten, grünes +) und "Recording a Cue → Recording a cue on a Playback"
+ *  - "Control Fixtures with Recorded Cues": Action-Menü → Release All
+ *  - "File Management → Saving Your Show" (Main Menu → Files → Save Show)
  * Jedes antippbare Feld hat eine data-control-ID (Register: targets.js).
  */
 // UNSICHER: Schematische Fenster nach Handbuchtext, keine Bildschirmkopie.
@@ -20,6 +24,28 @@ const LIBRARY = {
   fixtures: ['Maverick Force 1 Spot', 'Maverick Force X Spot', 'Maverick MK3 Wash', 'Rogue R2 Wash'],
   modes: ['22 Channel', '29 Channel', '31 Channel']
 };
+
+/** Farbpaletten im Colour-Fenster (Auszug; Farbwert nur für die Kachel). */
+const COLOUR_PALETTES = [
+  { name: 'Open White', color: '#f4f4f0' },
+  { name: 'Red', color: '#e0252b' },
+  { name: 'Amber', color: '#f5a623' },
+  { name: 'Green', color: '#2fbf5a' },
+  { name: 'Cyan', color: '#29d3ff' },
+  { name: 'Blue', color: '#2f5bff' },
+  { name: 'Magenta', color: '#d52fb0' }
+];
+/** Die neu aufgenommene Palette (Farbe passt zum HUE-Beispiel im Tutorial). */
+const NEW_PALETTE = { name: 'Colour 8', color: '#8a3cff' };
+
+/** Einträge von Main Menu → Files (QuickQ-Handbuch, "File Management"). */
+const FILES_ITEMS = [
+  { id: 'save', label: 'Save Show' },
+  { id: 'save-as', label: 'Save Show As' },
+  { id: 'load', label: 'Load Show' },
+  { id: 'backup', label: 'Backup Show to USB' },
+  { id: 'manager', label: 'File Manager' }
+];
 
 const DEMO_CUES = [
   { number: 1, name: 'Opener', fade: '3s' },
@@ -82,5 +108,28 @@ export const SCREENS = {
         ${DEMO_CUES.map((cue, index) => `<div class="cs-win__row${index === 0 ? ' is-running' : ''}"${index === 0 ? ' data-control="qq20-cuestack-running"' : ''}><span>${cue.number}</span><span>${cue.name}</span><span class="cs-win__fade">${cue.fade}</span><span></span></div>`).join('')}
       </div>
       <div class="cs-win__footer">${btn('qq20-cuestack-change', 'Change to Cue Stack')}${btn('qq20-cuestack-go', 'GO', 'is-go')}</div>`
+  },
+
+  colour: {
+    title: 'Colour',
+    render: ({ saved = false }) => `
+      <div class="cs-win__toolbar"><span class="cs-win__hint">Colour-Paletten (nach „Record“ auf das grüne + tippen)</span></div>
+      <div class="cs-win__grid cq-palettes">
+        ${COLOUR_PALETTES.map((palette) => `<span class="cs-win__item is-tile cs-swatch" style="--swatch:${palette.color}">${palette.name}</span>`).join('')}
+        ${saved ? `<button type="button" class="cs-win__btn is-tile is-selected cs-swatch" style="--swatch:${NEW_PALETTE.color}" data-control="qq20-palette-saved">${NEW_PALETTE.name}</button>` : ''}
+        ${btn('qq20-palette-add', '+', 'is-primary is-tile')}
+      </div>`
+  },
+
+  action: {
+    title: 'Action',
+    render: () => `<div class="cs-win__grid cq-menu">${btn('qq20-action-release-all', 'Release All', 'is-tile')}</div>
+      <div class="cs-win__hint">Gibt alle Cues frei. Direkt gewählte (captured) Fixtures bleiben, bis Clear gedrückt wird.</div>`
+  },
+
+  files: {
+    title: 'Files',
+    render: ({ saved = false }) => `<div class="cs-win__grid cq-menu">${FILES_ITEMS.map((item) => btn(`qq20-files-${item.id}`, item.label, 'is-tile')).join('')}</div>
+      ${saved ? '<div class="cs-win__prompt">✓ Show gespeichert.</div>' : '<div class="cs-win__hint">Speichere regelmäßig und immer vor großen Änderungen.</div>'}`
   }
 };

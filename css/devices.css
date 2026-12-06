@@ -46,6 +46,13 @@ body[data-layout="stacked"] .device-switch button { flex: 1; padding: 0 0.4rem; 
 body[data-device]:not([data-device="ql1"]) #view-switch,
 body[data-device]:not([data-device="ql1"]) .view-container[data-view-id] { display: none !important; }
 
+/* Desktop-Layout der Chamsys-Pulte (Chat rechts): schmalerer Chat, kleinere
+   Abstände und niedrigere Kopfzeile, damit das Pult mehr Platz bekommt.
+   Werte: DEVICE_VIEW in js/devices/config.js. QL1 und mobil bleiben unverändert. */
+body[data-device]:not([data-device="ql1"])[data-layout="wide"] { --tutorial-panel-width: var(--device-chat-width); }
+body[data-device]:not([data-device="ql1"])[data-layout="wide"] .view-container.device-view { padding: var(--device-view-padding); }
+body[data-device]:not([data-device="ql1"])[data-layout="wide"] header { padding-top: var(--device-header-pad-y); padding-bottom: var(--device-header-pad-y); }
+
 /* ---------- Ansichts-Container der Geräte ----------
    Container-Regeln (Scrollen, Abstände) kommen von .view-container (app.css). */
 .device-viewport { position: relative; flex: none; margin: auto; }
@@ -178,6 +185,9 @@ body[data-device]:not([data-device="ql1"]) .view-container[data-view-id] { displ
 .cq-screen.is-recording .cq-preview { background: #5c1518; border-color: #ff5a5a; }
 .cq-menu { grid-template-columns: repeat(4, 1fr); flex: 1; align-content: center; }
 .cq-menu .cs-win__btn { min-height: 48px; font-size: 1.15em; }
+/* Paletten-Kacheln (Colour-Fenster): Farbbalken oben, Name darunter. */
+.cq-palettes { grid-template-columns: repeat(4, 1fr); }
+.cs-swatch { flex-direction: column; border-top: 6px solid var(--swatch, #888); }
 
 /* ---------- MagicQ MQ250M ---------- */
 .mq-housing { position: absolute; background: linear-gradient(180deg, #2a2d32, #1b1d21); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #0e0f11; }
@@ -204,4 +214,14 @@ body[data-device]:not([data-device="ql1"]) .view-container[data-view-id] { displ
 .mq-cmd__prompt { color: var(--cs-screen-orange); }
 .mq-status-cell { flex: 1; display: flex; align-items: center; justify-content: center; background: #1a2230; border-radius: 2px; color: #b6c2cf; }
 .mq-choose { grid-template-columns: repeat(3, 1fr); flex: 1; }
+/* Palette, Gruppen, Intensity-Fader und Dateiname (MQ250M-Fenster). */
+.mq-palettes { grid-template-columns: repeat(4, 1fr); }
+.mq-groups .cs-win__btn.is-tile, .mq-groups .cs-win__item.is-tile { min-height: 28px; }
+.cs-win__item.is-empty { background: #121923; border-style: dashed; }
+.mq-ifaders { flex: 1; display: flex; gap: 4px; min-height: 0; }
+.mq-ifader { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 2px; background: #0d1117; border: 1px solid var(--cs-screen-line); border-radius: 2px; overflow: hidden; }
+.mq-ifader__bar { position: absolute; left: 0; right: 0; bottom: 0; height: var(--level, 0%); background: #7a2630; }
+.mq-ifader.is-active .mq-ifader__bar { background: #d12f3d; }
+.mq-ifader__label { position: relative; font-weight: 700; }
+.mq-filename { display: inline-block; margin-top: 4px; min-width: 40%; }
 .cs-key--keypad { background: linear-gradient(180deg, #1c1f23, #0f1113); box-shadow: 0 2px 0 #000, inset 0 -2px 0 #2a6fb0; }

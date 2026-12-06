@@ -15,11 +15,20 @@ export const TARGETS = {
   'mq-key-minus': { control: 'mq-key-minus', label: '− (Keypad)' },
   'mq-key-full': { control: 'mq-key-full', label: 'FULL (Keypad)' },
   'mq-key-enter': { control: 'mq-key-enter', label: 'ENTER (Keypad)' },
+  'mq-key-group': { control: 'mq-key-group', label: 'GROUP-Taste' },
+  'mq-key-int': { control: 'mq-key-int', label: 'INT-Taste' },
+  'mq-key-colour': { control: 'mq-key-colour', label: 'COLOUR-Taste' },
+  'mq-key-set': { control: 'mq-key-set', label: 'SET-Taste' },
+  'mq-key-setup': { control: 'mq-key-setup', label: 'SETUP-Taste' },
+  'mq-key-shift': { control: 'mq-key-shift', label: 'SHIFT-Taste' },
   /** Zifferntaste; {digit} kommt aus dem Schritt (z. B. params.quantity). */
   'mq-key-first': { control: 'mq-key-num-{first}', label: 'Ziffer {first} (Keypad)' },
   'mq-key-last': { control: 'mq-key-num-{last}', label: 'Ziffer {last} (Keypad)' },
   'mq-key-quantity': { control: 'mq-key-num-{quantity}', label: 'Ziffer {quantity} (Keypad)' },
   'mq-key-universe': { control: 'mq-key-num-{universe}', label: 'Ziffer {universe} (Keypad)' },
+  'mq-key-head': { control: 'mq-key-num-{head}', label: 'Ziffer {head} (Keypad)' },
+  'mq-key-tens': { control: 'mq-key-num-{tens}', label: 'Ziffer {tens} (Keypad)' },
+  'mq-key-ones': { control: 'mq-key-num-{ones}', label: 'Ziffer {ones} (Keypad)' },
   'mq-key-address': { control: 'mq-key-num-{address}', label: 'Ziffer {address} (Keypad)' },
 
   // --- Playbacks ---------------------------------------------------------------
@@ -39,5 +48,12 @@ export const TARGETS = {
   'mq-choose-manufacturer': { control: 'mq-choose-manufacturer', label: 'Hersteller {manufacturer}' },
   'mq-choose-fixture': { control: 'mq-choose-fixture', label: 'Gerät {fixture}' },
   'mq-choose-mode': { control: 'mq-choose-mode', label: 'Modus {mode}' },
+  'mq-encoder-1': { control: 'mq-encoder-1', label: 'Attribut-Encoder 1 (Col Wheel 1)' },
+  'mq-colour-palette': { control: 'mq-palette-entry-{palette}', label: 'Freier Paletteneintrag {palette} (Colour-Fenster)' },
+  'mq-group-view-groups': { control: 'mq-group-view-groups', label: 'Soft-Button VIEW GROUPS' },
+  'mq-group-cell': { control: 'mq-group-cell-{groupSlot}', label: 'Freier Gruppeneintrag {groupSlot} (Group-Fenster)' },
+  'mq-int-fader': { control: 'mq-int-fader-{head}', label: 'Fader Kopf {head} (Intensity-Fenster)' },
+  'mq-setup-save-show': { control: 'mq-setup-save-show', label: 'Soft-Button SAVE SHOW' },
+  'mq-save-name': { control: 'mq-save-name', label: 'Dateiname (SAVE SHOW)' },
   'mq-cuestack-current': { control: 'mq-cuestack-current', label: 'Aktueller Cue (Cue-Stack-Fenster)' }
 };

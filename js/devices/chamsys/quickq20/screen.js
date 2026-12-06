@@ -82,7 +82,9 @@ export function createQuickQScreen() {
   // Ablage gepatchter Fixtures (Fixtures | Groups).
   const holding = el('div', 'cq-screen__holding');
   place(holding, 0, S.holdingY, S.width, S.holdingHeight);
-  holding.append(el('span', 'cq-chip is-active', 'Fixtures'), el('span', 'cq-chip', 'Groups'));
+  const groupsChip = el('span', 'cq-chip', 'Groups');
+  groupsChip.dataset.control = 'qq20-screen-groups';
+  holding.append(el('span', 'cq-chip is-active', 'Fixtures'), groupsChip);
 
   // Layout-Bereich mit Demo-Fixtures im Raster.
   const layout = el('div', 'cq-screen__layout');

@@ -263,7 +263,7 @@ Die beiden Chamsys-Lichtpulte sind als eigene Module ergänzt. Der QL1-Code blei
 ```
 css/devices.css                 Geräte-Schalter, Sichtbarkeit je Gerät, Chamsys-Optik (cs-*/cq-*/mq-*)
 js/devices/
-  config.js                     Geräteliste (ID, Hashes, Titel, Modulpfad), Standardgerät, maxScale
+  config.js                     Geräteliste (ID, Hashes, Titel, Modulpfad), Standardgerät, DEVICE_VIEW (Skalierung + Desktop-Layout)
   index.js                      Geräte-Router: Schalter im Header, Container/Panels, Hash-Routing,
                                 views-Fassade (rescale/scaleInfo/activeContainer) für Zoom & Zoom-Führung
   deviceTutorials.js            Tutorial-System pro Gerät (nutzt chatPanel, answerProvider,
@@ -276,7 +276,7 @@ js/devices/
       config.js                 ALLE Positionen und Maße (Designkoordinaten) + Texte
       console.js                baut das Pult aus config.js
       screen.js                 Touchscreen (QuickQ-Oberfläche bzw. MagicQ-Oberfläche + Kommandozeile)
-      screens.js                Tutorial-Fenster (Patch, Fixture-Auswahl, Cue-Stack …)
+      screens.js                Tutorial-Fenster (Patch, Cue-Stack, Colour/Group/Intensity, Files/Setup …)
       targets.js                Highlight-Ziele (Präfix qq20- bzw. mq-)
       intents.js                Chat-Fragen → Tutorial, Fallback-Text, Beispielfragen
       tutorials/                ein Tutorial pro Datei + index.js
@@ -309,11 +309,42 @@ Geänderte gemeinsame Dateien (minimal):
 | QuickQ 20 | `qq20-record-cue` | Cue aufnehmen & starten | QuickQ-Handbuch v13: „Recording a Cue on a Playback“, „Control Fixtures with Recorded Cues“, „Activating/Releasing Cues“ |
 | QuickQ 20 | `qq20-go-cue` | Cue-Stack mit GO abfahren | QuickQ-Handbuch v13, recordingcues.html: „Changing a Chase to a Cue Stack“, „Playing Back a Cue Stack“, „Go to a Cue“, „Theatre Mode“ |
 | QuickQ 20 | `qq20-patch` | Fixture patchen | QuickQ-Handbuch v13, newshows.html: „Patching Step by Step“ (Main Menu → Patch → + → Find → Hersteller/Fixture/Modus → Universe/Startadresse/Anzahl) |
+| QuickQ 20 | `qq20-palette` | Farb-Palette erstellen | QuickQ-Handbuch v13, recordingcues.html: „Recording a Palette“ / „Recording a New Palette“ (Fixture wählen, Farbe ändern, Colour-Fenster, Record, grünes +), „Editing a Palette“ |
+| QuickQ 20 | `qq20-playback` | Playback starten | QuickQ-Handbuch v13, recorded-cues.html: „Control Fixtures with Recorded Cues“ (Fader, Flash-/Bump-Taste), „Activating Cues and Releasing Cues“ (Fader unten, Action → Release All) |
+| QuickQ 20 | `qq20-group` | Gruppe erstellen | QuickQ-Handbuch v13, recordingcues.html: „Recording a Group“ (Fixtures wählen, GRP, Record, Select-Taste unter einem Fader) |
+| QuickQ 20 | `qq20-intensity` | Fixtures auswählen & Intensität setzen | QuickQ-Handbuch v13, controllingfixtures.html: „Quick Steps: Live“, „Control Fixtures Live“, „Clear Fixtures“ |
+| QuickQ 20 | `qq20-save-show` | Show speichern | QuickQ-Handbuch v13, filemanagement.html: „Saving Your Show“ (Main Menu → Files → Save Show / Save Show As / Backup Show to USB) |
 | MQ250M | `mq-record-cue` | Cue aufnehmen & starten | MagicQ-Handbuch 1.9.9.x, Quick Start: `1 THRU 4 @ FULL ENTER`, RECORD + S, CLEAR |
 | MQ250M | `mq-go-cue` | Cue-Stack mit GO abfahren | MagicQ-Handbuch 1.9.9.x, Playback: GO/PAUSE je Playback und große GO/PAUSE für das aktuelle Playback |
 | MQ250M | `mq-patch` | Fixture patchen | MagicQ-Handbuch 1.9.9.x, Quick Start / Patching: PATCH → CHOOSE HEAD → Modus → PATCH IT → „Anzahl @ Universe - Adresse“ ENTER |
+| MQ250M | `mq-palette` | Farb-Palette erstellen | MagicQ-Handbuch 1.9.9.x, Quick Start „Selecting Heads“ / „Modifying Attributes“ / „Recording a Palette“ und palletes.html „Recording Palettes“ (COLOUR-Fenster, RECORD, Paletteneintrag antippen, SET zum Benennen) |
+| MQ250M | `mq-playback` | Playback starten | MagicQ-Handbuch 1.9.9.x, playback.html: „Activating and Releasing Playbacks“ (Fader über null, FLASH, GO), „Fader Control“, SHIFT + RELEASE |
+| MQ250M | `mq-group` | Gruppe erstellen | MagicQ-Handbuch 1.9.9.x, Quick Start: „Selecting heads from the Group/Heads Window“, „Recording a Group“ (VIEW GROUPS, RECORD, Gruppe antippen), „Naming a Group“, „Recalling a Group“ |
+| MQ250M | `mq-intensity` | Kopf wählen & Intensität setzen | MagicQ-Handbuch 1.9.9.x, Quick Start „Setting Levels for Dimmers“: `1 @ 50 ENTER`, Intensity-Fenster (INT), CLEAR |
+| MQ250M | `mq-save-show` | Show speichern | MagicQ-Handbuch 1.9.9.x, Quick Start „Saving the Show“ und system_management.html „Saving Shows“: SETUP → SAVE SHOW, Dateiname, .shw |
 
 Die genauen Abschnitte stehen jeweils im Kopf der Tutorial-Datei.
+
+### Desktop-Layout der Chamsys-Pulte
+
+Die Pulte sind breit (QuickQ 1400 × 800, MQ250M 1400 × 920) und sollen auf Desktop-Monitoren möglichst den ganzen Platz neben dem Chat füllen. Alle Werte stehen in `DEVICE_VIEW` (`js/devices/config.js`); `js/devices/index.js` setzt sie als CSS-Variablen, `css/devices.css` wendet sie nur an, wenn ein Chamsys-Pult aktiv ist und der Chat rechts liegt (`body[data-device]:not([data-device="ql1"])[data-layout="wide"]`). QL1 (`LAYOUT` in `js/config.js`) und die gestapelte mobile Ansicht bleiben unverändert.
+
+| Konstante | Bedeutung | Wert |
+|---|---|---|
+| `DEVICE_VIEW.maxScale` | Obergrenze der Anpassung an den Platz (1 = Designgröße); vorher 1,4 | 2 |
+| `DEVICE_VIEW.chat.widthVw` / `minPx` / `maxPx` | Chatbreite rechts als Anteil der Fensterbreite, mit Grenzen (QL1: fest 340 px) | 22 vw, 280–340 px |
+| `DEVICE_VIEW.viewPaddingPx` | Innenabstand um das Pult (QL1: 16 px) | 8 |
+| `DEVICE_VIEW.headerPaddingYPx` | Vertikaler Innenabstand der Kopfzeile (QL1: 12 px) | 6 |
+
+Gemessen im Browser (Pult-Größe in px, davor → danach):
+
+| Fenster | QuickQ 20 | MQ250M |
+|---|---|---|
+| 1280 × 800 | 908 × 519 → 982 × 561 | 908 × 597 → 982 × 645 |
+| 1440 × 900 | 1068 × 610 → 1107 × 633 | 1068 × 702 → 1107 × 727 |
+| 1920 × 1080 | 1548 × 885 → 1564 × 894 | 1481 × 973 → 1523 × 1001 |
+
+Das Pult ist durch seine Breite begrenzt (Seitenverhältnis 1,75 bzw. 1,52 gegenüber dem Darstellungsbereich); die freie Höhe bleibt bei 1280 × 800 deshalb teilweise leer. Die Touchscreen-Schrift ist auf kleinen Fenstern klein; der Auto-Zoom (Zoom-Leiste) vergrößert beim Tutorial automatisch auf das markierte Ziel.
 
 ### Prüfen
 

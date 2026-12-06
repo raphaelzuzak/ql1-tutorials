@@ -48,11 +48,29 @@ export const DEVICES = [
   }
 ];
 
-/** Skalierung der Geräteansichten (gemeinsamer Skalierer js/scaling.js). */
+/**
+ * Skalierung und Desktop-Layout der Geräteansichten (gemeinsamer Skalierer
+ * js/scaling.js). Gilt nur für die Chamsys-Pulte; das QL1 nutzt weiterhin
+ * LAYOUT in js/config.js. js/devices/index.js setzt diese Werte als
+ * CSS-Variablen, css/devices.css wendet sie bei body[data-layout="wide"] an.
+ */
 export const DEVICE_VIEW = {
   /**
    * Obergrenze der Anpassung an den Platz. > 1 erlaubt, dass die Pulte auf
-   * großen Monitoren etwas größer als ihre Designgröße gezeichnet werden.
+   * großen Monitoren größer als ihre Designgröße gezeichnet werden
+   * (2 reicht für 2560 × 1440 und darüber).
    */
-  maxScale: 1.4
+  maxScale: 2,
+  /** Chat-Panel rechts (nur Desktop, "wide"): schmaler als beim QL1, damit das Pult mehr Platz bekommt. */
+  chat: {
+    /** Breite als Anteil der Fensterbreite (in vw) … */
+    widthVw: 22,
+    /** … mindestens und höchstens so viele Pixel. */
+    minPx: 280,
+    maxPx: 340
+  },
+  /** Innenabstand um das Pult (Desktop); QL1 und mobil: 1rem bzw. 0.5rem aus app.css. */
+  viewPaddingPx: 8,
+  /** Vertikaler Innenabstand der Kopfzeile (Desktop); spart Höhe für das Pult. */
+  headerPaddingYPx: 6
 };

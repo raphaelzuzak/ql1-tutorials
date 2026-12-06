@@ -14,7 +14,7 @@ import { el, place } from '../../../dom.js';
 
 const SOFT_BUTTONS = ['VIEW GROUPS', 'VIEW HEADS', 'VIEW ELEMENTS', 'ALL', 'ODD', 'EVEN', 'RECORD GROUP', 'SET'];
 const TOOLBAR = ['GRP', 'POS', 'COL', 'BEAM', 'PROG', 'OUT', 'EXEC'];
-const DEMO_GROUPS = ['All Spots', 'All Washes', 'Front', 'Back', 'Side L', 'Side R'];
+export const DEMO_GROUPS = ['All Spots', 'All Washes', 'Front', 'Back', 'Side L', 'Side R'];
 const ATTRIBUTES = ['Pan', 'Tilt', 'Zoom', 'Focus', 'Dimmer', 'Shutter', 'Colour', 'Gobo'];
 
 /**

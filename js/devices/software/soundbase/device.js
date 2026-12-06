@@ -1,19 +1,17 @@
 /**
- * software/soundbase/device.js – Platzhalter für Soundbase.
- * Annahme: Software für Sound-Management / Show-Files.
+ * software/soundbase/device.js – Soundbase (Platzhalter, korrektes Modulformat).
  */
-export const device = {
+
+export default {
   id: 'soundbase',
-  label: 'Soundbase',
-  title: 'Soundbase – Interactive Tutorials',
-  subtitle: 'Sound-Management und Show-Files',
-  category: 'audio',
-  subcategory: 'software',
-  manufacturer: 'Soundbase',
-  keywords: ['soundbase', 'show', 'management'],
-  hashes: ['soundbase'],
-  linkHash: 'soundbase',
-  mount(container) {
-    container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Soundbase – Oberfläche wird aufgebaut</div>';
-  }
+  design: { width: 1100, height: 700 },
+  build(content) {
+    content.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Soundbase – Oberfläche wird aufgebaut</div>';
+    return {};
+  },
+  targets: {},
+  tutorials: [],
+  intents: [],
+  greeting: 'Soundbase – Tutorials folgen.',
+  placeholder: 'Frag etwas zu Soundbase…'
 };

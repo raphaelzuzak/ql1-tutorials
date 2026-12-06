@@ -24,6 +24,9 @@ export const DEFAULT_DEVICE = 'ql1';
  *            klein geschrieben): category 'audio' | 'licht' | 'video', z. B.
  *            subcategory 'consoles', 'regien', 'beamer', 'screens'. Hersteller und
  *            Suchbegriffe optional als manufacturer / keywords (sonst categoryMap.js)
+ *  placements  optional: weitere Einordnungen ({ category, subcategory, note?, linkHash? })
+ *  status    optional: 'soon' = in der Liste grau, nicht wählbar, ohne Routing;
+ *            Standard und Freischalten: 'live' (hashes, linkHash, title, subtitle, module)
  *  module    Pfad (relativ zu js/devices/) des Gerätemoduls; QL1 hat keines,
  *            es wird weiterhin von js/app.js aufgebaut
  */

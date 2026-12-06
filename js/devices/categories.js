@@ -70,12 +70,16 @@ export const PICKER = {
   emptyText: 'noch keine Geräte',
   /** Hinweis, wenn die Suche nichts ergibt. */
   noResultsText: 'Keine Geräte gefunden',
+  /** Kennzeichnung eines Geräts mit status 'soon' (grau, nicht wählbar). */
+  soonText: 'bald verfügbar',
+  /** Kennzeichnung des gerade aktiven Geräts. */
+  currentText: 'aktiv',
   /**
    * Leere Unterkategorien ausblenden (true) oder mit emptyText zeigen (false).
    * Bei aktivem Suchbegriff werden leere Gruppen immer ausgeblendet.
    */
   hideEmptySubcategories: false,
-  searchPlaceholder: 'Gerät suchen…',
+  searchPlaceholder: 'Gerät suchen… (z. B. ma3, chamsys, yamaha)',
   searchLabel: 'Gerät suchen',
   triggerKicker: 'Gerät',
   panelTitle: 'Gerät wählen',

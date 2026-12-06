@@ -6,11 +6,13 @@
  * denselben Hash wie der frühere Geräte-Schalter (device.linkHash).
  *
  * Tastatur: Esc schließt, Pfeiltasten blättern durch die Geräteliste,
- * Enter wählt, Tab bewegt sich durch Suchfeld, Tabs und Einträge.
+ * Enter im Suchfeld öffnet den besten Treffer, Tab bewegt sich durch
+ * Suchfeld, Tabs und Einträge. Geräte mit status 'soon' sind grau und
+ * nicht wählbar. Die erneute Auswahl des aktuellen Geräts behält die Ansicht.
  */
 import { DEVICES } from './config.js';
 import { CATEGORIES, PICKER } from './categories.js';
-import { countBySubcategory, deviceMetaLine, findCategory, groupDevices } from './catalog.js';
+import { countBySubcategory, deviceMetaLine, findCategory, groupDevices, hashForSelection, resolveDeviceMeta } from './catalog.js';
 import { el } from '../dom.js';
 
 const HOST_ID = 'device-picker-host';
@@ -202,27 +204,48 @@ export function createDevicePicker(header) {
         section.append(el('div', 'device-picker__empty', PICKER.emptyText));
       } else {
         const list = el('div', 'device-picker__list');
-        group.items.forEach(({ device, meta }) => {
+        group.items.forEach(({ device, meta, placement, score }) => {
           const button = el('button', 'device-picker__device');
           button.type = 'button';
           button.setAttribute('role', 'option');
           button.dataset.device = device.id;
           button.dataset.control = `device-${device.id}`;
-          const selected = device.id === activeId;
+          if (placement?.linkHash) button.dataset.linkHash = placement.linkHash;
+          if (score) button.dataset.score = String(score);
+          const selected = device.id === activeId && !placement?.linkHash;
+          const soon = Boolean(meta.soon);
           button.classList.toggle('is-active', selected);
+          button.classList.toggle('is-soon', soon);
           button.setAttribute('aria-selected', String(selected));
+          if (soon) {
+            button.setAttribute('aria-disabled', 'true');
+            button.disabled = true;
+          }
           const name = el('span', 'device-picker__device-label', device.label);
-          const line = deviceMetaLine(meta);
+          if (placement?.note) name.append(el('span', 'device-picker__device-note', placement.note));
+          if (soon) name.append(el('span', 'device-picker__badge', PICKER.soonText));
+          else if (selected) name.append(el('span', 'device-picker__badge is-current', PICKER.currentText));
+          const line = deviceMetaLine({
+            ...meta,
+            categoryLabel: placement?.categoryLabel ?? meta.categoryLabel,
+            subcategoryLabel: placement?.subcategoryLabel ?? meta.subcategoryLabel
+          });
           button.append(name);
           if (line) button.append(el('span', 'device-picker__device-meta', line));
-          button.addEventListener('click', () => selectDevice(device));
+          if (!soon) button.addEventListener('click', () => selectDevice(device, placement));
           list.append(button);
-          itemNodes.push(button);
+          if (!soon) itemNodes.push(button);
         });
         section.append(list);
       }
       results.append(section);
     });
+    // Bei Suchtext ist der beste Treffer vorgewählt (Enter öffnet ihn),
+    // unabhängig von der Reihenfolge der Gruppen in der Liste.
+    if (hasQuery && itemNodes.length) {
+      itemNodes.sort((a, b) => Number(b.dataset.score || 0) - Number(a.dataset.score || 0));
+      itemNodes[0].classList.add('is-best');
+    }
   }
 
   function focusItem(index) {
@@ -231,10 +254,16 @@ export function createDevicePicker(header) {
     itemNodes[next].focus();
   }
 
-  function selectDevice(device) {
+  function selectDevice(device, placement) {
+    const meta = resolveDeviceMeta(device);
+    if (meta.soon) return;
     close();
+    const target = hashForSelection(device, placement);
     const hash = location.hash.replace('#', '');
-    if (hash !== device.linkHash) location.hash = device.linkHash;
+    // Schon auf diesem Gerät und kein eigenes Ziel der Einordnung: Ansicht behalten
+    // (QL1 bleibt auf Rückseite/StageMix, statt auf #front zu springen).
+    if (device.id === activeId && placement?.linkHash === undefined) return;
+    if (hash !== target) location.hash = target;
   }
 
   function onDocumentPointer(event) {
@@ -249,6 +278,11 @@ export function createDevicePicker(header) {
       event.preventDefault();
       close();
       trigger.focus();
+      return;
+    }
+    if (event.key === 'Enter' && event.target === search) {
+      event.preventDefault();
+      itemNodes[0]?.click();
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') {

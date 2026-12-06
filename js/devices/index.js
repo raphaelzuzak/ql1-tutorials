@@ -19,6 +19,7 @@
  * → router.mount({ zoom }) → nach dem Einblenden router.show().
  */
 import { DEVICES, DEFAULT_DEVICE, DEVICE_VIEW } from './config.js';
+import { validateCatalog } from './catalog.js';
 import { el } from '../dom.js';
 import { createScaler } from '../scaling.js';
 import { initDeviceTutorials } from './deviceTutorials.js';
@@ -29,9 +30,13 @@ const STYLESHEET = 'css/devices.css';
 const PANEL_ID = 'tutorial-panel';
 
 /** Gerät zu einem Hash-Namen (ohne #). */
+function isLive(device) {
+  return device.status !== 'soon';
+}
+
 function deviceForHash(hash) {
-  return DEVICES.find((device) => device.hashes.includes(hash))
-    ?? DEVICES.find((device) => device.id === DEFAULT_DEVICE);
+  return DEVICES.find((device) => isLive(device) && device.hashes?.includes(hash))
+    ?? DEVICES.find((device) => isLive(device) && device.id === DEFAULT_DEVICE);
 }
 
 /** Desktop-Maße der Pulte (DEVICE_VIEW) als CSS-Variablen; css/devices.css wertet sie aus. */
@@ -119,6 +124,7 @@ export function createDeviceRouter({ ql1 }) {
   const subtitleEl = header.querySelector('.header-title p');
   const baseDocumentTitle = document.title;
   const picker = createDevicePicker(header);
+  validateCatalog(DEVICES).forEach((problem) => console.warn(`Gerätekatalog: ${problem}`));
   const mounted = new Map();
   let activeId = DEFAULT_DEVICE;
 
@@ -170,7 +176,7 @@ export function createDeviceRouter({ ql1 }) {
    * @param {{ zoom?: Object }} [options]
    */
   async function mount({ zoom } = {}) {
-    const withModules = DEVICES.filter((device) => device.module);
+    const withModules = DEVICES.filter((device) => isLive(device) && device.module);
     const modules = await Promise.all(withModules.map((device) => import(device.module)));
     // Neue Container hinter den letzten QL1-Container (gleicher Flex-Bereich, z. B. #stage).
     const qlViews = [...qlContainer.parentElement.querySelectorAll(':scope > .view-container')];

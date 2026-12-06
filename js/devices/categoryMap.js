@@ -11,15 +11,23 @@
  * Geräte-Eintrag landet.
  *
  * category / subcategory beziehen sich auf die IDs in categories.js.
+ * Optionales `placements`: weitere Einordnungen desselben Geräts
+ * ({ category, subcategory, note?, linkHash? }), z. B. QL1 auch unter
+ * Audio / Software als „StageMix“ (öffnet #stagemix).
+ * Optionales `status: 'soon'`: Gerät ist gelistet, aber noch nicht wählbar
+ * (grau, ohne Routing). Freischalten: status weglassen oder 'live' setzen
+ * und den Eintrag in config.js um hashes, linkHash, title, subtitle, module ergänzen.
  *
- * @type {Record<string, { category: string, subcategory: string, manufacturer?: string, keywords?: string[], aliases?: string[] }>}
+ * @type {Record<string, { category: string, subcategory: string, manufacturer?: string, keywords?: string[], aliases?: string[], placements?: Array<{ category: string, subcategory: string, note?: string, linkHash?: string }>, status?: 'live'|'soon' }>}
  */
 export const DEVICE_CATEGORY_MAP = {
   ql1: {
     category: 'audio',
     subcategory: 'consoles',
     manufacturer: 'Yamaha',
-    keywords: ['yamaha', 'ql', 'ql-1', 'ql1', 'mixer', 'mischpult', 'dante', 'digitalmixer']
+    keywords: ['yamaha', 'ql', 'ql-1', 'ql1', 'mixer', 'mischpult', 'dante', 'digitalmixer', 'stagemix', 'stage mix', 'stage-mix'],
+    // StageMix (iPad-App) gehört zum QL1-Modul; die Auswahl unter Software öffnet #stagemix.
+    placements: [{ category: 'audio', subcategory: 'software', note: 'StageMix', linkHash: 'stagemix' }]
   },
   quickq20: {
     category: 'licht',
@@ -38,12 +46,12 @@ export const DEVICE_CATEGORY_MAP = {
     category: 'licht',
     subcategory: 'consoles',
     manufacturer: 'MA Lighting',
-    keywords: ['grandma', 'grandma3', 'grand ma', 'grand ma3', 'ma3', 'ma lighting', 'lichtpult', 'gma3']
+    keywords: ['grandma', 'grandma3', 'grand ma', 'grand ma3', 'grand ma 3', 'ma3', 'ma lighting', 'lichtpult', 'gma3']
   },
   gma3light: {
     category: 'licht',
     subcategory: 'consoles',
     manufacturer: 'MA Lighting',
-    keywords: ['grandma', 'grandma3', 'grand ma', 'grand ma3', 'ma3', 'ma lighting', 'lichtpult', 'gma3', 'grandma3 light']
+    keywords: ['grandma', 'grandma3', 'grand ma', 'grand ma3', 'grand ma 3', 'ma3', 'ma lighting', 'lichtpult', 'gma3', 'grandma3 light']
   }
 };

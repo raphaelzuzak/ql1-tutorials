@@ -314,8 +314,8 @@ Geänderte gemeinsame Dateien (minimal):
 ### Neues Gerät hinzufügen
 
 1. Ordner `js/devices/<hersteller>/<gerät>/` nach dem Muster von `quickq20/` anlegen. Positionen gehören nur in `config.js`.
-2. In `js/devices/config.js` einen Eintrag mit `id`, `label`, `hashes`, `linkHash`, `title`, `subtitle` und `module` ergänzen.
-3. Gerät einordnen: im Geräte-Eintrag in `js/devices/config.js` die Felder `category` (`'audio'`, `'licht'` oder `'video'`) und `subcategory` setzen, z. B. `category: 'video', subcategory: 'regien'`. Gültige IDs (alle klein): Audio `consoles`, `amps`, `stageboxen`, `software`; Licht `consoles`, `lampen`, `moving-heads`; Video `regien`, `beamer`, `screens` (Definition in `categories.js`). Optional `manufacturer`, `keywords`, `aliases` für die Suche. Fehlen die Felder, greift `js/devices/categoryMap.js` (Zuordnung per Geräte-ID, darf schon vor dem Geräte-Eintrag stehen). Ein Gerät ohne gültige Einordnung erscheint unter „Weitere Geräte“ und verschwindet nie.
+2. In `js/devices/config.js` einen Eintrag mit `id`, `label`, `hashes`, `linkHash`, `title`, `subtitle` und `module` ergänzen. Ein Gerät, das noch nicht wählbar sein soll, trägt `status: 'soon'` (ohne Routing-Felder) und erscheint in der Liste grau mit „bald verfügbar“. Freischalten: `status` weglassen oder `'live'` setzen und die Routing-Felder sowie `module` ergänzen.
+3. Gerät einordnen: im Geräte-Eintrag in `js/devices/config.js` die Felder `category` (`'audio'`, `'licht'` oder `'video'`) und `subcategory` setzen, z. B. `category: 'video', subcategory: 'regien'`. Gültige IDs (alle klein): Audio `consoles`, `amps`, `stageboxen`, `software`; Licht `consoles`, `lampen`, `moving-heads`; Video `regien`, `beamer`, `screens` (Definition in `categories.js`). Optional `manufacturer`, `keywords`, `aliases` für die Suche und `placements` für weitere Einordnungen (z. B. `{ category: 'audio', subcategory: 'software', note: 'StageMix', linkHash: 'stagemix' }`). Fehlen die Felder, greift `js/devices/categoryMap.js` (Zuordnung per Geräte-ID, darf schon vor dem Geräte-Eintrag stehen). Ein Gerät ohne gültige Einordnung erscheint unter „Weitere Geräte“ und verschwindet nie.
 4. Ziele mit eindeutigem Präfix benennen, Tutorials nach dem Schema in `js/tutorials/data/` anlegen.
 
 ### Geräteauswahl (Suche und Kategorien)
@@ -332,9 +332,11 @@ Oberkategorien und Unterkategorien stehen nur in `js/devices/categories.js`:
 
 Leere Unterkategorien zeigen den Hinweis „noch keine Geräte“. Mit `PICKER.hideEmptySubcategories` in `categories.js` lassen sie sich ausblenden. Eine neue Unterkategorie wird nur in dieser Datei ergänzt. Ein Wechsel des Bereichs setzt den Unterbereich auf „Alle“ zurück; Suche, Bereich und Unterbereich wirken gemeinsam (UND).
 
-Die Suche ist unabhängig von Groß/Kleinschreibung und Umlauten und prüft Bezeichnung, Titel, Untertitel, Hersteller, Kategorie und hinterlegte Suchbegriffe/Aliase. Beispiele: „ql“, „yamaha“, „chamsys“, „licht“, „bühne“ / „buehne“.
+Die Suche ist unabhängig von Groß/Kleinschreibung und Umlauten, tokenbasiert (Wörter einzeln, Leerzeichen egal: „quick q 20“, „mq 250“, „grand ma 3“) und ab vier Buchstaben tolerant gegenüber einem Tippfehler („chamsis“ findet Chamsys). Sie prüft Bezeichnung, Titel, Untertitel, Hersteller, Kategorie und hinterlegte Suchbegriffe/Aliase. Weitere Beispiele: „ql“, „yamaha“, „ma3“, „stagemix“, „licht“, „bühne“ / „buehne“. Im Suchfeld öffnet Enter den besten Treffer. Die Wertung steht in `SEARCH` in `catalog.js`. Beim Start prüft `validateCatalog()` den Katalog (doppelte IDs oder Hashes, unbekannte Bereiche, fehlende Felder) und schreibt Warnungen in die Konsole.
 
-Aktuelle Einsortierung (Felder in `config.js`, Hersteller/Suchbegriffe in `categoryMap.js`): Yamaha QL1 → Audio / Consoles; Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light (`gma3light`) → Licht / Consoles. Die ID `grandma3` ist dort ebenfalls als Licht / Consoles vorausgetragen, falls ein Gerät später unter diesem Namen landet.
+Wer das bereits geöffnete Gerät erneut wählt, bleibt in seiner Ansicht (das QL1 springt nicht von der Rückseite auf die Vorderseite). Eine Einordnung mit eigenem `linkHash` (StageMix) setzt dagegen gezielt diesen Hash.
+
+Aktuelle Einsortierung (Felder in `config.js`, Hersteller/Suchbegriffe und zusätzliche Einordnungen in `categoryMap.js`): Yamaha QL1 → Audio / Consoles, zusätzlich Audio / Software als „StageMix“ (öffnet `#stagemix`); Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light (`gma3light`) → Licht / Consoles; Blackmagic ATEM Mini Pro → Video / Regien; Epson-Beamer → Video / Beamer; generischer OSD-Monitor → Video / Screens. Die ID `grandma3` ist in der Map ebenfalls als Licht / Consoles vorausgetragen, falls ein Gerät später unter diesem Namen landet.
 
 ### Tutorials
 

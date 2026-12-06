@@ -24,6 +24,7 @@ import { el } from '../dom.js';
 import { createScaler } from '../scaling.js';
 import { initDeviceTutorials } from './deviceTutorials.js';
 import { createDevicePicker } from './picker.js';
+import { registerExplanations } from '../explain/registry.js';
 
 const STYLESHEET = 'css/devices.css';
 /** ID, die das Chat-Panel des aktiven Geräts trägt (Optik/Layout aus app.css + tutorial.css). */
@@ -80,6 +81,9 @@ function mountDevice(device, module, viewAnchor, panelAnchor, zoom) {
   viewport.append(content);
   container.append(viewport);
   viewAnchor.after(container);
+
+  // Erklärtexte des Geräts (explanations.js neben config.js; Format: js/explain/registry.js).
+  if (module.explanations) registerExplanations(module.explanations, device.id);
 
   const built = module.build(content);
   const scale = createScaler({

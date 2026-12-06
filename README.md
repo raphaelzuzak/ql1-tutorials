@@ -518,6 +518,53 @@ Puppeteer-Skript `verify-video.js` (außerhalb des Repos, `/workspace/video-tool
 - Monitor: generisches Modell, Menübaum und Tasten repräsentativ. Die Kalibrierung ist eine Einstellung nach Augenmaß; für exakte Werte braucht es ein Messgerät.
 - Logos werden nicht reproduziert, Herstellernamen nur als Text.
 
+## Erklärfenster beim Antippen (`js/explain/`)
+
+Tippt man auf ein Bedienelement (Taste, Fader, Regler, Anschluss …), erscheint ein kleines Fenster mit 1–2 Sätzen, was es macht. Gilt für alle Geräte und Ansichten. Elemente ohne Text zeigen nichts. Ein Schalter „ⓘ Erklärungen“ im Header schaltet das Fenster aus/ein (Standard: an, wird im Browser gemerkt).
+
+```
+css/explain.css                 Optik von Fenster und Schalter
+js/explain/config.js            ALLE Werte: Breite, Abstände, Platzierungsreihenfolge, Tipp-Toleranz, Beschriftungen
+js/explain/registry.js          Register: registerExplanations(), resolveExplanation() (reine Funktionen)
+js/explain/placement.js         Platzierung am Element, bleibt im sichtbaren Bereich (reine Funktion)
+js/explain/popover.js           Das Fenster (role="dialog", ein Fenster zugleich, Pfeil, ×-Knopf)
+js/explain/state.js             Schalter an/aus (localStorage)
+js/explain/index.js             Tippen erkennen, Schließen, Nachführen bei Zoom/Scrollen, Schalter im Header
+js/explanations/ql1.js          Texte QL1-Vorderseite
+js/rear/explanations.js         Texte QL1-Rückseite (aus INFO in rear/config.js)
+js/stagemix/explanations.js     Texte StageMix
+js/devices/<hersteller>/<gerät>/explanations.js   Texte je Gerät
+```
+
+### Texte hinzufügen (neues Gerät oder neue Elemente)
+
+1. Neben der `config.js` des Geräts eine `explanations.js` anlegen: Standard-Export ist ein Objekt, **Schlüssel = `data-control`-ID** des Elements (dieselben IDs wie in `targets.js`):
+
+   ```js
+   export default {
+     'atem-cut': { title: 'CUT', text: 'Schaltet das Preview-Bild sofort auf Program.', tip: 'Optional: ein Tipp.' },
+     'atem-input-*': { title: 'Eingang {1}', text: 'Legt Kamera {1} auf Preview.' },  // Muster mit *
+     'atem-still': 'Kurzform: nur ein Text.'
+   };
+   ```
+
+2. Im `device.js` eintragen: `import EXPLANATIONS from './explanations.js';` und `explanations: EXPLANATIONS` im Export. `js/devices/index.js` registriert die Texte beim Aufbau des Geräts (`registerExplanations`); mehr ist nicht nötig.
+
+Regeln:
+- `title` (kurz, z. B. Tastenname), `text` (1–2 Sätze, Pflicht), `tip` (optional, erscheint als „Tipp: …“).
+- `*` im Schlüssel steht für beliebigen Text; der Treffer steht in den Texten als `{1}`, `{2}` … Der genaueste Schlüssel gewinnt (genau vor Muster, dann mehr feste Zeichen). So decken wenige Muster z. B. alle Kanal-Fader ab.
+- Sitzt der Tipp auf einem Element ohne Text, wird das nächste Elternelement mit `data-control` und Text genommen (z. B. Bereich statt Einzelteil). Sehr große Elemente (mehr als `largeAnchorFraction` des Bereichs) zeigen das Fenster an der Tippstelle.
+- Doppelte Schlüssel werden in der Konsole gemeldet und nicht überschrieben; jedes Gerät nutzt seinen ID-Präfix.
+- Nur Text, kein HTML (wird als Text eingesetzt). Länge: höchstens `EXPLAIN.maxTextLength` Zeichen (wird im Test geprüft).
+
+### Verhalten
+
+- Auslöser: `click`, aber nur, wenn es ein Tippen war (Bewegung ≤ `EXPLAIN.tap.slopPx`): Ziehen an Fadern/Reglern, Scrollen und Pinch öffnen nichts. Tastatur (Enter/Leertaste auf fokussierten Tasten) öffnet das Fenster mit Fokus.
+- Schließen: Tippen außerhalb, Esc, ×, erneutes Tippen aufs selbe Element, Ansichtswechsel, Element scrollt aus dem Bild.
+- Alle Listener liegen am `window` (Capture) und stoppen nichts: Klick-Handler der Elemente (Tasten schalten wie bisher) und die Tutorial-Weiterschaltung laufen ungestört. Das markierte Tutorial-Ziel zeigt kein Fenster (der Schritt geht weiter); wechselt die Markierung, schließt das Fenster. Tipp in die Zoom-Zone zoomt weiter wie bisher (die Zone fängt ihn vorher ab).
+- Das Fenster liegt im `<body>` (`position: fixed`, Bildschirm-Pixel) und wird mit Zoom/Scrollen nachgeführt; es bleibt immer im sichtbaren Bereich (`placement.js`, Reihenfolge `EXPLAIN.popover.placementOrder`).
+- Rückseite: bei eingeschaltetem Erklärfenster ersetzt es das angeheftete Info-Label (Hover-Label mit der Maus bleibt, weicht aber dem Fenster).
+
 ## Lokal starten
 
 ```

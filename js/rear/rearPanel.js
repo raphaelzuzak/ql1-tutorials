@@ -6,6 +6,7 @@
  * der Skalierung).
  */
 import { el, svg } from '../dom.js';
+import { isExplainEnabled } from '../explain/state.js';
 import { createScaler } from '../scaling.js';
 import {
   REAR, FEET, PANEL_SCREWS, REAR_BRANDING, CONNECTOR, LAMP, OMNI_OUT, INPUT, MIDI,
@@ -115,9 +116,16 @@ export function createRearView(container) {
     root.append(g);
     g.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') showInfo(g, false); });
     g.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hideInfo(); });
-    g.addEventListener('click', () => showInfo(g, true));
-    g.addEventListener('focus', () => showInfo(g, true));
-    g.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showInfo(g, true); } });
+    // Antippen/Fokus: mit eingeschaltetem Erklärfenster (js/explain/) zeigt dieses den
+    // Text (Quelle: INFO, rear/explanations.js); sonst wie bisher das angeheftete Label.
+    g.addEventListener('click', () => { if (!isExplainEnabled()) showInfo(g, true); });
+    g.addEventListener('focus', () => { if (!isExplainEnabled()) showInfo(g, true); });
+    g.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (isExplainEnabled()) g.dispatchEvent(new MouseEvent('click', { bubbles: true })); // Tastatur → Erklärfenster
+      else showInfo(g, true);
+    });
     return g;
   };
   /** Unsichtbares Rechteck als Mindest-Tippfläche. */
@@ -279,6 +287,15 @@ export function createRearView(container) {
   icon.append(svg('path', { d: NETWORK_ICON_PATH }));
   root.append(icon);
   connector(at(group(hitArea(0, 0, NETWORK.width, NETWORK.height), rj45(NETWORK.width, NETWORK.height)), NETWORK.cx, NETWORK.cy), { control: 'rear-network', ...INFO.network });
+
+  // Öffnet das Erklärfenster, tritt das Hover-Label zurück (nie zwei Texte zugleich).
+  document.addEventListener('explain:open', () => {
+    clearTimeout(hideTimer);
+    info.dataset.pinned = 'false';
+    active?.classList.remove('is-active');
+    active = null;
+    info.hidden = true;
+  });
 
   // Antippen auf leere Fläche schließt das Info-Label.
   root.addEventListener('click', (event) => {

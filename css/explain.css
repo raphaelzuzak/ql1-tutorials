@@ -1,0 +1,62 @@
+/*
+ * explain.css – Erklärfenster (js/explain/) und Schalter im Header.
+ * Maße kommen als CSS-Variablen aus js/explain/config.js (EXPLAIN.popover).
+ * Das Fenster liegt im <body> (position: fixed) und wird NICHT mit der
+ * Ansicht skaliert: Schrift und Tippflächen bleiben beim Zoomen lesbar.
+ */
+.explain {
+  --explain-bg: #1c2230;
+  --explain-border: #4a90c8;
+  position: fixed; left: 0; top: 0; z-index: var(--explain-z, 900);
+  width: max-content; min-width: var(--explain-min-width, 200px); max-width: var(--explain-max-width, 300px);
+  padding: 0.7rem 2.6rem 0.75rem 0.85rem;
+  background: var(--explain-bg); color: #eef2f7;
+  border: 1px solid var(--explain-border); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  font-size: 0.9rem; line-height: 1.4; text-align: left;
+  /* Wischen/Pinch auf dem Fenster soll nichts zoomen oder verschieben. */
+  touch-action: manipulation; user-select: text;
+}
+.explain[hidden] { display: none; }
+.explain:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.explain__title { font-weight: 700; font-size: 0.98rem; color: #8fd0ff; margin: 0 0 0.2rem; }
+.explain__text { margin: 0; }
+.explain__tip { margin: 0.4rem 0 0; color: #b8c4d4; font-size: 0.85rem; }
+.explain__tip[hidden], .explain__title[hidden] { display: none; }
+.explain__close {
+  position: absolute; top: 0; right: 0;
+  width: var(--touch-target-min, 44px); height: var(--touch-target-min, 44px);
+  border: 0; background: transparent; color: #cfd8e3;
+  font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer; touch-action: manipulation;
+  border-radius: 0 10px 0 10px;
+}
+.explain__close:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.explain__close:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* Pfeil zum Element: gedrehtes Quadrat, Lage über --explain-arrow-offset (js/explain/placement.js). */
+.explain__arrow {
+  position: absolute; width: var(--explain-arrow-size, 12px); height: var(--explain-arrow-size, 12px);
+  background: var(--explain-bg); border: 1px solid var(--explain-border);
+  transform: translate(-50%, -50%) rotate(45deg); pointer-events: none;
+}
+.explain[data-side="top"] .explain__arrow { left: var(--explain-arrow-offset); top: 100%; border-top: 0; border-left: 0; }
+.explain[data-side="bottom"] .explain__arrow { left: var(--explain-arrow-offset); top: 0; border-bottom: 0; border-right: 0; }
+.explain[data-side="left"] .explain__arrow { top: var(--explain-arrow-offset); left: 100%; border-bottom: 0; border-left: 0; }
+.explain[data-side="right"] .explain__arrow { top: var(--explain-arrow-offset); left: 0; border-top: 0; border-right: 0; }
+
+/* Schalter im Header (js/explain/index.js) */
+.explain-toggle {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  min-height: var(--view-switch-height, 38px); min-width: var(--touch-target-min, 44px);
+  padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 10px;
+  background: #0d0d0d; color: #999; font: inherit; font-size: 0.9rem;
+  cursor: pointer; touch-action: manipulation; justify-content: center;
+}
+.explain-toggle:hover { border-color: #555; color: #ddd; }
+.explain-toggle.is-on { color: #fff; border-color: var(--accent); }
+.explain-toggle.is-on .explain-toggle__icon { color: var(--accent); }
+.explain-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.explain-toggle__icon { font-size: 1.1rem; line-height: 1; }
+/* Schmal: nur das Symbol (Platz im Header). */
+body[data-layout="stacked"] .explain-toggle__label { display: none; }
+body[data-height="short"] .explain-toggle { min-height: 32px; }

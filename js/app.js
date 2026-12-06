@@ -76,6 +76,10 @@ async function init() {
     // Weitere Geräte (Chamsys QuickQ 20, MagicQ MQ250M), siehe js/devices/.
     await devices.mount({ zoom });
 
+    // Erklärfenster beim Antippen von Bedienelementen (js/explain/, Texte pro Gerät).
+    const { initExplain } = await import('./explain/index.js');
+    initExplain();
+
     setProgress(APP.progress.done, 'Fertig');
     await wait(APP.loadingFinishDelayMs);
 

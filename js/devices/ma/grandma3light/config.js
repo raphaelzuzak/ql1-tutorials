@@ -2,7 +2,7 @@
  * grandma3light/config.js – Maße und Positionen des MA Lighting grandMA3 light.
  *
  * Koordinatensystem: Draufsicht in Designpixeln, Ursprung oben links,
- * 1400 × 1020. Oben der Monitorflügel mit Screen 1 + 2 (je 15,6″), darunter
+ * 1400 × 1080 (inkl. Freiraum unten). Oben der Monitorflügel mit Screen 1 + 2 (je 15,6″), darunter
  * die Letterbox-Screens 9 (Executor, links) und 8 (Encoder, rechts), dann das
  * Pult: Executor-Bereich (3 Sektionen × 5 Spalten), Master-Bereich,
  * Command-Bereich mit 5 Dual-Encodern, Command Screens 7 (links) und 6
@@ -23,7 +23,12 @@
 /** Gesamtfläche. */
 export const CONSOLE = {
   width: 1400,
-  height: 1020
+  /**
+   * Pult reicht bis y = 1010; darunter Freiraum, damit die Zoom-Leiste
+   * (unten rechts über der Ansicht, js/layout.js) in der Gesamtansicht die
+   * untere Tastenreihe (Store, Please, Clear, Full) nicht verdeckt.
+   */
+  height: 1080
 };
 
 /** Gemeinsame Tasten-Optik und Beschriftungen. */

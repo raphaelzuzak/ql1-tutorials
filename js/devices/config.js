@@ -64,7 +64,7 @@ export const DEVICES = [
 
 /**
  * Skalierung und Desktop-Layout der Geräteansichten (gemeinsamer Skalierer
- * js/scaling.js). Gilt nur für die Chamsys-Pulte; das QL1 nutzt weiterhin
+ * js/scaling.js). Gilt für alle weiteren Pulte (Chamsys, MA); das QL1 nutzt weiterhin
  * LAYOUT in js/config.js. js/devices/index.js setzt diese Werte als
  * CSS-Variablen, css/devices.css wendet sie bei body[data-layout="wide"] an.
  */

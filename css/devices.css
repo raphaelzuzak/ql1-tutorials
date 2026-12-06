@@ -49,7 +49,7 @@ body[data-layout="stacked"] .device-switch__short, .device-switch.is-compact .de
 body[data-device]:not([data-device="ql1"]) #view-switch,
 body[data-device]:not([data-device="ql1"]) .view-container[data-view-id] { display: none !important; }
 
-/* Desktop-Layout der Chamsys-Pulte (Chat rechts): schmalerer Chat, kleinere
+/* Desktop-Layout der weiteren Pulte (Chamsys, MA; Chat rechts): schmalerer Chat, kleinere
    Abstände und niedrigere Kopfzeile, damit das Pult mehr Platz bekommt.
    Werte: DEVICE_VIEW in js/devices/config.js. QL1 und mobil bleiben unverändert. */
 body[data-device]:not([data-device="ql1"])[data-layout="wide"] { --tutorial-panel-width: var(--device-chat-width); }

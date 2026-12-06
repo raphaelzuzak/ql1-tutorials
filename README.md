@@ -11,7 +11,8 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
   - **StageMix**: Mixer-Fenster der QL-StageMix-App auf einem iPad: Meter Bridge mit Bankwahl, Navigationsspalte, 8 Kanalzüge mit EQ-Vorschau, CUE, ON, Fader (zeigt beim Ziehen den dB-Wert), Meter, Kanalname und -farbe. CH 1–16 und die Master-Kanäle ST/MONO sind mit der Vorderseite gekoppelt.
 - Bedienbar mit Maus, Touch und Tastatur
 - **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. Gezoomt wird nicht mehr automatisch: Der Bereich, der sich vergrößern lässt, blinkt rot gestrichelt („Antippen zum Vergrößern“), erst ein Tippen hinein zoomt; „⤢ Gesamtansicht“ zoomt zurück, jeder neue Schritt beginnt in der Gesamtansicht. Auf Touchgeräten zoomt man zusätzlich mit zwei Fingern (Pinch). „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
-  - Tutorials: Automixer einrichten (Handbuch S. 38), Gitarre wärmer per EQ, Gitarre: Octaver (HQ.PITCH als Insert)
+  - 18 Tutorials (Liste unter [Tutorial-Liste](#tutorial-liste)): Automixer (ausführlich, Kurzfassung, Parameter), Gain & HPF, EQ-Grundlagen, Szene speichern/abrufen, Dante-Patch (Rio → QL1), Sends on Fader, DCA & Mute-Gruppen, CUE, Show auf USB speichern/laden, Klang-Tutorials (Gitarre wärmer, Stimme klarer, Kick mit Druck, Bass ohne Matsch), Octaver
+  - Der Chat versteht Umlaute, Tippfehler, Synonyme und Wortformen, erkennt Kanal, Szene, Mix und DCA, erklärt Begriffe („Was macht der HPF?“), fragt bei Mehrdeutigkeit mit Knöpfen nach und schlägt bei Klangproblemen („Stimme zu dumpf“, „Kick mehr Druck“, „Bass matscht“) das passende Tutorial für Instrument und Kanal vor
 - **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräteauswahl im Header mit Suche und Kategorien Audio/Licht/Video, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes `#front`, `#rear`, `#stagemix` bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light) und [Geräteauswahl](#geräteauswahl-suche-und-kategorien)
 - **Video: Videoregie ATEM Mini Pro, Beamer (Epson EB-Serie) und Monitor mit OSD** (Adresse `#atem-mini-pro`, `#beamer`, `#monitor`): gleiches Tutorial-System (Chat, Schritte, rote Markierung, Zoom-Zone, Pinch, „⤢ Gesamtansicht“), siehe [Video-Geräte](#video-geräte-atem-mini-pro-beamer-monitor)
 
@@ -56,9 +57,19 @@ js/tutorials/highlighter.js    Zeichnet/entfernt den Overlay-Rahmen am Ziel (off
 js/tutorials/tutorialEngine.js Schrittablauf (Ansicht wechseln, Fenster, Highlight, Weiter/Zurück)
 js/tutorials/chatPanel.js  Chat-UI: Verlauf, Vorschläge, Eingabe, Schrittkarte, Einklappen
 js/tutorials/answerProvider.js Schnittstelle zur "KI": lokaler Provider + Vorlage für Remote-KI
-js/tutorials/intents.js    Daten des lokalen Providers: Schlüsselwörter, Antworten, Vorschläge
-js/tutorials/intentMatcher.js  Normalisierung, Punktevergabe, Kanalnummer-Erkennung
+js/tutorials/intents.js    Schema der einfachen Schlüsselwort-Intents (Geräte in js/devices/), CHANNEL_PATTERN
+js/tutorials/intentMatcher.js  Einfacher Matcher für diese Intents (Geräte)
+js/tutorials/nlu/          QL1-Chat: Spracherkennung (siehe „Chat-Erkennung“)
+  text.js                  Normalisieren, Tokens, Wortstamm, Tippfehler-Abstand, termMatch
+  lexicon.js               Synonyme → Konzepte (Fragetyp, Thema, Aktion, Instrument, Klangproblem)
+  entities.js              Kanal, Szene, Mix, DCA, Hz, dB aus der Frage
+  matcher.js               analyze(): Konzepte + Entitäten; rankIntents(): Sicherheit 0…1
+  intents.js               Themen-Intents: Konzepte → Tutorial, Antworttext
+  knowledge.js             Glossar (Erklärfragen), Instrumente mit Standardkanal, Klang-Routen
+  ql1Answer.js             Entscheidung: Hilfe → Klangproblem → Erklärung → Intent → Fallback
+js/tutorials/toneTutorial.js   Baukasten für Klang-Tutorials (EQ-Bänder + optional HPF)
 js/tutorials/data/         Ein Tutorial pro Datei + Register (index.js)
+tests/matcher.test.mjs     Tabellentest des Chats (node tests/matcher.test.mjs, ohne Abhängigkeiten)
 ```
 
 Kein Build-Schritt: reine ES-Module, läuft direkt auf GitHub Pages.
@@ -190,6 +201,33 @@ Ablauf: `rect` hat Vorrang (das Element wird dann nicht vermessen); sonst `size`
 
 **Touchscreen-Fenster:** `js/components/touchscreen.js` legt über dem Hauptbereich eine leere Fensterebene an (`.ql1-screen__window-layer`, ausgeblendet). Die Function Access Area rechts bleibt frei, damit RACK & Co. erreichbar bleiben. Ein Schritt nennt ein Fenster mit `screen: '<id>'` und öffnet es beim Betreten. `screen: null` schließt alle Fenster (SELECTED CHANNEL VIEW). Fehlt die Angabe, bleibt das Fenster des vorigen Schritts offen, und das funktioniert auch beim „Zurück“-Springen.
 
+### Tutorial-Liste
+
+Reihenfolge wie in `js/tutorials/data/index.js`. ★ = `featured: true` (erscheint in der Begrüßung als Knopf; alle zeigt „Welche Tutorials gibt es?“).
+
+| ID | Titel / Inhalt | Schritte | Beispielfragen |
+| --- | --- | --- | --- |
+| `automixer` ★ | Automixer ausführlich (Handbuch S. 38): Rack/GEQ-Tab, Rack Mounter (Automixer 8ch), Input Patch per CH SELECT, Insert am Kanal, Automixer-Fenster mit Pegeln und WEIGHT | 18 | „Wie aktiviere ich den Automixer?“, „Dugan auf dem Podium“ |
+| `automixer-quick` | Automixer Kurzfassung (Rack einbinden, Insert) | 8 | „Automixer kurz und schnell“ |
+| `automixer-params` | Automixer-Fenster: Aktiv, Modus, WEIGHT, Gruppe, OVERRIDE, Gain | 8 | „Was bedeuten die Automixer Parameter?“ |
+| `gain-hpf` | GAIN/PATCH-Fenster, +48V, Pegel per CUE und Meter, HPF | 10 | „Mikro auf Kanal 4 einpegeln“, „Low Cut bei CH3“, „+48V einschalten“ |
+| `eq-basics` ★ | 4-Band-EQ: EQ-Fenster, An/Aus, Band, FREQUENCY, Q, GAIN, Touch and Turn, Flat | 10 | „Wie benutze ich den EQ?“, „EQ flat machen“ |
+| `scene-store` ★ | Szene speichern mit Titel | 7 | „Szene 12 speichern“ |
+| `scene-recall` | Szene abrufen | 5 | „Szene 3 abrufen“ |
+| `dante-patch` ★ | Rückseite (Dante Primary/Secondary) → I/O DEVICE → Dante-Input-Patch → GAIN/PATCH | 15 | „Wie patche ich die Rio auf Kanal 5?“, „Stagebox einrichten“ |
+| `sends-on-fader` | Monitormix per Sends on Fader | 5 | „Sends on Fader auf Mix 3“, „In-Ear Mix einstellen“ |
+| `dca-mute` | Kanal einer DCA und Mute-Gruppe zuweisen | 6 | „Kanal 6 auf DCA 2 legen“ |
+| `cue-solo` | Vorhören per CUE | 4 | „Kanal 2 vorhören“ |
+| `usb-save` | Show auf USB speichern | 7 | „Show auf USB speichern“, „Backup auf Stick sichern“ |
+| `usb-load` | Show vom USB-Stick laden | 5 | „Showfile vom USB-Stick laden“ |
+| `tone-warmer` ★ | Gitarre wärmer (Höhen runter, Tiefmitten rauf) | 10 | „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ |
+| `tone-clarity` | Stimme klarer (Matsch raus, Präsenz rauf, HPF) | 10 | „Stimme zu dumpf“, „Vocals auf Kanal 3 klingen dumpf“ |
+| `tone-punch` | Kick mit mehr Druck | 12 | „Kick mehr Druck“, „Bassdrum braucht mehr Punch“ |
+| `tone-mud` | Bass ohne Matsch | 7 | „Bass matscht“, „Kanal 8 dröhnt“ |
+| `guitar-pitch` | Octaver (HQ.PITCH −12 als Insert) | 11 | „Gitarre auf Kanal 2 eine Oktave tiefer“ |
+
+Die Klang-Tutorials entstehen mit `createToneTutorial()` aus `js/tutorials/toneTutorial.js`: Man gibt nur Bänder (`low`, `lmid`, `hmid`, `high`) mit Frequenz, Gain und Begründung an, die Schritte (SEL, EQ-Fenster, Band, Frequenz, Gain, optional HPF, Vergleich EQ An/Aus) erzeugt der Baukasten. Die EQ-Werte sind übliche Startwerte (`ANNAHME`), keine Herstellerangabe.
+
 ### Neues Tutorial hinzufügen
 
 1. Eine Datei `js/tutorials/data/<name>.js` anlegen:
@@ -205,26 +243,46 @@ Ablauf: `rect` hat Vorrang (das Element wird dann nicht vermessen); sonst `size`
      ]
    };
    ```
+   Tutorial-Felder: `id`, `title`, `summary`, `params`, optional `featured: true` (Knopf in der Begrüßung).
    Schrittfelder: `text`, `target` (Schlüssel aus `targets.js`, optional), `advance` (`'click'` = Klick aufs Ziel oder Weiter; `'next'` = nur Weiter, z. B. bei Reglern), `screen` und `screenParams` (Fenster aus `screens.js`), `selectChannel` (selektiert Kanal `{channel}` beim Abschließen, auch über „Weiter“).
 2. Das Tutorial in `js/tutorials/data/index.js` eintragen.
 3. Fehlende Ziele in `targets.js` ergänzen. Fehlt einem Element noch die `data-control`-ID, diese beim Bau des Elements setzen. Neue Touchscreen-Fenster gehören in `SCREENS` (`screens.js`).
+4. Damit der Chat es findet: einen Eintrag in `js/tutorials/nlu/intents.js` (siehe unten), bei Begriffen zusätzlich `GLOSSARY` in `nlu/knowledge.js`.
+5. Prüfen: `node tests/matcher.test.mjs` (Beispielfragen ergänzen) und den Ablauf in `verify-tutorial.js` (Liste `allFlows`) eintragen.
 
-### Neuen Intent (Frage) hinzufügen
+### Chat-Erkennung (`js/tutorials/nlu/`)
 
-In `js/tutorials/intents.js` einen Eintrag ergänzen:
+Der lokale QL1-Chat arbeitet in drei Stufen:
+
+1. **Normalisieren** (`text.js`): Kleinschreibung, ä→ae, ö→oe, ü→ue, ß→ss, Akzente weg, Satzzeichen weg (`+` bleibt für „+48V“). Danach Tokens.
+2. **Konzepte finden** (`matcher.js` + `lexicon.js`): Jedes Wort wird mit den Synonymen im Lexikon verglichen: genau (1,0), gleicher Wortstamm („speichere“ = „speichern“), Wortanfang („bassiger“ → „bassig“), Wortzusammensetzung („Gitarrenkanal“) und Tippfehler (Damerau-Levenshtein: 1 Fehler ab 6 Buchstaben, 2 ab 10; Stärke `NLU.fuzzyStrength` = 0,8). Zahlen und Wörter aus `NLU.noFuzzyTokens` (z. B. „danke“, sonst Dante) werden nie unscharf verglichen. Mehrwortbegriffe („sends on fader“, „low cut“) haben Vorrang.
+   Konzepte: Fragetyp (`ask:explain` „Was macht …“, `ask:howto`, `ask:list`), Thema (`topic:automixer`, `topic:hpf`, `topic:scene` …), Aktion (`action:store`, `action:recall`, `action:quick`, `action:params`), Instrument (`inst:guitar`, `inst:vocal`, `inst:kick`, `inst:bass` …), Klangproblem (`prob:bright`, `prob:thin`, `prob:dull`, `prob:punch`, `prob:mud`).
+   **Entitäten** (`entities.js`): Kanal („Kanal 2“, „CH2“, „Kanal zwei“, „Eingang 3“), Szene, Mix/Aux, DCA, Hz/kHz, dB. Kanäle außerhalb 1–16 werden genannt und durch den Standardkanal ersetzt.
+3. **Entscheiden** (`ql1Answer.js`), in dieser Reihenfolge:
+   - Hilfe/Liste („Hilfe“, „Welche Tutorials gibt es?“) → alle Tutorials als Knöpfe.
+   - Klangproblem → `TONE_ROUTES` in `knowledge.js`: Problem + Instrument → Tutorial mit Text für das Instrument; Kanal aus der Frage, sonst Standardkanal des Instruments (`INSTRUMENTS`, `ANNAHME`: Kick 1, Gitarre 2, Bass 3, Snare 4, Stimme 5, Keys 6). Mehrere Probleme → Nachfrage mit Knöpfen.
+   - Erklärfrage („Was macht der HPF?“) → Text aus `GLOSSARY` + Knopf „Zeig es mir“.
+   - Themen-Intents (`nlu/intents.js`): Sicherheit = erreichte / mögliche Punkte. Ab `INTENT.minConfidence` (0,6) startet das Tutorial. Liegt ein zweiter Kandidat innerhalb `INTENT.ambiguityMargin` (0,15) und trifft etwas, das der erste nicht trifft → Nachfrage mit Knöpfen („Gain und EQ einstellen“). Ab `INTENT.suggestConfidence` (0,35) → Vorschlag.
+   - Fallback: Teil-Treffer als Vorschläge, sonst die ★-Tutorials und „Alle Tutorials“.
+
+Jede Antwort enthält zusätzlich `kind` (`start`, `tone`, `explain`, `disambiguate`, `suggest`, `help`, `fallback`), `confidence`, `entities` und `concepts` (für Tests und eine spätere KI). Alle Schwellen stehen in `NLU` und `INTENT` in `js/tutorials/config.js`.
+
+**Neuen Intent hinzufügen** (`js/tutorials/nlu/intents.js`):
 
 ```js
 {
   id: 'gain-hpf',
-  requireAll: [['gain', 'vorverstaerkung', 'hpf', 'trittschall']],  // optional: aus jeder Gruppe muss ein Wort vorkommen
-  keywords: [{ words: ['gain', 'hpf', 'rumpeln', 'trittschall'], weight: 2 }],
-  reply: 'So stellst du Gain und HPF auf Kanal {channel} ein …',
-  tutorial: 'gain-hpf'                    // sofort starten …
-  // suggestions: [{ tutorial: 'gain-hpf', label: 'Zeigen' }]   … oder als Knopf anbieten
+  tutorial: 'gain-hpf',
+  // requires: [['topic:gain', 'topic:hpf']],                 // optional: aus jeder Gruppe ein Konzept
+  signals: { 'topic:gain': 3, 'topic:hpf': 3, 'topic:phantom': 2 },
+  full: 3,                                                     // Punkte für Sicherheit 1,0
+  reply: 'So stellst du Gain und HPF auf Kanal {channel} ein …'
 }
 ```
 
-Wörter werden normalisiert (klein, ä→ae, ß→ss) und als Wortanfang gesucht, deshalb passt „bassig“ auch auf „bassiger“. Ab `INTENT.minScore` gilt ein Intent als erkannt, bei mehreren gewinnt die höchste Punktzahl. Die Kanalnummer („Kanal 2“, „CH 12“) wird automatisch als `{channel}` übernommen.
+Fehlen Synonyme, kommen sie ins Lexikon (`nlu/lexicon.js`, Begriffe in normalisierter Form). Neue Fragen als Zeile in `tests/matcher.test.mjs` ergänzen und `node tests/matcher.test.mjs` laufen lassen.
+
+**Geräte** (`js/devices/`) nutzen weiter die einfachen Schlüsselwort-Intents (Schema in `js/tutorials/intents.js`, Matcher `intentMatcher.js`): `createLocalAnswerProvider({ getTutorial, intents, fallback, useChannel })`. Ohne `intents` gilt der QL1-Chat oben.
 
 ### Echte KI anbinden
 
@@ -248,7 +306,10 @@ Später kann die KI auch eigene Schrittfolgen liefern. Solange sie nur Ziel-Schl
 
 ### Prüfen
 
-`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) über den Chat durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten. `/workspace/zoom-tools/verify-zoom.js` prüft die Zoom-Führung für alle Geräte (1280×800 und 390×844): kein Auto-Zoom, Zone sichtbar, Tipp in die Zone zoomt ohne Schrittwechsel, „Gesamtansicht“ setzt zurück, Weiter/Zurück beginnen in der Gesamtansicht, Pinch per Touch-Events hinein/heraus, die Zoom-Fahrt startet am aktuellen Blickpunkt (150 % + Verschiebung, Zwischenbilder werden abgetastet) und dauert `zoomAnimationMs`, der Knopf „Gesamtansicht“ überlappt in 1280×800, 1024×768 und 390×844 weder Ziel noch Zoom-Leiste (auch wenn das Ziel in seine Ecke geschoben wird), Tipp auf das Ziel schaltet weiter, nach Beenden keine Zone.
+- **Chat-Test:** `node tests/matcher.test.mjs` (Node ≥ 18, ohne Abhängigkeiten) prüft 70 Beispielfragen in einer Tabelle (erwartete Art, Tutorial, Kanal/Szene/Mix/DCA, Vorschläge). Exit-Code ≠ 0 bei Fehlern.
+- **Highlight-Override-Test:** `/workspace/ql1-tools/verify-override.js` setzt im Browser zur Laufzeit `TARGETS[key].highlight` (ohne Override, `padding` + `offset`, `rect`) für den ersten Schritt von `eq-basics`, startet das Tutorial und vergleicht den Rahmen `.tut-overlay` mit `computeBox()`. Der Override wird danach wieder entfernt; in `targets.js` bleibt nichts zurück. So lassen sich auch die Foto-Korrekturen vorab im Browser ausprobieren (Konsole: `(await import('/js/tutorials/targets.js')).TARGETS['strip-sel'].highlight = { offset: { x: 2, y: -1 } }`, dann Schritt neu öffnen).
+- **Abläufe:** `/workspace/ql1-tools/verify-tutorial.js [base] [outDir] [viewports|all] [tutorial-ids|all]` (Puppeteer, Headless Chrome) spielt alle 18 Tutorials über den Chat (direkter Start oder Vorschlags-Knopf `data-tutorial`) in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten.
+- **Zoom:** `/workspace/zoom-tools/verify-zoom.js` prüft die Zoom-Führung für alle Geräte (1280×800 und 390×844): kein Auto-Zoom, Zone sichtbar, Tipp in die Zone zoomt ohne Schrittwechsel, „Gesamtansicht“ setzt zurück, Weiter/Zurück beginnen in der Gesamtansicht, Pinch per Touch-Events hinein/heraus, die Zoom-Fahrt startet am aktuellen Blickpunkt (150 % + Verschiebung, Zwischenbilder werden abgetastet) und dauert `zoomAnimationMs`, der Knopf „Gesamtansicht“ überlappt in 1280×800, 1024×768 und 390×844 weder Ziel noch Zoom-Leiste (auch wenn das Ziel in seine Ecke geschoben wird), Tipp auf das Ziel schaltet weiter, nach Beenden keine Zone.
 
 ### Unsicherheiten
 
@@ -257,7 +318,7 @@ Geschätzte Werte sind im Code mit `// UNSICHER:` markiert, bewusste Entscheidun
 - Markenembleme und Logos (Yamaha, Dante) werden nicht nachgebildet, sondern nur als Schriftzug oder neutraler Platzhalter angedeutet.
 - Der Sicherheitshinweis der Rückseite ist nur als Linien angedeutet. Die Dante-LEDs leuchten statisch als Demo-Zustand.
 - Layout: Bei Zoom scrollt die Info-Karte der Rückseite mit dem Inhalt mit. Die Zoom-Führung (Zone statt Auto-Zoom, Mindestfaktor 2×) ist über `ZOOM_GUIDE` einstellbar. Auf sehr schmalen Bildschirmen kann der Hinweis „Antippen zum Vergrößern“ breiter als die Zone sein. Die Zone ist nur per Zeiger/Touch bedienbar; per Tastatur zoomt man mit `+`/`−`. Die Hervorhebungs-Positionen und das endgültige Aussehen werden mit präzisen Fotos nachjustiert.
-- Tutorial-System: Die Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT/DIRECT OUT, AUTOMIXER, EFFECT EDIT, HPF/EQ) sind schematisch und folgen dem Quick Guide des Handbuchs (S. 37–40), nicht Bildschirmfotos. Die Function-Access-Tasten sind beschriftet statt mit Symbolen dargestellt. Der OK-Schritt im RACK MOUNTER und CLOSE im CH SELECT sind angenommen. Die Feldbezeichnung „AUTOMIXER (POST FADER)“ ist eine Interpretation von „INSERT field farthest to the right“. Einen Effekttyp „Octaver“ gibt es nicht, deshalb wird HQ.PITCH −12 verwendet. Die EQ-Werte im Gitarren-Tutorial sind übliche Startwerte, keine Herstellerangabe.
+- Tutorial-System: Die Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT/DIRECT OUT, AUTOMIXER, EFFECT EDIT, HPF/EQ) sind schematisch und folgen dem Quick Guide des Handbuchs (S. 37–40), nicht Bildschirmfotos. Die Function-Access-Tasten sind beschriftet statt mit Symbolen dargestellt. Der OK-Schritt im RACK MOUNTER und CLOSE im CH SELECT sind angenommen. Die Feldbezeichnung „AUTOMIXER (POST FADER)“ ist eine Interpretation von „INSERT field farthest to the right“. Einen Effekttyp „Octaver“ gibt es nicht, deshalb wird HQ.PITCH −12 verwendet. Die EQ-Werte der Klang-Tutorials sind übliche Startwerte, keine Herstellerangabe. Neue Fenster (GAIN/PATCH, PORT SELECT, I/O DEVICE/Dante Input Patch, SCENE LIST/STORE, SETUP, SAVE/LOAD) sind schematisch nach dem Handbuch-Ablauf, Feldlagen und Beschriftungen müssen mit Fotos geprüft werden. Der Dante-Patch geht von einer Rio mit Dante Device Lock aus; Dante Controller wird nicht simuliert. Die Standardkanäle der Instrumente (Kick 1, Gitarre 2, Bass 3, Snare 4, Stimme 5, Keys 6) sind Annahmen.
 - StageMix: Der Tablet-Rahmen ist generisch. Ohne die Layer-Tasten (CH 1-32/33-64, beim QL1 nicht nötig) sind die Bank-Blöcke gleichmäßig verteilt. Die unteren Navigationstasten sind leicht zusammengerückt. Es gilt dieselbe Faderkennlinie wie an der Konsole, und die Meterpegel sind reine Demo-Werte.
 
 ## Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und grandMA3 light
@@ -307,7 +368,7 @@ js/devices/
 
 Geänderte gemeinsame Dateien (minimal):
 - `js/app.js`: Router einhängen (4 Stellen).
-- `js/tutorials/answerProvider.js`: optionale Parameter `intents`, `fallback` und `useChannel`. Die QL1-Standardwerte sind unverändert.
+- `js/tutorials/answerProvider.js`: optionale Parameter `intents`, `fallback` und `useChannel`. Ohne `intents` antwortet der QL1-Chat (`nlu/`).
 
 `index.html` enthält den Platzhalter `#device-picker-host` für die Geräteauswahl. `css/devices.css` wird von `js/devices/index.js` geladen.
 

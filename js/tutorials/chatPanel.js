@@ -76,6 +76,7 @@ export function createChatPanel({ root, tutorials, onAsk, onStartTutorial, contr
         const button = el('button', `tut-chip tut-chip--${kind}`, kind === 'tutorial' ? `▶ ${suggestion.label}` : suggestion.label);
         button.type = 'button';
         if (suggestion.title) button.title = suggestion.title;
+        if (suggestion.tutorial) button.dataset.tutorial = suggestion.tutorial;
         button.addEventListener('click', () => (suggestion.question
           ? onAsk(suggestion.question)
           : onStartTutorial(suggestion.tutorial, suggestion.params)));

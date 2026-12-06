@@ -55,14 +55,42 @@ export const CHAT = {
   examples: [
     'Wie aktiviere ich den Automixer?',
     'Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger',
-    'Gitarre auf Kanal 2 eine Oktave tiefer (Octaver)'
+    'Was macht der HPF?',
+    'Welche Tutorials gibt es?'
   ]
 };
 
 /** Intent-Erkennung (lokaler Antwort-Provider). */
+/** Textvergleich des QL1-Chats (nlu/text.js). */
+export const NLU = {
+  /** Wortstämme kürzer als dies werden nicht gebildet ("bass" bleibt "bass"). */
+  stemMinLength: 4,
+  /** Mindestlänge eines Begriffs mit prefix: true. */
+  prefixMinLength: 4,
+  /** Begriffe ab dieser Länge erkennen auch Zusammensetzungen ("gitarrenkanal"). */
+  compoundMinLength: 6,
+  /** Erlaubte Tippfehler je Begriffslänge (Damerau-Levenshtein). */
+  fuzzy: [{ minLength: 6, typos: 1 }, { minLength: 10, typos: 2 }],
+  /** Gewicht eines Tippfehler-/Zusammensetzungs-Treffers (sicher = 1). */
+  fuzzyStrength: 0.8,
+  /** Wörter, die nie als Tippfehler eines Begriffs gelten ("danke" ≠ "dante"). */
+  noFuzzyTokens: ['danke', 'bitte', 'hallo', 'kanal', 'kanaele', 'heute', 'spaet', 'gerne', 'super', 'sende']
+};
+
 export const INTENT = {
-  /** Mindestpunktzahl, ab der ein Intent als erkannt gilt. */
+  /** Mindestpunktzahl, ab der ein Geräte-Intent (altes Schema, js/devices/) als erkannt gilt. */
   minScore: 2,
+  /** QL1-Chat (nlu/): ab dieser Sicherheit (0–1) wird ein Tutorial direkt gestartet. */
+  minConfidence: 0.6,
+  /** Ab dieser Sicherheit werden Vorschläge ("Meintest du …?") angeboten. */
+  suggestConfidence: 0.35,
+  /** Liegen die zwei besten Treffer näher beieinander, wird nachgefragt. */
+  ambiguityMargin: 0.15,
+  /** Höchstzahl Vorschlagsknöpfe bei Nachfrage/Fallback. */
+  maxSuggestions: 4,
+  /** Gültige Nummern für "Mix N" und "DCA N" (QL1: 16 Mix, 16 DCA). */
+  maxMix: 16,
+  maxDca: 16,
   /** Gültiger Kanalbereich für "Kanal N" (QL1: 16 Fader-Kanäle auf der Oberfläche). */
   minChannel: 1,
   maxChannel: 16

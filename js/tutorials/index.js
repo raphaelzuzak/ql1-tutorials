@@ -23,7 +23,7 @@ import { createChatPanel } from './chatPanel.js';
  * @param {{ answer: Function }} [options.answerProvider]
  */
 export function initTutorials({ panel, windowLayer, state, rescale, zoom, answerProvider }) {
-  const provider = answerProvider ?? createLocalAnswerProvider({ getTutorial });
+  const provider = answerProvider ?? createLocalAnswerProvider({ getTutorial, tutorials: TUTORIALS });
   const highlighter = createHighlighter();
   const screenWindows = createScreenWindows(windowLayer);
   let chat;
@@ -56,7 +56,7 @@ export function initTutorials({ panel, windowLayer, state, rescale, zoom, answer
     const context = {
       view: document.body.dataset.view,
       selectedChannel: state.get().selectedId,
-      tutorials: TUTORIALS.map(({ id, title, summary, params }) => ({ id, title, summary, params }))
+      tutorials: TUTORIALS.map(({ id, title, summary, params, featured }) => ({ id, title, summary, params, featured }))
     };
     let answer;
     try {
@@ -72,7 +72,8 @@ export function initTutorials({ panel, windowLayer, state, rescale, zoom, answer
 
   chat = createChatPanel({
     root: panel,
-    tutorials: TUTORIALS,
+    // Begrüßung: nur hervorgehobene Tutorials als Chips (alle über "Welche Tutorials gibt es?").
+    tutorials: TUTORIALS.filter((tutorial) => tutorial.featured),
     onAsk: ask,
     onStartTutorial: startTutorial,
     controls: { next: engine.next, prev: engine.prev, stop: engine.stop },

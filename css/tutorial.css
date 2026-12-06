@@ -104,6 +104,26 @@
   box-shadow: 0 0 0 1.5px #111;
 }
 
+/* Weitere Fenster (GAIN/PATCH, SCENE, I/O DEVICE, SAVE/LOAD …) */
+.tut-sw__btn.is-warn { background: #b8322a; color: #fff; }
+.tut-sw__knob.is-large { width: 18px; height: 18px; }
+.tut-sw__param.is-selected { border-color: #4ec25a; background: #1d2f22; }
+.tut-sw__gp { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.tut-sw__gp .tut-sw__param { justify-content: center; }
+.tut-sw__meter { width: 6px; height: 40px; background: #333; position: relative; }
+.tut-sw__meter i { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: linear-gradient(0deg, var(--screen-meter-green) 0 70%, var(--screen-meter-orange) 70%); }
+.tut-sw__peak { padding: 1px 3px; border-radius: 1px; background: #3a1d1d; color: #e06666; font-weight: 700; }
+.tut-sw__cell { padding: 3px 2px; background: #15171a; border: 1px solid var(--screen-line); border-radius: 2px; text-align: center; color: var(--screen-text-dim); }
+.tut-sw__dialog { margin: auto; width: 60%; padding: 6px; background: #2b2f33; border: 1px solid #6b7177; border-radius: 3px; display: flex; flex-direction: column; gap: 6px; }
+.tut-sw__dialog p { margin: 0; color: #fff; font-size: 6px; text-align: center; }
+.tut-sw__list { flex: 1; display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow: hidden; }
+.tut-sw__list-row { display: flex; gap: 6px; padding: 2px 4px; background: #15171a; border: 1px solid var(--screen-line); }
+.tut-sw__list-row b { color: #fff; min-width: 14px; }
+.tut-sw__list-row.is-selected { background: #2c5f8a; border-color: #6aa9de; }
+.tut-sw__field { flex-direction: row; justify-content: space-between; }
+.tut-sw__keyboard { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; }
+.tut-sw__key { text-align: center; padding: 2px 0; background: var(--screen-panel); border: 1px solid var(--screen-line); border-radius: 1px; }
+
 /* ---------- Chat-Panel ---------- */
 #tutorial-panel {
   padding: 0; display: flex; flex-direction: column; overflow: hidden; min-height: 0; flex: none;

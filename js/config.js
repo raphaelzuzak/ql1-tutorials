@@ -156,6 +156,17 @@ export const TOUCHSCREEN = {
     { id: 'rack', label: 'RACK' },
     { id: 'monitor-level', label: 'MONITOR LEVEL', knob: true }
   ],
+  /**
+   * Tasten unter dem METER-Feld (Handbuch S. 20, Nr. B SETUP, C RECORDER).
+   * Das SCENE-Feld darunter (Nr. D) ist data-control="screen-scene".
+   */
+  // UNSICHER: Lage/Größe der Tasten am Foto nicht lesbar; nach Handbuch-Nummerierung angeordnet.
+  functionAccessBottom: [
+    { id: 'setup', label: 'SETUP' },
+    { id: 'recorder', label: 'RECORDER' }
+  ],
+  /** Reiter im DCA-Feld (Handbuch S. 41). */
+  dcaTabs: ['DCA', 'MUTE'],
   /** Funktionsleiste unten (Foto: Brightness-Regler + Scene). */
   functionBarItems: ['BRIGHTNESS A.LAMP', 'BRIGHTNESS PANEL', 'BRIGHTNESS LAMP', 'SCENE SELECT']
 };

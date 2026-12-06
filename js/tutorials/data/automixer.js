@@ -18,6 +18,7 @@ export default {
   title: 'Automixer einrichten',
   summary: 'Dugan-Automixer (8 Kanäle) im GEQ-Rack einbinden und einpegeln.',
   params: { channel: 1 },
+  featured: true,
   steps: [
     // Handbuch 1
     { text: 'Drücke auf dem Touchscreen auf RACK.', target: 'screen-rack', advance: 'click', screen: null },

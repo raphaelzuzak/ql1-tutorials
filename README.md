@@ -344,7 +344,7 @@ Gemessen im Browser (Pult-Größe in px, davor → danach):
 | 1440 × 900 | 1068 × 610 → 1107 × 633 | 1068 × 702 → 1107 × 727 |
 | 1920 × 1080 | 1548 × 885 → 1564 × 894 | 1481 × 973 → 1523 × 1001 |
 
-Das Pult ist durch seine Breite begrenzt (Seitenverhältnis 1,75 bzw. 1,52 gegenüber dem Darstellungsbereich); die freie Höhe bleibt bei 1280 × 800 deshalb teilweise leer. Die Touchscreen-Schrift ist auf kleinen Fenstern klein; der Auto-Zoom (Zoom-Leiste) vergrößert beim Tutorial automatisch auf das markierte Ziel.
+Das Pult ist durch seine Breite begrenzt (Seitenverhältnis 1,75 bzw. 1,52 gegenüber dem Darstellungsbereich); die freie Höhe bleibt bei 1280 × 800 deshalb teilweise leer. Die Touchscreen-Schrift ist auf kleinen Fenstern klein. Beim Tutorial markiert die Zoom-Zone das Ziel; ein Tipp auf die Zone vergrößert (siehe `ZOOM_GUIDE` in `js/config.js`).
 
 ### Prüfen
 

@@ -52,7 +52,7 @@ function prefixIds(root, prefix) {
  * @param {HTMLElement} options.panel    Chat-Panel des Geräts
  * @param {{ show: Function, hide: Function }} options.screenWindows  Fenster des Touchscreens (chamsys/screenWindows.js)
  * @param {() => void} options.rescale
- * @param {{ focus: (node: HTMLElement) => void, overview: () => void }} [options.zoom]  Auto-Zoom (js/layout.js)
+ * @param {{ focus: (node: HTMLElement|null) => void, overview: () => void }} [options.zoom]  Zoom-Führung (js/layout.js, ZOOM_GUIDE)
  */
 export function initDeviceTutorials({ device, root, panel, screenWindows, rescale, zoom }) {
   registerTargets(device.targets);

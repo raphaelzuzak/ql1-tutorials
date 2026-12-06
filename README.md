@@ -10,7 +10,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
   - **Rückseite**: QL1-Rear-Panel (nicht QL5) mit LAMP, 8× OMNI OUT, 16× INPUT, MIDI IN/OUT, WORD CLOCK IN/OUT, GPI, DIGITAL OUT (AES/EBU), Erdungsschraube, Lüfter, Netzschalter, AC IN, SLOT 1–2, Dante PRIMARY/SECONDARY mit LINK/ACT- und 1G-LEDs, NETWORK. Antippen oder Überfahren zeigt Name und Kurzfunktion.
   - **StageMix**: Mixer-Fenster der QL-StageMix-App auf einem iPad: Meter Bridge mit Bankwahl, Navigationsspalte, 8 Kanalzüge mit EQ-Vorschau, CUE, ON, Fader (zeigt beim Ziehen den dB-Wert), Meter, Kanalname und -farbe. CH 1–16 und die Master-Kanäle ST/MONO sind mit der Vorderseite gekoppelt.
 - Bedienbar mit Maus, Touch und Tastatur
-- **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
+- **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. Gezoomt wird nicht mehr automatisch: Der Bereich, der sich vergrößern lässt, blinkt rot gestrichelt („Antippen zum Vergrößern“), erst ein Tippen hinein zoomt; „⤢ Gesamtansicht“ zoomt zurück, jeder neue Schritt beginnt in der Gesamtansicht. Auf Touchgeräten zoomt man zusätzlich mit zwei Fingern (Pinch). „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
   - Tutorials: Automixer einrichten (Handbuch S. 38), Gitarre wärmer per EQ, Gitarre: Octaver (HQ.PITCH als Insert)
 - **Weitere Geräte: Chamsys QuickQ 20 und MagicQ MQ250M** (Geräte-Schalter im Header, Adresse `#quickq20` bzw. `#mq250m`; ohne Hash oder mit den QL1-Hashes bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-und-magicq-mq250m)
 
@@ -31,7 +31,9 @@ js/state.js                Gemeinsamer Zustand (Kanäle 1–16, A, B: ON/CUE/Fad
 js/dom.js                  DOM-/SVG-Helfer (el, svg, place, onDrag …)
 js/scaling.js              Gemeinsamer Skalierer aller Ansichten (Anpassung × Zoom, Seitenverhältnis bleibt)
 js/zoom.js                 Gemeinsamer Zoom-Zustand (1 = Gesamtansicht)
-js/layout.js               Breakpoints → body[data-layout]/[data-height], Zoom-Leiste, Zoom auf Ziele
+js/layout.js               Breakpoints → body[data-layout]/[data-height], Zoom-Leiste, Knopf „Gesamtansicht“, Zoom-Führung bei Tutorial-Schritten
+js/zoomZone.js             Rot blinkende Zoom-Zone um das Tutorial-Ziel (Overlay in Design-Pixeln)
+js/pinchZoom.js            Zwei-Finger-Zoom und Verschieben auf der Pult-Fläche (Touch)
 js/views.js                Ansichts-Router (Hash, Schalter, Skalierung beim Einblenden)
 js/console.js              Vorderseite: Aufbau und Skalierung
 js/components/             Bausteine der Vorderseite (button, knob, fader, meter, channelStrip …)
@@ -81,7 +83,30 @@ Alle Zahlen stehen in `LAYOUT` (`js/config.js`):
 
 - **Anpassung:** Jede Ansicht wird proportional (nie verzerrt) so groß gemacht, wie der Bereich links vom Chat erlaubt (`#stage`), höchstens `scale.fitMax`. Die Vorderseite nutzt dabei etwa 90 % der Fensterhöhe. Ein `ResizeObserver` skaliert bei jeder Größenänderung neu (Fenster drehen, Chat ein-/ausklappen).
 - **Zoom:** `+`/`−`/`⤢` (Gesamtansicht) in der Zoom-Leiste unten rechts. Gezoomt scrollt bzw. wischt der Bereich. Der Faktor wirkt auf alle Ansichten, ein Wechsel der Ansicht setzt ihn zurück.
-- **Auto-Zoom auf das Ziel** (Schalter `Auto`, standardmäßig an): Hebt ein Tutorial-Schritt ein Element hervor, vergrößert die App es auf mindestens `zoom.targetMinPx` und scrollt es in die Mitte. Der Zoom wächst nur, springt also nicht zwischen den Schritten hin und her. Am Ende oder beim Abbruch des Tutorials geht es zurück zur Gesamtansicht.
+- **Pinch-Zoom:** Auf Touchgeräten zoomt man auf der Pult-Fläche mit zwei Fingern; der Punkt zwischen den Fingern bleibt dabei stehen, Bewegen beider Finger verschiebt. Ein Finger bleibt beim Browser (Tippen auf Bedienelemente, Wischen/Scrollen). Die Pult-Fläche hat `touch-action: pan-x pan-y`, damit nicht die ganze Seite vergrößert wird; der Chat ist nicht betroffen.
+- **Knopf „⤢ Gesamtansicht“** oben in der Ansicht, sichtbar sobald gezoomt ist (zusätzlich zu `⤢` in der Zoom-Leiste).
+
+### Zoom-Führung bei Tutorial-Schritten (`ZOOM_GUIDE`)
+
+Gilt für alle Geräte (QL1 Vorderseite/Rückseite/StageMix, Chamsys, weitere Pulte), weil alle Tutorial-Engines (`js/tutorials/tutorialEngine.js`) bei **jedem** Schritt `zoom.focus(node | null)` aus `js/layout.js` aufrufen. Ein neues Gerät bekommt das Verhalten automatisch, sobald es die gemeinsame Engine nutzt und `zoom` durchreicht (`js/devices/deviceTutorials.js`).
+
+1. **Kein Auto-Zoom:** Jeder Schritt (Start, Weiter, Zurück, Klick auf das Ziel) setzt zuerst auf die Gesamtansicht zurück (`resetToOverviewOnStep`).
+2. **Zoom-Zone:** Danach umrandet `js/zoomZone.js` den Bereich, der beim Hineinzoomen sichtbar würde, rot gestrichelt und blinkend mit leichter Füllung und dem Hinweis „🔍 Antippen zum Vergrößern“. Der pulsierende Rahmen um das Bedienelement bleibt zusätzlich. Die Zone liegt wie das Highlight im Bezugsrahmen `[data-tut-root]` (Design-Pixel) und folgt Skalierung und Scrollen.
+3. **Tippen in die Zone zoomt** auf den Zoomwert der bisherigen Zielgrößen-Logik (`zoom.targetMinPx`, höchstens `targetMaxViewportFraction`), mindestens `zone.minZoomFactor`, und scrollt die Zone in die Mitte. Andere Bedienelemente in der Zone werden dabei nicht ausgelöst; das markierte Ziel selbst bleibt direkt bedienbar (`zone.targetTapPassesThrough`). Gezoomt ruht die Zone (unsichtbar).
+4. **Pinch** siehe oben (`pinch`).
+5. **Zurück zur Gesamtansicht** mit dem Knopf „⤢ Gesamtansicht“ (oder `⤢`/`−`/Pinch). In der Gesamtansicht ist die Zone wieder aktiv.
+6. Beim nächsten Schritt wieder ab 1.; am Ende oder beim Abbruch verschwindet die Zone.
+
+| Schlüssel (`ZOOM_GUIDE` in `js/config.js`) | Bedeutung |
+|---|---|
+| `autoZoomOnStep` | `false` = Zone; `true` = altes Verhalten (sofort auf das Ziel zoomen) |
+| `showAutoToggle` | Schalter „Auto“ in der Zoom-Leiste anzeigen |
+| `resetToOverviewOnStep` | jeder Schritt beginnt in der Gesamtansicht |
+| `zone.enabled`, `zone.minZoomFactor`, `zone.minUsefulZoomFactor` | Zone an/aus, Mindestfaktor beim Tippen, keine Zone unter diesem erreichbaren Faktor |
+| `zone.targetTapPassesThrough` | Tippen direkt auf das Ziel bedient es (kein Zoom) |
+| `zone.color`, `outlineWidthScreenPx`, `radiusScreenPx`, `blinkMs`, `blinkMinOpacity`, `fillOpacity`, `label`, `labelFontScreenPx` | Aussehen und Blinken (Bildschirm-Pixel, via `--ui-scale` umgerechnet) |
+| `overviewButton.enabled`, `overviewButton.label` | Knopf „Gesamtansicht“ |
+| `pinch.enabled`, `pinch.minZoom`, `pinch.maxZoom`, `pinch.minFingerDistancePx` | Zwei-Finger-Zoom |
 - **Chat:** rechts oder unten, jeweils einklappbar. Rechts eingeklappt bleibt nur ein schmaler Knopf; er klappt beim Start eines Tutorials von selbst auf. Unten (Handy hochkant) startet er eingeklappt als Titelleiste und klappt per Tippen auf die Leiste auf.
 
 ### Ansichtswechsel
@@ -133,7 +158,7 @@ Eingabe im Chat ──► answerProvider.answer(frage, kontext)
                  tutorialEngine.start(id, params)
                    pro Schritt: 1. Ansicht wechseln (#rear → #front), falls das Ziel woanders liegt
                                 2. Touchscreen-Fenster zeigen (screens.js)
-                                3. Ziel markieren (highlighter.js, Overlay-Rahmen) und hinzoomen (layout.js)
+                                3. Ziel markieren (highlighter.js, Overlay-Rahmen), Gesamtansicht + Zoom-Zone (layout.js)
                    weiter: "Weiter" oder Klick auf das markierte Element (advance: 'click')
 ```
 
@@ -217,7 +242,7 @@ Später kann die KI auch eigene Schrittfolgen liefern. Solange sie nur Ziel-Schl
 
 ### Prüfen
 
-`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) über den Chat durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar und mindestens so groß wie `zoom.targetMinPx` ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten.
+`/workspace/ql1-tools/verify-tutorial.js` (Puppeteer, Headless Chrome) spielt alle drei Abläufe in sieben Fenstergrößen (390×844, 844×390, 768×1024, 1024×768, 1280×800, 1440×900, 1920×1080) über den Chat durch. `verify-views.js` prüft in denselben Größen alle Ansichten und gibt Skalierung sowie Anteil an der Fensterhöhe aus. Das Skript klickt jeweils das markierte Element bzw. „Weiter“ und prüft, dass das Ziel sichtbar, anklickbar ist, genau ein Overlay existiert, die Zoom-Leiste am Ende wieder auf 100 % steht und keine Konsolenfehler auftreten. `/workspace/zoom-tools/verify-zoom.js` prüft die Zoom-Führung für alle Geräte (1280×800 und 390×844): kein Auto-Zoom, Zone sichtbar, Tipp in die Zone zoomt ohne Schrittwechsel, „Gesamtansicht“ setzt zurück, Weiter/Zurück beginnen in der Gesamtansicht, Pinch per Touch-Events hinein/heraus, Tipp auf das Ziel schaltet weiter, nach Beenden keine Zone.
 
 ### Unsicherheiten
 
@@ -225,7 +250,7 @@ Geschätzte Werte sind im Code mit `// UNSICHER:` markiert, bewusste Entscheidun
 
 - Markenembleme und Logos (Yamaha, Dante) werden nicht nachgebildet, sondern nur als Schriftzug oder neutraler Platzhalter angedeutet.
 - Der Sicherheitshinweis der Rückseite ist nur als Linien angedeutet. Die Dante-LEDs leuchten statisch als Demo-Zustand.
-- Layout: Bei Zoom scrollt die Info-Karte der Rückseite mit dem Inhalt mit. Das Auto-Zoom-Verhalten (Mindestgröße, Wachstum nur nach oben) ist eine Designentscheidung und über `LAYOUT.zoom` einstellbar. Die Hervorhebungs-Positionen und das endgültige Aussehen werden mit präzisen Fotos nachjustiert.
+- Layout: Bei Zoom scrollt die Info-Karte der Rückseite mit dem Inhalt mit. Die Zoom-Führung (Zone statt Auto-Zoom, Mindestfaktor 2×) ist über `ZOOM_GUIDE` einstellbar. Auf sehr schmalen Bildschirmen kann der Hinweis „Antippen zum Vergrößern“ breiter als die Zone sein. Die Zone ist nur per Zeiger/Touch bedienbar; per Tastatur zoomt man mit `+`/`−`. Die Hervorhebungs-Positionen und das endgültige Aussehen werden mit präzisen Fotos nachjustiert.
 - Tutorial-System: Die Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT/DIRECT OUT, AUTOMIXER, EFFECT EDIT, HPF/EQ) sind schematisch und folgen dem Quick Guide des Handbuchs (S. 37–40), nicht Bildschirmfotos. Die Function-Access-Tasten sind beschriftet statt mit Symbolen dargestellt. Der OK-Schritt im RACK MOUNTER und CLOSE im CH SELECT sind angenommen. Die Feldbezeichnung „AUTOMIXER (POST FADER)“ ist eine Interpretation von „INSERT field farthest to the right“. Einen Effekttyp „Octaver“ gibt es nicht, deshalb wird HQ.PITCH −12 verwendet. Die EQ-Werte im Gitarren-Tutorial sind übliche Startwerte, keine Herstellerangabe.
 - StageMix: Der Tablet-Rahmen ist generisch. Ohne die Layer-Tasten (CH 1-32/33-64, beim QL1 nicht nötig) sind die Bank-Blöcke gleichmäßig verteilt. Die unteren Navigationstasten sind leicht zusammengerückt. Es gilt dieselbe Faderkennlinie wie an der Konsole, und die Meterpegel sind reine Demo-Werte.
 
@@ -240,7 +265,7 @@ css/devices.css                 Geräte-Schalter, Sichtbarkeit je Gerät, Chamsy
 js/devices/
   config.js                     Geräteliste (ID, Hashes, Titel, Modulpfad), Standardgerät, maxScale
   index.js                      Geräte-Router: Schalter im Header, Container/Panels, Hash-Routing,
-                                views-Fassade (rescale/scaleInfo/activeContainer) für Zoom & Auto-Zoom
+                                views-Fassade (rescale/scaleInfo/activeContainer) für Zoom & Zoom-Führung
   deviceTutorials.js            Tutorial-System pro Gerät (nutzt chatPanel, answerProvider,
                                 tutorialEngine, highlighter aus js/tutorials/)
   chamsys/
@@ -260,7 +285,7 @@ js/devices/
 
 ### Ablauf
 
-1. `js/app.js` baut wie bisher das QL1 auf. Danach erzeugt es mit `createDeviceRouter({ ql1: views })` den Router. Zoom-Leiste und Auto-Zoom (`initZoom`) bekommen `devices.views`, damit sie immer auf das aktive Gerät wirken.
+1. `js/app.js` baut wie bisher das QL1 auf. Danach erzeugt es mit `createDeviceRouter({ ql1: views })` den Router. Zoom-Leiste und Zoom-Führung (`initZoom`) bekommen `devices.views`, damit sie immer auf das aktive Gerät wirken.
 2. `devices.mount({ zoom })` lädt die Gerätemodule dynamisch und hängt pro Gerät einen Container (Klasse `view-container`, ohne `data-view-id`) in `#stage` und ein Chat-Panel neben das QL1-Panel. Chat und Tutorials eines Geräts werden erst beim ersten Einblenden aufgebaut.
 3. `devices.show()` wertet den Hash aus. Es setzt `body[data-device]`, den Titel im Header und den aktiven Schalter, beendet ein laufendes Tutorial des vorherigen Pults und blendet die Container um. Das aktive Chat-Panel trägt die ID `#tutorial-panel` (die anderen sind versteckt und ohne ID), so übernimmt es Layout und Optik des QL1-Panels.
 4. Ziele werden zur Laufzeit ins zentrale Register `js/tutorials/targets.js` eingetragen. Vorhandene Schlüssel werden nicht überschrieben.
@@ -300,7 +325,7 @@ Das Puppeteer-Skript `verify-chamsys.js` (liegt außerhalb des Repos) prüft bei
 - Die Touchscreens und Tutorial-Fenster sind schematisch nach Handbuchtext, keine Bildschirmkopien. Reihenfolge und Beschriftung der Soft-Buttons sind teilweise angenommen.
 - QuickQ 20: Die Taste ❚❚ im MASTER-Bereich wird als Pause/Stop gedeutet.
 - MQ250M: Die Belegung der Programmer-Tasten folgt dem Produktfoto. Einzelne kleine Beschriftungen sind auf dem Foto nicht lesbar und angenommen. Die Motorfader-Farben sind Demo-Werte.
-- Auf dem Telefon sind die Bedienelemente klein. Auto-Zoom vergrößert das jeweilige Ziel.
+- Auf dem Telefon sind die Bedienelemente klein. Die Zoom-Zone (Antippen) oder Pinch vergrößert das jeweilige Ziel.
 - Logos werden nur als Schriftzug angedeutet.
 
 ## Lokal starten

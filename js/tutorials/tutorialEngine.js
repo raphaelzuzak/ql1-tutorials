@@ -30,7 +30,8 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {ReturnType<import('./highlighter.js').createHighlighter>} deps.highlighter
  * @param {(id: string) => Object|null} deps.getTutorial
  * @param {(snapshot: EngineSnapshot) => void} deps.onChange
- * @param {(node: HTMLElement) => void} [deps.onTarget]  nach dem Markieren (Zoom/Scrollen)
+ * @param {(node: HTMLElement|null) => void} [deps.onTarget]  bei JEDEM Schritt nach dem Markieren
+ *   (node = markiertes Element oder null): Zoom-Führung, siehe ZOOM_GUIDE in js/config.js
  * @param {() => void} [deps.onFinish]                   Tutorial beendet/abgebrochen
  */
 export function createTutorialEngine({ state, screenWindows, highlighter, getTutorial, onChange, onTarget, onFinish }) {
@@ -85,7 +86,8 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
     const screen = screenFor(index);
     screenWindows.show(screen.id, { ...params, ...screen.params });
     const node = highlighter.highlight(target);
-    if (node) onTarget?.(node);
+    // Auch ohne Ziel melden: die Zoom-Führung setzt pro Schritt auf die Gesamtansicht zurück.
+    onTarget?.(node ?? null);
   }
 
   /** Nebenwirkungen beim Abschließen eines Schritts (auch per "Weiter"). */

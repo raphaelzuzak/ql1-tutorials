@@ -461,9 +461,69 @@ export const LAYOUT = {
      */
     targetMinPx: { stacked: 44, wide: 36 },
     /** … aber höchstens diesen Anteil der kleineren Bereichskante füllen (Kontext bleibt sichtbar). */
-    targetMaxViewportFraction: 0.5,
-    /** Auto-Zoom beim Start eingeschaltet. */
-    autoDefault: true
+    targetMaxViewportFraction: 0.5
+  }
+};
+
+/**
+ * Zoom-Führung bei Tutorial-Schritten (alle Geräte: QL1, Chamsys, MA …),
+ * umgesetzt in js/layout.js, js/zoomZone.js und js/pinchZoom.js.
+ * Ablauf pro Schritt: zurück zur Gesamtansicht → Zoom-Zone rot blinkend
+ * umranden → erst ein Tippen in die Zone zoomt hinein → „Gesamtansicht“
+ * zoomt wieder heraus, die Zone erscheint erneut.
+ */
+export const ZOOM_GUIDE = {
+  /** true = altes Verhalten (sofort auf das Ziel zoomen, keine Zone). */
+  autoZoomOnStep: false,
+  /** Schalter „Auto“ in der Zoom-Leiste anzeigen (schaltet autoZoomOnStep um). */
+  showAutoToggle: false,
+  /** Bei jedem neuen Schritt (Start, Weiter, Zurück) zuerst zur Gesamtansicht. */
+  resetToOverviewOnStep: true,
+  zone: {
+    /** Zoom-Zone anzeigen (false = nur der Rahmen um das Bedienelement). */
+    enabled: true,
+    /**
+     * Mindest-Zoomfaktor beim Tippen in die Zone (relativ zur Gesamtansicht).
+     * Greift, wenn das Ziel laut LAYOUT.zoom.targetMinPx schon groß genug wäre,
+     * damit die Zone auch auf großen Bildschirmen spürbar vergrößert.
+     */
+    minZoomFactor: 2,
+    /** Unter diesem erreichbaren Faktor lohnt sich keine Zone (z. B. Obergrenze erreicht). */
+    minUsefulZoomFactor: 1.15,
+    /** Tippen direkt auf das markierte Bedienelement bedient es normal (kein Zoom). */
+    targetTapPassesThrough: true,
+    /** Farbe der Zone (wie der Highlight-Rahmen, aber gestrichelt + Füllung). */
+    color: '#ff2d2d',
+    /** Rahmenbreite (Bildschirm-Pixel). */
+    outlineWidthScreenPx: 3,
+    /** Eckenradius (Bildschirm-Pixel). */
+    radiusScreenPx: 10,
+    /** Dauer eines Blink-Zyklus. */
+    blinkMs: 900,
+    /** Deckkraft des Rahmens im dunkelsten Moment des Blinkens (0–1). */
+    blinkMinOpacity: 0.2,
+    /** Deckkraft der Füllung (0–1), damit die Zone als Fläche erkennbar ist. */
+    fillOpacity: 0.08,
+    /** Hinweistext oben in der Zone. */
+    label: '🔍 Antippen zum Vergrößern',
+    /** Schriftgröße des Hinweises (Bildschirm-Pixel). */
+    labelFontScreenPx: 12,
+    /** CSS-Klasse des Overlays. */
+    overlayClass: 'zoom-zone'
+  },
+  overviewButton: {
+    /** Großer Knopf oben in der Ansicht, sichtbar sobald gezoomt ist. */
+    enabled: true,
+    label: '⤢ Gesamtansicht'
+  },
+  pinch: {
+    /** Zwei-Finger-Zoom auf der Pult-Fläche (Touch). */
+    enabled: true,
+    /** Zoombereich beim Pinchen (wie Zoom-Leiste). */
+    minZoom: LAYOUT.zoom.min,
+    maxZoom: LAYOUT.zoom.max,
+    /** Kleinster Fingerabstand, ab dem gerechnet wird (Schutz vor Division durch ~0). */
+    minFingerDistancePx: 8
   }
 };
 

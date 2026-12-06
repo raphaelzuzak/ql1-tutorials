@@ -1,0 +1,219 @@
+/*
+ * av-devices.css – Optik der Video-Geräte (ATEM Mini Pro, Epson-EB-Beamer,
+ * Monitor mit OSD). Wird von js/devices/av/components.js nachgeladen (gleiches
+ * Muster wie css/devices.css). Positionen und Größen kommen aus den
+ * config.js-Dateien der Geräte (inline gesetzt); hier stehen nur Farben,
+ * Rahmen, Schrift und Animationen. Präfixe: av-, atem-, eb-, mon-.
+ */
+:root {
+  --av-body: #24272c;
+  --av-body-light: #33373d;
+  --av-text: #e4e7eb;
+  --av-text-dim: #8e959d;
+  --av-key: #1a1c20;
+  --av-key-edge: #050607;
+  --av-key-lit: #f2f4f6;
+  --av-program: #ff2b2b;
+  --av-preview: #23d160;
+  --av-amber: #ffb02e;
+  --av-flash-ms: 180ms;
+}
+
+/* ---------- Gemeinsame AV-Bausteine ---------- */
+.av-device { font-family: system-ui, sans-serif; color: var(--av-text); }
+.av-label { position: absolute; white-space: nowrap; overflow: hidden; pointer-events: none; font-weight: 600; letter-spacing: 0.03em; color: var(--av-text); }
+.av-panel { position: absolute; }
+.av-btn {
+  position: absolute; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: linear-gradient(180deg, #2a2d32, var(--av-key)); border: 1px solid var(--av-key-edge);
+  box-shadow: 0 2px 0 #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #d9dde2; font-family: inherit; font-weight: 700; line-height: 1.05;
+}
+.av-btn__label { pointer-events: none; padding: 0 2px; white-space: nowrap; }
+.av-btn:active, .av-btn.is-flash { transform: translateY(1px); box-shadow: 0 1px 0 #000; filter: brightness(1.35); }
+.av-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.av-led { position: absolute; border-radius: 50%; background: #2a2d31; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.av-led.is-green { background: #39e06a; box-shadow: 0 0 8px #39e06a; }
+.av-led.is-orange { background: var(--av-amber); box-shadow: 0 0 8px var(--av-amber); }
+.av-led.is-blink-green { background: #39e06a; animation: av-blink 1s steps(2, start) infinite; }
+.av-led.is-blink-orange { background: var(--av-amber); animation: av-blink 1s steps(2, start) infinite; }
+@keyframes av-blink { to { opacity: 0.15; } }
+.av-ring {
+  position: absolute; cursor: ew-resize; touch-action: none;
+  background:
+    repeating-linear-gradient(90deg, #15171a 0 4px, #3a3e44 4px 8px) var(--av-ring-shift, 0) 0 / auto,
+    #26292e;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.12), inset 0 -2px 4px rgba(0, 0, 0, 0.7);
+}
+.av-ring:focus-visible, .av-slider:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.av-slider { position: absolute; cursor: ew-resize; touch-action: none; background: #0f1012; border-radius: 999px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8); }
+.av-slider__knob { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(180deg, #5b6068, #33373c); box-shadow: 0 1px 2px #000; pointer-events: none; }
+.av-window-layer { position: absolute; z-index: 5; }
+.av-window-layer[hidden] { display: none; }
+
+/* Tutorial-Fenster (Dialog) */
+.av-win { width: 100%; height: 100%; display: flex; flex-direction: column; background: #f3f4f6; color: #1e2329; border-radius: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6); overflow: hidden; font-size: 15px; }
+.av-win__title { padding: 10px 14px; background: #2b3038; color: #fff; font-weight: 700; font-size: 14px; }
+.av-win__body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.av-win__hint { margin: 0; color: #4a525c; font-weight: 600; }
+.av-win__option { text-align: left; padding: 12px 14px; border: 1px solid #c4c9cf; border-radius: 6px; background: #fff; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.av-win__option.is-selected { border-color: #2f7de1; background: #e6f0fd; font-weight: 700; }
+
+/* ---------- ATEM Mini Pro ---------- */
+.atem-body {
+  background: linear-gradient(180deg, #2e3136, var(--av-body) 30%, #1d1f23);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.atem-model { color: #f0f2f4; font-weight: 800; }
+.atem-caption { color: var(--av-text-dim); font-weight: 700; letter-spacing: 0.06em; }
+.atem-caption-dim { color: var(--av-text-dim); }
+.av-btn--atem-small { background: linear-gradient(180deg, #2b2e33, #17191c); color: #bfc5cc; }
+.av-btn--atem-big { background: linear-gradient(180deg, #34383e, #1b1d21); color: #eef0f2; font-weight: 800; box-shadow: 0 3px 0 #000, inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.av-btn--atem-small.is-on { color: #111; background: linear-gradient(180deg, #ffffff, #cfd4da); box-shadow: 0 0 6px rgba(255, 255, 255, 0.6); }
+.av-btn.is-red { color: #fff; background: linear-gradient(180deg, #ff4b4b, #b31313); box-shadow: 0 0 10px var(--av-program); }
+.av-btn--atem-big.is-program { color: #fff; background: linear-gradient(180deg, #ff4141, #b40f0f); box-shadow: 0 0 16px var(--av-program), inset 0 0 0 2px #ff9a9a; }
+.av-btn--atem-big.is-preview { color: #062a12; background: linear-gradient(180deg, #4cf286, #17a447); box-shadow: 0 0 16px var(--av-preview), inset 0 0 0 2px #a8ffc6; }
+.av-btn--atem-big.is-blink { animation: atem-ftb-blink 0.8s steps(2, start) infinite; color: #fff; background: #b31313; }
+@keyframes atem-ftb-blink { to { background: #3a1010; } }
+
+.atem-monitor { background: #0b0c0e; border: 1px solid #3a3d42; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); }
+.atem-monitor-stand { background: linear-gradient(180deg, #3a3d42, #1c1e21); }
+.atem-screen { position: absolute; overflow: hidden; background: #000; }
+.atem-tile { position: absolute; box-sizing: border-box; border: 1px solid #2c2f34; overflow: hidden; background: #050506; }
+.atem-tile.is-program { border: var(--atem-tally-width) solid var(--av-program); }
+.atem-tile.is-preview { border: var(--atem-tally-width) solid var(--av-preview); }
+.atem-tile__content { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #cfd3d8; font-weight: 700; text-align: center; }
+.atem-tile--status .atem-tile__content { padding: 0 6px 14px; }
+.atem-tile.is-recording .atem-tile__content { color: var(--av-program); }
+.atem-tile__label { position: absolute; left: 0; bottom: 0; padding: 1px 6px; background: rgba(0, 0, 0, 0.7); color: #fff; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+.atem-pic {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--atem-src) 70%, #fff), var(--atem-src) 55%, color-mix(in srgb, var(--atem-src) 50%, #000));
+}
+.atem-pic__name { color: #fff; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); white-space: nowrap; }
+.atem-pic--incoming { animation-timing-function: linear; animation-fill-mode: both; }
+.atem-anim--mix, .atem-anim--dip { animation-name: atem-mix; }
+.atem-anim--wipe-h { animation-name: atem-wipe-h; }
+.atem-anim--wipe-v { animation-name: atem-wipe-v; }
+.atem-anim--push { animation-name: atem-push; }
+.atem-anim--squeeze { animation-name: atem-squeeze; }
+@keyframes atem-mix { from { opacity: 0; } to { opacity: 1; } }
+@keyframes atem-wipe-h { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes atem-wipe-v { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes atem-push { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes atem-squeeze { from { transform: scaleX(0); transform-origin: right; } to { transform: scaleX(1); transform-origin: right; } }
+.atem-black { position: absolute; inset: 0; background: #000; }
+.atem-full { position: absolute; background: #000; }
+.atem-full[hidden] { display: none; }
+.atem-meter { display: inline-block; width: 7%; height: 70%; margin: 0 1.5%; align-self: flex-end; background: linear-gradient(0deg, #2fd35a calc(var(--atem-meter-level, 0.5) * 100%), #1b1d20 0); }
+.atem-meter[data-mode="off"] { opacity: 0.35; }
+.atem-tile[data-control="atem-mv-audio"] .atem-tile__content { align-items: flex-end; padding-bottom: 16px; }
+.atem-legend, .atem-info { position: absolute; color: var(--av-text); }
+.atem-legend__item { display: flex; align-items: center; gap: 8px; line-height: var(--atem-legend-line); }
+.atem-legend__swatch { width: var(--atem-legend-swatch); height: var(--atem-legend-swatch); border-radius: 3px; }
+.atem-legend__swatch.is-program { background: var(--av-program); }
+.atem-legend__swatch.is-preview { background: var(--av-preview); }
+.atem-legend__mode { margin-top: 8px; color: var(--av-text-dim); font-weight: 700; }
+.atem-info { color: var(--av-text-dim); }
+.atem-info strong { color: var(--av-text); }
+
+/* ---------- Beamer (Epson EB-Serie, Referenz) ---------- */
+.eb-screen { box-sizing: border-box; border-style: solid; border-color: #2a2c30; background: #e9eaec; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); overflow: hidden; }
+.eb-screen__live, .eb-screen__window { position: absolute; inset: 0; }
+.eb-proj { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.eb-proj--off, .eb-proj--black { background: #1a1b1e; }
+.eb-proj--warmup, .eb-proj--cooldown { background: #2a2c31; }
+.eb-proj--image { background: #d9dadd; }
+.eb-image { position: absolute; inset: 0; background: #f7f7f7; transform-origin: 50% 50%; overflow: hidden; }
+.eb-image__grid { position: absolute; inset: 0; background-image: linear-gradient(#9aa3ad 1px, transparent 1px), linear-gradient(90deg, #9aa3ad 1px, transparent 1px); background-size: 10% 12.5%; border: 3px solid #1f2a36; box-sizing: border-box; }
+.eb-image__circle { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px solid #1f2a36; border-radius: 50%; }
+.eb-image__bars { position: absolute; left: 20%; right: 20%; top: 38%; height: 24%; display: flex; }
+.eb-image__bars i { flex: 1; }
+.eb-image__bars i:nth-child(1) { background: #fff; } .eb-image__bars i:nth-child(2) { background: #ff0; }
+.eb-image__bars i:nth-child(3) { background: #0ff; } .eb-image__bars i:nth-child(4) { background: #0f0; }
+.eb-image__bars i:nth-child(5) { background: #f0f; } .eb-image__bars i:nth-child(6) { background: #f00; }
+.eb-image__bars i:nth-child(7) { background: #00f; }
+.eb-image__label { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font-weight: 800; color: #1f2a36; }
+.eb-blue { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #1d3fa8; color: #fff; font-weight: 700; }
+.eb-warmup { color: #9aa0a8; font-weight: 700; }
+.eb-message, .eb-badge { position: absolute; left: 4%; top: 6%; padding: 4px 10px; background: rgba(20, 30, 60, 0.85); color: #fff; font-weight: 700; border-radius: 4px; }
+.eb-badge { left: auto; right: 4%; }
+.eb-menu { position: absolute; left: 8%; right: 8%; top: 18%; background: rgba(16, 32, 72, 0.94); color: #fff; border: 2px solid #8fb0ff; border-radius: 6px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.eb-menu--small { left: 30%; right: 30%; }
+.eb-menu__title { font-weight: 800; border-bottom: 1px solid #6c86c9; padding-bottom: 6px; }
+.eb-menu__row { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-radius: 4px; }
+.eb-menu__row.is-selected { background: #ffd23f; color: #102048; font-weight: 800; }
+.eb-menu__bar { position: relative; width: 45%; height: 6px; background: #6c86c9; border-radius: 3px; }
+.eb-menu__bar i { position: absolute; top: -5px; width: 8px; height: 16px; margin-left: -4px; background: #fff; border-radius: 2px; }
+.eb-menu__hint { font-size: 0.8em; color: #c7d4f5; }
+.eb-beam { position: absolute; pointer-events: none; background: linear-gradient(0deg, rgba(255, 255, 230, 0.9), rgba(255, 255, 230, 0.3)); opacity: 0; transition: opacity 0.4s; }
+.eb-beam.is-on { opacity: var(--eb-beam-opacity); }
+.eb-body { background: linear-gradient(180deg, #f2f3f5, #d6d8dc 60%, #c3c6cb); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 #fff; color: #2a2e34; }
+.eb-barrel { background: linear-gradient(90deg, #1a1b1e, #3b3e44 50%, #1a1b1e); }
+.eb-vents { background: repeating-linear-gradient(0deg, #9ea2a8 0 4px, #e3e5e8 4px 10px); opacity: 0.8; }
+.eb-model { color: #3a3f46; font-weight: 800; }
+.eb .atem-caption { color: #5a616a; }
+.eb-remote .atem-caption { color: #9aa1aa; }
+.eb-panel-frame { border: 1px solid #b4b8be; background: rgba(255, 255, 255, 0.35); }
+.av-btn--eb { background: linear-gradient(180deg, #fbfbfc, #d9dbdf); color: #2a2e34; border-color: #9ea3aa; box-shadow: 0 2px 0 #8f949b; }
+.av-btn--eb-power { background: linear-gradient(180deg, #fbfbfc, #d9dbdf); color: #1d8f3a; border-color: #9ea3aa; box-shadow: 0 2px 0 #8f949b; }
+.eb-remote .av-btn--eb-power { color: #fff; background: linear-gradient(180deg, #e04646, #a51c1c); border-color: #5a0d0d; }
+.eb-remote { background: linear-gradient(180deg, #2c2f34, #1b1d20); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.av-btn--eb-remote { background: linear-gradient(180deg, #3a3e44, #24272b); color: #e8ebee; }
+.eb .av-led { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); background: #9a9ea4; }
+.eb .av-led.is-green { background: #39e06a; box-shadow: 0 0 8px #39e06a; }
+.eb .av-led.is-orange { background: var(--av-amber); box-shadow: 0 0 8px var(--av-amber); }
+
+/* ---------- Monitor mit OSD (generisch) ---------- */
+.mon-housing { background: linear-gradient(180deg, #2a2d32, #16181b); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.mon-stand { background: linear-gradient(180deg, #3a3d42, #1c1e21); }
+.mon-screen { overflow: hidden; background: #000; }
+.mon-layer { position: absolute; inset: 0; }
+.mon-model { color: #8e959d; font-weight: 600; }
+.av-btn--mon { background: linear-gradient(180deg, #2c2f34, #191b1e); color: #c9ced4; }
+.mon-screen-content { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.mon-screen-content.is-off { background: #050506; }
+.mon-picture { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.mon-tint { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
+.mon-picture--desktop { background: linear-gradient(135deg, #1f4e8c, #3a7bd5 45%, #7fb2e5); }
+.mon-desktop__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6%; background: rgba(15, 20, 30, 0.85); }
+.mon-desktop__window { position: absolute; left: 8%; top: 10%; width: 48%; height: 62%; background: #f4f5f7; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); overflow: hidden; }
+.mon-desktop__window--small { left: 62%; top: 22%; width: 30%; height: 36%; }
+.mon-desktop__title { height: 9%; min-height: 18px; background: #dfe2e6; color: #333; font-size: 13px; padding-left: 8px; display: flex; align-items: center; }
+.mon-desktop__photo { position: absolute; left: 6%; right: 6%; top: 16%; bottom: 8%; background: linear-gradient(180deg, #87c3ff 0 45%, #6aa84f 45% 70%, #3d6b2f 70%); border-radius: 4px; }
+.mon-desktop__bars, .mon-calib__bars { position: absolute; left: 6%; right: 6%; top: 20%; bottom: 10%; display: flex; }
+.mon-desktop__bars i, .mon-calib__bars i { flex: 1; }
+.mon-desktop__bars i:nth-child(1), .mon-calib__bars i:nth-child(1) { background: #ff0; }
+.mon-desktop__bars i:nth-child(2), .mon-calib__bars i:nth-child(2) { background: #0ff; }
+.mon-desktop__bars i:nth-child(3), .mon-calib__bars i:nth-child(3) { background: #0f0; }
+.mon-desktop__bars i:nth-child(4), .mon-calib__bars i:nth-child(4) { background: #f0f; }
+.mon-desktop__bars i:nth-child(5), .mon-calib__bars i:nth-child(5) { background: #f00; }
+.mon-desktop__bars i:nth-child(6), .mon-calib__bars i:nth-child(6) { background: #00f; }
+.mon-picture--calib { background: #808080; }
+.mon-calib__steps { position: absolute; left: 0; right: 0; top: 0; height: 22%; display: flex; }
+.mon-calib__steps i, .mon-calib__patches i { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+.mon-calib__steps b, .mon-calib__patches b { font-size: 11px; color: #e33; font-weight: 700; padding-bottom: 2px; }
+.mon-calib__patches { position: absolute; top: 30%; height: 20%; width: 40%; display: flex; gap: 2%; padding: 1.5%; box-sizing: border-box; }
+.mon-calib__patches--black { left: 4%; background: #000; }
+.mon-calib__patches--white { right: 4%; background: #fff; }
+.mon-calib__bars { top: 60%; bottom: 8%; }
+.mon-osd { position: absolute; display: flex; flex-direction: column; background: rgba(18, 22, 30, 0.94); color: #e8ecf1; border: 1px solid #5a6578; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); overflow: hidden; }
+.mon-osd__title { padding: 6px 12px; background: #2b3444; font-weight: 700; }
+.mon-osd__body { flex: 1; display: flex; min-height: 0; }
+.mon-osd__cats { width: 32%; border-right: 1px solid #3a4558; padding: 6px 0; }
+.mon-osd__cat { padding: 6px 12px; color: #9aa6b8; }
+.mon-osd__cat.is-active { color: #fff; background: #3c78d8; font-weight: 700; }
+.mon-osd__items { flex: 1; padding: 6px 8px; overflow: hidden; }
+.mon-osd__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 4px; }
+.mon-osd__row.is-selected { background: #ffd23f; color: #141a24; font-weight: 700; }
+.mon-osd__row.is-editing { outline: 2px solid #fff; }
+.mon-osd__value { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mon-osd__bar { display: inline-block; width: 90px; height: 8px; background: #4a5568; border-radius: 4px; overflow: hidden; }
+.mon-osd__bar i { display: block; height: 100%; background: #3c78d8; }
+.mon-osd__list { margin: 2px 8px 6px 30%; padding: 4px 8px; background: #252d3b; border-radius: 4px; font-size: 0.9em; }
+.mon-osd__list .is-active { color: #ffd23f; font-weight: 700; }
+.mon-osd__hint { padding: 5px 12px; font-size: 0.75em; color: #9aa6b8; border-top: 1px solid #3a4558; }
+.mon-osd--input .mon-osd__row { margin: 2px 8px; }
+.mon-banner { position: absolute; left: 3%; top: 4%; padding: 6px 14px; background: rgba(18, 22, 30, 0.85); color: #fff; font-weight: 700; border-radius: 4px; }
+.mon .av-led.is-green { background: #4fd1ff; box-shadow: 0 0 6px #4fd1ff; }

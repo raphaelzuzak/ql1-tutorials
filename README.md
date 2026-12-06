@@ -13,6 +13,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
 - **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. Gezoomt wird nicht mehr automatisch: Der Bereich, der sich vergrößern lässt, blinkt rot gestrichelt („Antippen zum Vergrößern“), erst ein Tippen hinein zoomt; „⤢ Gesamtansicht“ zoomt zurück, jeder neue Schritt beginnt in der Gesamtansicht. Auf Touchgeräten zoomt man zusätzlich mit zwei Fingern (Pinch). „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
   - Tutorials: Automixer einrichten (Handbuch S. 38), Gitarre wärmer per EQ, Gitarre: Octaver (HQ.PITCH als Insert)
 - **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräteauswahl im Header mit Suche und Kategorien Audio/Licht/Video, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes `#front`, `#rear`, `#stagemix` bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light) und [Geräteauswahl](#geräteauswahl-suche-und-kategorien)
+- **Video: Videoregie ATEM Mini Pro, Beamer (Epson EB-Serie) und Monitor mit OSD** (Adresse `#atem-mini-pro`, `#beamer`, `#monitor`): gleiches Tutorial-System (Chat, Schritte, rote Markierung, Zoom-Zone, Pinch, „⤢ Gesamtansicht“), siehe [Video-Geräte](#video-geräte-atem-mini-pro-beamer-monitor)
 
 ## Architektur
 
@@ -391,6 +392,63 @@ Das Puppeteer-Skript `verify-chamsys.js` (liegt außerhalb des Repos) prüft bei
 - Logos werden nur als Schriftzug angedeutet.
 - grandMA3 light: Positionen aus der Draufsicht-Zeichnung des Handbuchs (Device Overview » grandMA3 light) abgemessen, nicht vermaßt. Screen 1/2 sind größer gezeichnet als in der perspektivischen Draufsicht. Zwei Tasten mit MA-Logo-Symbol sind als „U1“ (untere Reihe) und „MA“ (Zahlenfeld) gedeutet. Bildschirminhalte, Menü-Pop-up, Patch-Fenster, das Abschluss-Pop-up („Save and Exit“) und die Belegung der Command Screens 6/7 sind schematisch bzw. angenommen. Beispielgerät/Modus im Patch-Tutorial und die Demo-Sequenz mit vier Cues sind frei gewählt.
 
+## Video-Geräte: ATEM Mini Pro, Beamer, Monitor
+
+Drei Video-Geräte als eigene Module nach dem Muster „Neues Gerät hinzufügen“. QL1 und Chamsys bleiben unverändert. Gemeinsame AV-Bausteine liegen in `js/devices/av/`, die Optik in `css/av-devices.css` (wird wie `css/devices.css` zur Laufzeit geladen).
+
+| Gerät | Adresse | Vorbild | Tutorials |
+|---|---|---|---|
+| Videoregie | `#atem-mini-pro` (auch `#atem`, `#videoregie`) | Blackmagic Design ATEM Mini Pro + Multiview-Monitor am HDMI-Ausgang | `atem-preview-cut` Kamera auf Program schalten (Preview + CUT), `atem-auto` Übergang wählen & AUTO (inkl. FTB), `atem-record` Aufnahme auf USB-Disk, `atem-audio` Mikrofon & Ton (ON, Pegel, AFV) |
+| Beamer | `#beamer` (auch `#epson-eb`, `#projektor`) | typischer Epson-Projektor der EB-Serie mit Leinwand und Fernbedienung | `eb-setup` Beamer einrichten (Einschalten, Source Search, V-/H-Keystone, Zoom, Fokus), `eb-source` Quelle wählen, `eb-av-mute` A/V Mute & Freeze, `eb-aspect` Seitenverhältnis, `eb-power-off` Ausschalten |
+| Screen | `#monitor` (auch `#screen`) | **Monitor mit OSD (generisch)** – kein bestimmtes Modell | `mon-calibrate` Screen kalibrieren (Eingang, Bildmodus, Helligkeit/Kontrast mit Testbild, Farbtemperatur 6500 K, Gamma), `mon-input` Eingang wählen, `mon-scaling` Auflösung & Skalierung (Overscan) |
+
+Chat-Beispiele: „Wie lege ich Kamera 2 auf Program?“ (startet `atem-preview-cut` mit Eingang 2), „Das Bild ist schief – was tun?“, „Wie kalibriere ich den Screen?“.
+
+### Ordner
+
+```
+css/av-devices.css              Optik der Video-Geräte (av-*, atem-*, eb-*, mon-*)
+js/devices/av/
+  config.js                     gemeinsames Bedienverhalten (Tastenblinken, Drehring, Schieber), Stylesheet-Pfad
+  components.js                 Bausteine: Taste, LED, Fläche, Beschriftung, Drehring, Schieber; lädt das CSS
+  screenWindows.js              Tutorial-Fenster = Bildinhalt in festem Zustand (show/hide wie bei Chamsys)
+js/devices/blackmagic/atem-mini-pro/
+  config.js                     ALLE Positionen/Maße/Texte (Gehäuse, Tasten, Multiview, Legende)
+  state.js                      Program/Preview-Logik: Eingang → Preview, CUT, AUTO mit Dauer, FTB, REC, Stream, Audio
+  console.js / multiview.js     Aufbau Gehäuse bzw. Monitor (Multiview, PGM, Eingänge)
+  screens.js, targets.js (atem-), intents.js (+ extractParams), tutorials/, device.js
+js/devices/epson/eb-projector/
+  config.js                     Leinwand, Projektor (Objektiv, Ringe, H-Keystone, Bedienfeld, LEDs), Fernbedienung, Simulation
+  projection.js                 Bild auf der Leinwand (Trapez, Unschärfe, Zoom, Meldungen, Menü) – Live und Tutorial
+  projector.js                  Aufbau + Simulation (Aufwärmen, Ausschalten mit Bestätigung, Keystone, Fokus, Zoom …)
+  screens.js (PICTURE-Zustände), targets.js (eb-), intents.js, tutorials/, device.js
+js/devices/generic/osd-monitor/
+  config.js                     Gehäuse, Tasten, OSD-Maße, Menübaum (MENU), Startwerte, Bilddarstellung
+  osd.js                        Testbild (Desktop/Kalibrierbild) + OSD-Menü/Eingangsliste – Live und Tutorial
+  monitor.js                    Aufbau + OSD-Bedienung (INPUT, MENU, ▲/▼, OK, ↩, ⏻)
+  screens.js, targets.js (mon-), intents.js, tutorials/, device.js
+```
+
+Die Geräte sind in `js/devices/config.js` eingetragen, mit `category: 'video'` und `subcategory` (`regien`, `beamer`, `screens`) für die Geräteauswahl nach Kategorien. Design-Größen: ATEM 1320 × 860, Beamer 1320 × 940, Monitor 1320 × 800; das Desktop-Layout kommt aus `DEVICE_VIEW` wie bei den Chamsys-Pulten.
+
+Bedienung außerhalb der Tutorials: Die Geräte reagieren (ATEM schaltet Preview/Program mit Tally-Farben und Multiview, Beamer lässt sich einschalten, Keystone/Fokus/Zoom verändern das Bild, Monitor-OSD ist mit den Tasten navigierbar). In einem Tutorial zeigt jeder Schritt das passende Bild als festen Zustand (`screen`/`screenParams`); Textwerte darin dürfen `{platzhalter}` enthalten.
+
+Geänderte gemeinsame Dateien (minimal, abwärtskompatibel):
+- `js/tutorials/answerProvider.js`: optionaler Parameter `extractParams(question)` – liest gerätespezifische Werte aus der Frage (z. B. „Kamera 2“ → `{ input: 2 }`). Ohne Angabe unverändert.
+- `js/devices/deviceTutorials.js`: reicht `device.extractParams` an den Provider weiter.
+- `js/devices/config.js`: drei Geräteeinträge.
+
+### Prüfen
+
+Puppeteer-Skript `verify-video.js` (außerhalb des Repos, `/workspace/video-tools/`) bei 1920×1080, 1280×800, 1024×768 und 390×844: alle Geräte der Geräteliste laden ohne Konsolenfehler, alle 12 Video-Tutorials laufen per Klick auf das markierte Ziel durch, jeder Schritt beginnt in der Gesamtansicht, Zoom-Zone → Tipp zoomt → „⤢ Gesamtansicht“, Pinch auf Touch, Chat-Erkennung inkl. Eingangsnummer.
+
+### Unsicherheiten (mit `UNSICHER` im Code markiert)
+
+- ATEM Mini Pro: eigene, vereinfachte Draufsicht; Anordnung nach Handbuch-Abbildungen, nicht maßstabsgetreu. Werte der DURATION-Tasten (0.5/1.0/1.5/2.0 s) und die Pegeltasten ▲/▼ sind angenommen, RESET fehlt. Der Dialog „ATEM Software Control“ (Cut Bus / Program Preview) ist schematisch.
+- Beamer: kein bestimmtes EB-Modell; Tastenanordnung, Menübeschriftungen und Aspect-Modi unterscheiden sich je Modell. Aufwärm-/Abkühlzeit in der Simulation verkürzt.
+- Monitor: generisches Modell, Menübaum und Tasten repräsentativ. Die Kalibrierung ist eine Einstellung nach Augenmaß; für exakte Werte braucht es ein Messgerät.
+- Logos werden nicht reproduziert, Herstellernamen nur als Text.
+
 ## Lokal starten
 
 ```
@@ -398,7 +456,7 @@ cd /workspace/ql1-tutorials
 python3 -m http.server 8000
 ```
 
-Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m, grandMA3 light: http://localhost:8000/#gma3light). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
+Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m, grandMA3 light: http://localhost:8000/#gma3light, ATEM Mini Pro: http://localhost:8000/#atem-mini-pro, Beamer: http://localhost:8000/#beamer, Monitor: http://localhost:8000/#monitor). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
 
 ## Referenzquellen
 
@@ -415,6 +473,9 @@ Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: h
 - Chamsys QuickQ 20: Produktseite mit Fotos https://chamsyslighting.com/product/quickq-20/ und QuickQ-Handbuch v13 https://docs.chamsys.co.uk/quickq/13.0/manual/ (getting started, QuickQ user interface, new shows/patch, recording cues, recorded cues)
 - MA Lighting grandMA3 light: grandMA3 User Manual 2.5 https://help.malighting.com/grandMA3/2.5/HTML/ (do_console_light.html mit Draufsicht, do_screen_allocation.html, do_control_executor.html, do_control_master.html, do_control_command.html, do_control_grand.html, keys.html, patch_add_fixtures.html, cue_store.html, qsg_cue_executor.html, executor_assign.html); Produktseite https://www.malighting.com/product/grandma3-light-4010502/
 - Chamsys MagicQ MQ250M: Produktseite mit Fotos https://chamsyslighting.com/product/magicq-mq250m-stadium-console/ und MagicQ-Handbuch 1.9.9.x https://docs.chamsys.co.uk/magicq/1.9.9.x/manual/ (quick_start.html, console_layout.html, patching.html, playback.html)
+
+- Blackmagic Design ATEM Mini: „ATEM Mini Installation and Operation Manual“ (Switching your Production, Transition Styles and DVEs, AFV, Using the Multiview, Record, Program Preview) https://www.manualslib.com/manual/4256713/Blackmagicdesign-Atem-Mini.html und Getting Started https://www.blackmagicdesign.com/products/atemmini/gettingstarted
+- Epson EB-Serie: Bedienungsanleitungen der EB-Projektoren (Teile und Funktionen, Projizieren, Bildform korrigieren, A/V Mute, Freeze, Aspect, Ausschalten) über https://www.epson.de/de_DE/support
 
 Die Referenzbilder selbst sind nicht im Repository enthalten (Urheberrecht). Alle Darstellungen sind eigene Nachzeichnungen; Markenlogos werden nicht reproduziert.
 

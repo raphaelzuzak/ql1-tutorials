@@ -9,6 +9,7 @@
  *  - screens    Touchscreen-Fenster (screenWindows.js im Gerätemodul)
  *  - tutorials  Tutorial-Daten (ein Tutorial pro Datei)
  *  - intents/fallback/examples/greeting/placeholder  Chat-Inhalte
+ *  - extractParams (optional)  Parameter aus der Frage lesen (z. B. „Kamera 2“)
  * Die QL1-Instanz (js/tutorials/index.js) bleibt davon unberührt.
  */
 import { TARGETS } from '../tutorials/targets.js';
@@ -61,7 +62,8 @@ export function initDeviceTutorials({ device, root, panel, screenWindows, rescal
     getTutorial,
     intents: device.intents,
     fallback: device.fallback,
-    useChannel: false
+    useChannel: false,
+    extractParams: device.extractParams
   });
   const highlighter = createHighlighter(root);
   let chat;

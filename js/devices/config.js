@@ -1,6 +1,6 @@
 /**
  * devices/config.js – Geräteauswahl (QL1, Chamsys QuickQ 20, MagicQ MQ250M,
- * MA Lighting grandMA3 light).
+ * MA Lighting grandMA3 light, Video: ATEM Mini Pro, Beamer, Monitor).
  *
  * Jedes Gerät ist über den URL-Hash erreichbar. Das QL1 bleibt Standard und
  * behält seine eigenen Ansichts-Hashes (#front, #rear, #stagemix, ohne Hash).
@@ -72,6 +72,46 @@ export const DEVICES = [
     category: 'licht',
     subcategory: 'consoles',
     module: './ma/grandma3light/device.js'
+  },
+  // --- Video: Regien, Beamer, Screens (AV-Bausteine in js/devices/av/) ---------
+  {
+    id: 'atem-mini-pro',
+    label: 'ATEM',
+    title: 'Blackmagic ATEM Mini Pro – Interactive Tutorials',
+    subtitle: 'Videoregie · 4 HDMI-Eingänge, Program/Preview, Aufnahme & Stream',
+    hashes: ['atem-mini-pro', 'atem', 'videoregie'],
+    linkHash: 'atem-mini-pro',
+    module: './blackmagic/atem-mini-pro/device.js',
+    category: 'video',
+    subcategory: 'regien',
+    manufacturer: 'Blackmagic Design',
+    keywords: ['atem', 'atem mini', 'blackmagic', 'videoregie', 'bildmischer', 'video switcher', 'mischer', 'program', 'preview', 'stream', 'livestream']
+  },
+  {
+    id: 'beamer',
+    label: 'Beamer',
+    title: 'Beamer (Epson EB-Serie) – Interactive Tutorials',
+    subtitle: 'Projektor · Trapezkorrektur, Zoom/Fokus, Quelle, Fernbedienung',
+    hashes: ['beamer', 'epson-eb', 'projektor'],
+    linkHash: 'beamer',
+    module: './epson/eb-projector/device.js',
+    category: 'video',
+    subcategory: 'beamer',
+    manufacturer: 'Epson',
+    keywords: ['beamer', 'projektor', 'projector', 'epson', 'eb', 'leinwand', 'keystone', 'trapez']
+  },
+  {
+    id: 'monitor',
+    label: 'Monitor',
+    title: 'Monitor mit OSD (generisch) – Interactive Tutorials',
+    subtitle: 'Screen · Eingang, Bildmodus, Helligkeit/Kontrast, Farbtemperatur/Gamma, Skalierung',
+    hashes: ['monitor', 'screen', 'osd-monitor'],
+    linkHash: 'monitor',
+    module: './generic/osd-monitor/device.js',
+    category: 'video',
+    subcategory: 'screens',
+    manufacturer: 'generisch',
+    keywords: ['monitor', 'screen', 'bildschirm', 'display', 'osd', 'kalibrieren', 'farbtemperatur', 'gamma']
   }
 ];
 

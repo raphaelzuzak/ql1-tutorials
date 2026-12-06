@@ -30,10 +30,13 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * Ohne weitere Angaben gelten die QL1-Intents (intents.js). Andere Geräte
  * (js/devices/) übergeben eigene `intents`/`fallback` und schalten die
  * QL1-Kanalerkennung mit `useChannel: false` ab.
+ * Optional liest `extractParams(question)` gerätespezifische Parameter aus der
+ * Frage (z. B. „Kamera 2“ → { input: 2 }); ohne Angabe ändert sich nichts.
  * @param {{ getTutorial: (id: string) => any, intents?: Array<Object>,
- *           fallback?: { reply: string, suggestions?: Array<Object> }, useChannel?: boolean }} deps
+ *           fallback?: { reply: string, suggestions?: Array<Object> }, useChannel?: boolean,
+ *           extractParams?: (question: string) => Record<string, any> }} deps
  */
-export function createLocalAnswerProvider({ getTutorial, intents = INTENTS, fallback = FALLBACK, useChannel = true }) {
+export function createLocalAnswerProvider({ getTutorial, intents = INTENTS, fallback = FALLBACK, useChannel = true, extractParams }) {
   return {
     name: 'local',
     async answer(question) {
@@ -47,7 +50,7 @@ export function createLocalAnswerProvider({ getTutorial, intents = INTENTS, fall
       const { intent } = match;
       const tutorialId = intent.tutorial ?? intent.suggestions?.[0]?.tutorial;
       const defaults = getTutorial(tutorialId)?.params ?? {};
-      const params = { ...defaults, ...(channel ? { channel } : {}) };
+      const params = { ...defaults, ...(channel ? { channel } : {}), ...(extractParams?.(question) ?? {}) };
       let text = fillTemplate(intent.reply, params);
       if (outOfRange) {
         // UNSICHER: Kanäle 17–32 liegen auf der QL1 in der zweiten Faderbank;

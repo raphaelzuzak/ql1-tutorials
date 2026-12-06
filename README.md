@@ -12,7 +12,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
 - Bedienbar mit Maus, Touch und Tastatur
 - **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. Gezoomt wird nicht mehr automatisch: Der Bereich, der sich vergrößern lässt, blinkt rot gestrichelt („Antippen zum Vergrößern“), erst ein Tippen hinein zoomt; „⤢ Gesamtansicht“ zoomt zurück, jeder neue Schritt beginnt in der Gesamtansicht. Auf Touchgeräten zoomt man zusätzlich mit zwei Fingern (Pinch). „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
   - Tutorials: Automixer einrichten (Handbuch S. 38), Gitarre wärmer per EQ, Gitarre: Octaver (HQ.PITCH als Insert)
-- **Weitere Geräte: Chamsys QuickQ 20 und MagicQ MQ250M** (Geräte-Schalter im Header, Adresse `#quickq20` bzw. `#mq250m`; ohne Hash oder mit den QL1-Hashes bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-und-magicq-mq250m)
+- **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräte-Schalter im Header, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light)
 
 ## Architektur
 
@@ -254,16 +254,16 @@ Geschätzte Werte sind im Code mit `// UNSICHER:` markiert, bewusste Entscheidun
 - Tutorial-System: Die Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT/DIRECT OUT, AUTOMIXER, EFFECT EDIT, HPF/EQ) sind schematisch und folgen dem Quick Guide des Handbuchs (S. 37–40), nicht Bildschirmfotos. Die Function-Access-Tasten sind beschriftet statt mit Symbolen dargestellt. Der OK-Schritt im RACK MOUNTER und CLOSE im CH SELECT sind angenommen. Die Feldbezeichnung „AUTOMIXER (POST FADER)“ ist eine Interpretation von „INSERT field farthest to the right“. Einen Effekttyp „Octaver“ gibt es nicht, deshalb wird HQ.PITCH −12 verwendet. Die EQ-Werte im Gitarren-Tutorial sind übliche Startwerte, keine Herstellerangabe.
 - StageMix: Der Tablet-Rahmen ist generisch. Ohne die Layer-Tasten (CH 1-32/33-64, beim QL1 nicht nötig) sind die Bank-Blöcke gleichmäßig verteilt. Die unteren Navigationstasten sind leicht zusammengerückt. Es gilt dieselbe Faderkennlinie wie an der Konsole, und die Meterpegel sind reine Demo-Werte.
 
-## Weitere Geräte: Chamsys QuickQ 20 und MagicQ MQ250M
+## Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und grandMA3 light
 
-Die beiden Chamsys-Lichtpulte sind als eigene Module ergänzt. Der QL1-Code bleibt unverändert. Ein Geräte-Router blendet je nach Hash entweder das QL1 oder ein Chamsys-Pult ein.
+Die beiden Chamsys-Lichtpulte und das MA Lighting grandMA3 light sind als eigene Module ergänzt. Der QL1-Code bleibt unverändert. Ein Geräte-Router blendet je nach Hash entweder das QL1 oder eines dieser Pulte ein.
 
 ### Ordner
 
 ```
-css/devices.css                 Geräte-Schalter, Sichtbarkeit je Gerät, Chamsys-Optik (cs-*/cq-*/mq-*)
+css/devices.css                 Geräte-Schalter, Sichtbarkeit je Gerät, Optik der Pulte (cs-*/cq-*/mq-*/ma3-*)
 js/devices/
-  config.js                     Geräteliste (ID, Hashes, Titel, Modulpfad), Standardgerät, DEVICE_VIEW (Skalierung + Desktop-Layout)
+  config.js                     Geräteliste (ID, Hashes, Titel, Kurzname, Modulpfad), Standardgerät, DEVICE_VIEW (Skalierung + Desktop-Layout)
   index.js                      Geräte-Router: Schalter im Header, Container/Panels, Hash-Routing,
                                 views-Fassade (rescale/scaleInfo/activeContainer) für Zoom & Zoom-Führung
   deviceTutorials.js            Tutorial-System pro Gerät (nutzt chatPanel, answerProvider,
@@ -281,7 +281,14 @@ js/devices/
       intents.js                Chat-Fragen → Tutorial, Fallback-Text, Beispielfragen
       tutorials/                ein Tutorial pro Datei + index.js
       device.js                 Gerätemodul (default export): design, build, targets, tutorials, intents …
+  ma/
+    config.js                   MA-Konstanten (Befehlszeile: Prompt, Ausführungsmarke, Verlaufslänge)
+    grandma3light/              gleicher Aufbau wie ein Chamsys-Pult (config, console, screen, screens,
+                                targets, intents, tutorials/, device); nutzt die herstellerneutralen
+                                Bausteine aus chamsys/components.js und chamsys/screenWindows.js
 ```
+
+Kurzbeschriftungen im Geräte-Schalter (`shortLabel`, z. B. „QQ 20“, „MA3“) erscheinen nur, wenn der Header sonst umbrechen würde (gemessen in `fitSwitcher`, kein fester Breakpoint) und im Telefon-Layout.
 
 ### Ablauf
 
@@ -322,6 +329,9 @@ Geänderte gemeinsame Dateien (minimal):
 | MQ250M | `mq-group` | Gruppe erstellen | MagicQ-Handbuch 1.9.9.x, Quick Start: „Selecting heads from the Group/Heads Window“, „Recording a Group“ (VIEW GROUPS, RECORD, Gruppe antippen), „Naming a Group“, „Recalling a Group“ |
 | MQ250M | `mq-intensity` | Kopf wählen & Intensität setzen | MagicQ-Handbuch 1.9.9.x, Quick Start „Setting Levels for Dimmers“: `1 @ 50 ENTER`, Intensity-Fenster (INT), CLEAR |
 | MQ250M | `mq-save-show` | Show speichern | MagicQ-Handbuch 1.9.9.x, Quick Start „Saving the Show“ und system_management.html „Saving Shows“: SETUP → SAVE SHOW, Dateiname, .shw |
+| grandMA3 light | `ma3-patch` | Fixture patchen | grandMA3 User Manual 2.5, „Patch and Fixture Setup » Add Fixtures to the Show“: Menu → Patch → Insert New Fixture → Library (Hersteller/Fixture/Mode) → Select → Quantity/Patch → Create ! → Save and Exit |
+| grandMA3 light | `ma3-store-cue` | Cue speichern und abspielen | Quick Start „Store Cues and Use Executors“, „Cues and Sequences » Store Cues“, Keys „Clear“: Fixture 1 Thru 4 At Full Please → Store + Executor 202 → Clear Clear → Fader + Go+ |
+| grandMA3 light | `ma3-go-cue` | Sequenz mit Go+ abfahren | „Store Cues and Use Executors“ (Master-Bereich steuert die gewählte Sequenz), Control Elements „Master Area“, Keys „Go+ [large]“, „Pause [large]“ |
 
 Die genauen Abschnitte stehen jeweils im Kopf der Tutorial-Datei.
 
@@ -348,7 +358,7 @@ Das Pult ist durch seine Breite begrenzt (Seitenverhältnis 1,75 bzw. 1,52 gegen
 
 ### Prüfen
 
-Das Puppeteer-Skript `verify-chamsys.js` (liegt außerhalb des Repos) prüft bei 1280×800, 1024×768 und 390×844 die QL1-Ansichten, beide Pulte, alle sechs Tutorials, die Chat-Erkennung und den Gerätewechsel. Sie meldet auch Konsolenfehler.
+Das Puppeteer-Skript `verify-chamsys.js` (liegt außerhalb des Repos) prüft bei 1280×800, 1024×768 und 390×844 die QL1-Ansichten, alle drei Pulte mit den im Skript gelisteten Tutorials, die Chat-Erkennung und den Gerätewechsel. Sie meldet auch Konsolenfehler.
 
 ### Unsicherheiten (mit `UNSICHER` im Code markiert)
 
@@ -358,6 +368,7 @@ Das Puppeteer-Skript `verify-chamsys.js` (liegt außerhalb des Repos) prüft bei
 - MQ250M: Die Belegung der Programmer-Tasten folgt dem Produktfoto. Einzelne kleine Beschriftungen sind auf dem Foto nicht lesbar und angenommen. Die Motorfader-Farben sind Demo-Werte.
 - Auf dem Telefon sind die Bedienelemente klein. Die Zoom-Zone (Antippen) oder Pinch vergrößert das jeweilige Ziel.
 - Logos werden nur als Schriftzug angedeutet.
+- grandMA3 light: Positionen aus der Draufsicht-Zeichnung des Handbuchs (Device Overview » grandMA3 light) abgemessen, nicht vermaßt. Screen 1/2 sind größer gezeichnet als in der perspektivischen Draufsicht. Zwei Tasten mit MA-Logo-Symbol sind als „U1“ (untere Reihe) und „MA“ (Zahlenfeld) gedeutet. Bildschirminhalte, Menü-Pop-up, Patch-Fenster, das Abschluss-Pop-up („Save and Exit“) und die Belegung der Command Screens 6/7 sind schematisch bzw. angenommen. Beispielgerät/Modus im Patch-Tutorial und die Demo-Sequenz mit vier Cues sind frei gewählt.
 
 ## Lokal starten
 
@@ -366,7 +377,7 @@ cd /workspace/ql1-tutorials
 python3 -m http.server 8000
 ```
 
-Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
+Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m, grandMA3 light: http://localhost:8000/#gma3light). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
 
 ## Referenzquellen
 
@@ -381,6 +392,7 @@ Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: h
 - Yamaha QL StageMix Produktseite: https://usa.yamaha.com/business/audio/products/software-apps/ql-stagemix/
 
 - Chamsys QuickQ 20: Produktseite mit Fotos https://chamsyslighting.com/product/quickq-20/ und QuickQ-Handbuch v13 https://docs.chamsys.co.uk/quickq/13.0/manual/ (getting started, QuickQ user interface, new shows/patch, recording cues, recorded cues)
+- MA Lighting grandMA3 light: grandMA3 User Manual 2.5 https://help.malighting.com/grandMA3/2.5/HTML/ (do_console_light.html mit Draufsicht, do_screen_allocation.html, do_control_executor.html, do_control_master.html, do_control_command.html, do_control_grand.html, keys.html, patch_add_fixtures.html, cue_store.html, qsg_cue_executor.html, executor_assign.html); Produktseite https://www.malighting.com/product/grandma3-light-4010502/
 - Chamsys MagicQ MQ250M: Produktseite mit Fotos https://chamsyslighting.com/product/magicq-mq250m-stadium-console/ und MagicQ-Handbuch 1.9.9.x https://docs.chamsys.co.uk/magicq/1.9.9.x/manual/ (quick_start.html, console_layout.html, patching.html, playback.html)
 
 Die Referenzbilder selbst sind nicht im Repository enthalten (Urheberrecht). Alle Darstellungen sind eigene Nachzeichnungen; Markenlogos werden nicht reproduziert.

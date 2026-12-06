@@ -3,17 +3,17 @@
  *
  * Das QL1 (Vorderseite/Rückseite/StageMix) wird unverändert von js/app.js
  * aufgebaut. Dieses Modul ergänzt weitere Geräte (Chamsys QuickQ 20,
- * MagicQ MQ250M), ohne den QL1-Code umzubauen:
+ * MagicQ MQ250M, MA Lighting grandMA3 light), ohne den QL1-Code umzubauen:
  *  - Geräte-Schalter im Header (Optik wie der Ansichts-Schalter)
  *  - pro Gerät ein eigener Ansichts-Container (in #stage) und ein eigenes
  *    Chat-Panel (gleiche Bausteine wie beim QL1, siehe deviceTutorials.js)
- *  - Routing über den URL-Hash (#quickq20, #mq250m); alle anderen Hashes
+ *  - Routing über den URL-Hash (#quickq20, #mq250m, #gma3light); alle anderen Hashes
  *    gehören zum QL1 und werden weiter von js/views.js behandelt
  *  - body[data-device] steuert per CSS (css/devices.css), welche Teile
  *    sichtbar sind
  *  - `views`: dieselbe Schnittstelle wie js/views.js (rescale, scaleInfo,
  *    activeContainer), zeigt aber auf das aktive Gerät. Zoom-Leiste und
- *    Auto-Zoom (js/layout.js) wirken so auch auf die Chamsys-Pulte.
+ *    Auto-Zoom (js/layout.js) wirken so auch auf die weiteren Pulte.
  *
  * Ablauf in app.js: createDeviceRouter() → initZoom({ views: router.views })
  * → router.mount({ zoom }) → nach dem Einblenden router.show().
@@ -60,7 +60,14 @@ function createSwitcher(header) {
   nav.id = 'device-switch';
   nav.setAttribute('aria-label', 'Gerät wählen');
   DEVICES.forEach((device) => {
-    const button = el('button', '', device.label);
+    const button = el('button', '');
+    if (device.shortLabel) {
+      // Kurzform bei Platzmangel (nav.is-compact bzw. Layout "stacked", css/devices.css).
+      button.append(el('span', 'device-switch__full', device.label), el('span', 'device-switch__short', device.shortLabel));
+      button.setAttribute('aria-label', device.label);
+    } else {
+      button.textContent = device.label;
+    }
     button.type = 'button';
     button.dataset.device = device.id;
     button.dataset.control = `device-${device.id}`;
@@ -73,6 +80,23 @@ function createSwitcher(header) {
   if (viewSwitch) viewSwitch.before(nav);
   else header.append(nav);
   return nav;
+}
+
+/**
+ * Kurzbeschriftungen einschalten, sobald der Header im breiten Layout sonst
+ * in eine zweite Zeile umbrechen würde (gemessen statt fester Breakpoints).
+ * @returns {() => void}  erneut prüfen (nach Titelwechsel)
+ */
+function fitSwitcher(header, nav) {
+  const check = () => {
+    nav.classList.remove('is-compact');
+    if (document.body.dataset.layout === 'stacked') return;
+    const tops = [...header.children].filter((node) => node.offsetParent !== null).map((node) => node.getBoundingClientRect().top);
+    if (Math.max(...tops) > Math.min(...tops)) nav.classList.add('is-compact');
+  };
+  window.addEventListener('resize', check);
+  document.fonts?.ready.then(check);
+  return check;
 }
 
 /**
@@ -143,6 +167,7 @@ export function createDeviceRouter({ ql1 }) {
   const subtitleEl = header.querySelector('.header-title p');
   const baseDocumentTitle = document.title;
   const switcher = createSwitcher(header);
+  const fitHeader = fitSwitcher(header, switcher);
   const mounted = new Map();
   let activeId = DEFAULT_DEVICE;
 
@@ -180,6 +205,7 @@ export function createDeviceRouter({ ql1 }) {
       button.classList.toggle('is-active', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+    fitHeader();
     // Ein laufendes Tutorial eines anderen Pults beenden (Markierung/Fenster).
     if (changed && previous) previous.tutorials?.engine.stop();
     mounted.forEach((entry, id) => { entry.container.hidden = id !== device.id; });

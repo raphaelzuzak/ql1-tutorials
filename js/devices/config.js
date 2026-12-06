@@ -1,9 +1,10 @@
 /**
- * devices/config.js – Geräteauswahl (QL1, Chamsys QuickQ 20, MagicQ MQ250M).
+ * devices/config.js – Geräteauswahl (QL1, Chamsys QuickQ 20, MagicQ MQ250M,
+ * MA Lighting grandMA3 light).
  *
  * Jedes Gerät ist über den URL-Hash erreichbar. Das QL1 bleibt Standard und
  * behält seine eigenen Ansichts-Hashes (#front, #rear, #stagemix, ohne Hash).
- * Die Chamsys-Pulte haben je eine Ansicht (#quickq20, #mq250m).
+ * Die weiteren Pulte haben je eine Ansicht (#quickq20, #mq250m, #gma3light).
  * Maße der Pulte stehen NICHT hier, sondern in der config.js des Geräts.
  */
 
@@ -13,9 +14,11 @@ export const DEFAULT_DEVICE = 'ql1';
 /**
  * Reihenfolge = Reihenfolge der Knöpfe im Header.
  * @type {Array<{ id: string, label: string, title: string, subtitle: string,
- *                hashes: string[], linkHash: string, module?: string }>}
+ *                hashes: string[], linkHash: string, shortLabel?: string, module?: string }>}
  *  hashes    alle Hash-Namen, die zu diesem Gerät gehören
  *  linkHash  Hash, den der Geräteknopf setzt
+ *  shortLabel  optional: Kurzform, wenn der Header sonst umbrechen würde
+ *              (Tablet/Telefon, siehe fitSwitcher in index.js)
  *  module    Pfad (relativ zu js/devices/) des Gerätemoduls; QL1 hat keines,
  *            es wird weiterhin von js/app.js aufgebaut
  */
@@ -31,6 +34,7 @@ export const DEVICES = [
   {
     id: 'quickq20',
     label: 'QuickQ 20',
+    shortLabel: 'QQ 20',
     title: 'Chamsys QuickQ 20 – Interactive Tutorials',
     subtitle: 'Lichtpult · Touchscreen, 20 Fixture- und 10 Playback-Fader',
     hashes: ['quickq20'],
@@ -45,6 +49,16 @@ export const DEVICES = [
     hashes: ['mq250m'],
     linkHash: 'mq250m',
     module: './chamsys/mq250m/device.js'
+  },
+  {
+    id: 'gma3light',
+    label: 'grandMA3 light',
+    shortLabel: 'MA3',
+    title: 'MA Lighting grandMA3 light – Interactive Tutorials',
+    subtitle: 'Lichtpult · 2 × 15,6″-Multitouch, 15 Motorfader, 60 Executoren, 5 Dual-Encoder',
+    hashes: ['gma3light'],
+    linkHash: 'gma3light',
+    module: './ma/grandma3light/device.js'
   }
 ];
 

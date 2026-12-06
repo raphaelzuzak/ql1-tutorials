@@ -41,6 +41,9 @@
 body[data-height="short"] .device-switch button { min-height: 32px; }
 body[data-layout="stacked"] .device-switch { width: 100%; margin-right: 0; }
 body[data-layout="stacked"] .device-switch button { flex: 1; padding: 0 0.4rem; min-height: 32px; font-size: 0.85rem; }
+.device-switch__short { display: none; }
+body[data-layout="stacked"] .device-switch__full, .device-switch.is-compact .device-switch__full { display: none; }
+body[data-layout="stacked"] .device-switch__short, .device-switch.is-compact .device-switch__short { display: inline; }
 /* Anderes Gerät aktiv: QL1-Ansichten und QL1-Ansichts-Schalter ausblenden.
    (Das Chat-Panel wechselt js/devices/index.js: das aktive trägt #tutorial-panel.) */
 body[data-device]:not([data-device="ql1"]) #view-switch,
@@ -225,3 +228,72 @@ body[data-device]:not([data-device="ql1"])[data-layout="wide"] header { padding-
 .mq-ifader__label { position: relative; font-weight: 700; }
 .mq-filename { display: inline-block; margin-top: 4px; min-width: 40%; }
 .cs-key--keypad { background: linear-gradient(180deg, #1c1f23, #0f1113); box-shadow: 0 2px 0 #000, inset 0 -2px 0 #2a6fb0; }
+
+/* ---------- MA Lighting grandMA3 light (js/devices/ma/grandma3light/) ---------- */
+.ma3-console { --ma3-accent: #f2a03d; --ma3-ui: #1b1d22; --ma3-ui-line: #3b3f48; }
+.ma3-wing { position: absolute; background: linear-gradient(180deg, #2b2d31, #1a1b1e); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 0 2px #0e0f11; }
+.ma3-ear { position: absolute; background: linear-gradient(90deg, #1a1b1e, #34373c, #1a1b1e); box-shadow: inset 0 0 0 1px #0b0c0d; }
+.ma3-deck { background: linear-gradient(180deg, #303338, #26282c 40%, #1f2124); }
+.ma3-panel-line { position: absolute; background: #0d0e10; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06); }
+.ma3-logo { font-weight: 900; letter-spacing: 0.1em; color: #111; background: #c9ced4; border-radius: 3px; text-align: center; }
+.ma3-caption { color: #aab2bb; font-weight: 700; }
+.ma3-xframe { position: absolute; border: 1px solid #4a4f57; pointer-events: none; }
+.ma3-round-key { border-radius: 50% !important; }
+.ma3-power { background: radial-gradient(circle, #3a3d42, #15171a); }
+.cs-encoder--ma3-outer .cs-encoder__knob { background: radial-gradient(circle, #15171a 56%, #4a4f56 58%, #2a2d31 75%, #6b7178 100%); }
+.cs-encoder--ma3-outer .cs-encoder__mark { display: none; }
+
+/* Bildschirme (grandMA3-Oberfläche, schematisch) */
+.ma3-screen { background: #0b0c0f; color: #d6dae0; box-shadow: 0 0 0 4px #050506; border-radius: 2px; }
+.ma3-bar { position: absolute; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; background: var(--ma3-ui); border-bottom: 1px solid var(--ma3-ui-line); font-weight: 700; }
+.ma3-bar__info { color: var(--ma3-accent); }
+.ma3-sheet { position: absolute; display: grid; gap: 2px; padding: var(--ma3-pad); align-content: start; }
+.ma3-sheet__cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 34px; background: #16181d; border: 1px solid #2a2e36; border-radius: 2px; }
+.ma3-sheet__cell b { color: #fff; }
+.ma3-sheet__cell span { color: #8e96a1; font-size: var(--ma3-small); }
+.ma3-viewbar { position: absolute; display: flex; flex-direction: column; gap: var(--ma3-gap); padding: var(--ma3-pad) 3px; background: var(--ma3-ui); border-left: 1px solid var(--ma3-ui-line); }
+.ma3-view { flex: 1; display: flex; align-items: center; justify-content: center; background: #262931; border-radius: 2px; font-size: var(--ma3-small); }
+.ma3-view.is-active { background: #4b3a1c; color: var(--ma3-accent); }
+.ma3-encbar { position: absolute; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--ma3-gap); padding: 3px var(--ma3-pad); background: #121418; border-top: 1px solid var(--ma3-ui-line); }
+.ma3-encbar__cell { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1d2027; border-radius: 2px; }
+.ma3-encbar__cell.is-gm { color: var(--ma3-accent); font-weight: 700; }
+.ma3-cmd { position: absolute; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: #000; border-top: 1px solid var(--ma3-ui-line); font-family: ui-monospace, monospace; }
+.ma3-cmd__prompt { color: var(--ma3-accent); }
+.ma3-window-layer { padding: var(--ma3-pad); }
+.ma3-pools { position: absolute; display: flex; flex-direction: column; gap: var(--ma3-gap); padding: var(--ma3-pad); }
+.ma3-pool { flex: 1; display: grid; gap: 2px; }
+.ma3-pool__title { display: flex; align-items: center; justify-content: center; background: #4b3a1c; color: var(--ma3-accent); font-weight: 700; border-radius: 2px; }
+.ma3-pool__item { display: flex; align-items: center; justify-content: center; background: #15171b; border: 1px solid #2a2e36; border-radius: 2px; color: #59606b; }
+.ma3-pool__item.is-filled { background: #21252d; color: #e6e9ed; }
+.ma3-letterbox { display: grid; gap: 2px; padding: 4px; }
+.ma3-lb__cell { display: flex; flex-direction: column; justify-content: space-between; padding: 3px; background: #15171b; border: 1px solid #2a2e36; border-radius: 2px; }
+.ma3-lb__cell.is-assigned { background: #1f2a1f; border-color: #3f7a3f; }
+.ma3-lb__num { color: #7d8590; font-size: var(--ma3-small); }
+.ma3-lb__cell b { color: #fff; }
+.ma3-lb__cue { color: var(--ma3-accent); font-size: var(--ma3-small); }
+.ma3-letterbox--enc { display: flex; flex-direction: column; gap: 4px; }
+.ma3-lb__tabs { display: flex; gap: 2px; }
+.ma3-lb__tab { flex: 1; text-align: center; padding: 2px; background: #1d2027; border-radius: 2px; }
+.ma3-lb__tab.is-active { background: #4b3a1c; color: var(--ma3-accent); }
+.ma3-lb__encoders { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.ma3-lb__enc { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #15171b; border: 1px solid #2a2e36; border-radius: 2px; }
+.ma3-cmdscreen { display: flex; flex-direction: column; gap: 3px; padding: 4px; }
+.ma3-cmdscreen__title { background: var(--ma3-ui); color: var(--ma3-accent); font-weight: 700; padding: 2px 4px; border-radius: 2px; }
+.ma3-history { display: flex; flex-direction: column; gap: 2px; font-family: ui-monospace, monospace; }
+.ma3-history__line { padding: 1px 4px; background: #15171b; border-radius: 2px; }
+.ma3-seq { display: flex; flex-direction: column; gap: 1px; }
+.ma3-seq__row { display: grid; grid-template-columns: 1fr 3fr 1fr; gap: 4px; padding: 2px 4px; background: #15171b; border: 1px solid transparent; }
+.ma3-seq__row.is-head { background: none; color: var(--ma3-accent); font-weight: 700; }
+.ma3-seq__row.is-running { border-color: var(--cs-highlight-run); background: #18301c; }
+.ma3-seq__empty { color: #7d8590; padding: 4px; }
+/* Tutorial-Fenster auf Screen 1 */
+.ma3-menu { grid-template-columns: repeat(4, 1fr); }
+.ma3-spacer { flex: 1; }
+.ma3-patch-row { grid-template-columns: 1fr 4fr 3fr 2fr; }
+.ma3-new-row { color: #7d8590; border-style: dashed; border-color: #3b3f48; }
+.cs-win__item.is-chosen { color: #fff; background: #2b3242; border-radius: 2px; }
+.ma3-fields { display: flex; flex-direction: column; gap: 4px; }
+.ma3-field { display: grid; grid-template-columns: 1fr 3fr; gap: 6px; align-items: center; padding: 2px 4px; border-radius: 3px; }
+.ma3-field.is-active { background: #2b2414; outline: 1px solid var(--ma3-accent); }
+.ma3-field__label { color: #b9c3cf; }
+.ma3-field__value { text-align: left; justify-self: start; min-width: 90px; }

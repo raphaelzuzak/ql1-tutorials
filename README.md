@@ -12,14 +12,14 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
 - Bedienbar mit Maus, Touch und Tastatur
 - **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. Gezoomt wird nicht mehr automatisch: Der Bereich, der sich vergrößern lässt, blinkt rot gestrichelt („Antippen zum Vergrößern“), erst ein Tippen hinein zoomt; „⤢ Gesamtansicht“ zoomt zurück, jeder neue Schritt beginnt in der Gesamtansicht. Auf Touchgeräten zoomt man zusätzlich mit zwei Fingern (Pinch). „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
   - Tutorials: Automixer einrichten (Handbuch S. 38), Gitarre wärmer per EQ, Gitarre: Octaver (HQ.PITCH als Insert)
-- **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräte-Schalter im Header, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light)
+- **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräteauswahl im Header mit Suche und Kategorien Audio/Licht/Video, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes `#front`, `#rear`, `#stagemix` bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light) und [Geräteauswahl](#geräteauswahl-suche-und-kategorien)
 
 ## Architektur
 
 ### Ordner und Module
 
 ```
-index.html                 Grundgerüst, Ladeanzeige, Ansichts-Schalter, drei Ansichts-Container
+index.html                 Grundgerüst, Ladeanzeige, Platz für die Geräteauswahl, Ansichts-Schalter, drei Ansichts-Container
 css/app.css                Seitenlayout (wide/stacked), Header, Ansichts-Schalter, Zoom-Leiste, Ladeanzeige
 css/ql1.css                Optik der Konsole (Vorderseite)
 css/rear.css               Optik der Rückseite, Hervorhebung, Info-Label
@@ -261,10 +261,14 @@ Die beiden Chamsys-Lichtpulte und das MA Lighting grandMA3 light sind als eigene
 ### Ordner
 
 ```
-css/devices.css                 Geräte-Schalter, Sichtbarkeit je Gerät, Optik der Pulte (cs-*/cq-*/mq-*/ma3-*)
+css/devices.css                 Geräteauswahl (Suche/Kategorien), Sichtbarkeit je Gerät, Optik der Pulte (cs-*/cq-*/mq-*/ma3-*)
 js/devices/
-  config.js                     Geräteliste (ID, Hashes, Titel, Kurzname, Modulpfad), Standardgerät, DEVICE_VIEW (Skalierung + Desktop-Layout)
-  index.js                      Geräte-Router: Schalter im Header, Container/Panels, Hash-Routing,
+  config.js                     Geräteliste (ID, Hashes, Titel, Modulpfad), Standardgerät, DEVICE_VIEW (Skalierung + Desktop-Layout)
+  categories.js                 Taxonomie der Bereiche (Audio/Licht/Video und Unterkategorien) + Maße der Auswahl (PICKER)
+  categoryMap.js                Zuordnung Geräte-ID → Kategorie, Hersteller, Suchbegriffe (unabhängig von config.js)
+  catalog.js                    Kategorie auflösen, umlautfeste Suche, Gruppierung
+  picker.js                     Geräteauswahl im Header (Suchfeld, Bereichs-Tabs, Geräteliste)
+  index.js                      Geräte-Router: Auswahl im Header, Container/Panels, Hash-Routing,
                                 views-Fassade (rescale/scaleInfo/activeContainer) für Zoom & Zoom-Führung
   deviceTutorials.js            Tutorial-System pro Gerät (nutzt chatPanel, answerProvider,
                                 tutorialEngine, highlighter aus js/tutorials/)
@@ -288,26 +292,43 @@ js/devices/
                                 Bausteine aus chamsys/components.js und chamsys/screenWindows.js
 ```
 
-Kurzbeschriftungen im Geräte-Schalter (`shortLabel`, z. B. „QQ 20“, „MA3“) erscheinen nur, wenn der Header sonst umbrechen würde (gemessen in `fitSwitcher`, kein fester Breakpoint) und im Telefon-Layout.
-
 ### Ablauf
 
 1. `js/app.js` baut wie bisher das QL1 auf. Danach erzeugt es mit `createDeviceRouter({ ql1: views })` den Router. Zoom-Leiste und Zoom-Führung (`initZoom`) bekommen `devices.views`, damit sie immer auf das aktive Gerät wirken.
 2. `devices.mount({ zoom })` lädt die Gerätemodule dynamisch und hängt pro Gerät einen Container (Klasse `view-container`, ohne `data-view-id`) in `#stage` und ein Chat-Panel neben das QL1-Panel. Chat und Tutorials eines Geräts werden erst beim ersten Einblenden aufgebaut.
-3. `devices.show()` wertet den Hash aus. Es setzt `body[data-device]`, den Titel im Header und den aktiven Schalter, beendet ein laufendes Tutorial des vorherigen Pults und blendet die Container um. Das aktive Chat-Panel trägt die ID `#tutorial-panel` (die anderen sind versteckt und ohne ID), so übernimmt es Layout und Optik des QL1-Panels.
+3. `devices.show()` wertet den Hash aus. Es setzt `body[data-device]`, den Titel im Header und das aktive Gerät in der Auswahl, beendet ein laufendes Tutorial des vorherigen Pults und blendet die Container um. Das aktive Chat-Panel trägt die ID `#tutorial-panel` (die anderen sind versteckt und ohne ID), so übernimmt es Layout und Optik des QL1-Panels.
 4. Ziele werden zur Laufzeit ins zentrale Register `js/tutorials/targets.js` eingetragen. Vorhandene Schlüssel werden nicht überschrieben.
 
 Geänderte gemeinsame Dateien (minimal):
 - `js/app.js`: Router einhängen (4 Stellen).
 - `js/tutorials/answerProvider.js`: optionale Parameter `intents`, `fallback` und `useChannel`. Die QL1-Standardwerte sind unverändert.
 
-`index.html` ist unverändert, `css/devices.css` wird von `js/devices/index.js` geladen.
+`index.html` enthält den Platzhalter `#device-picker-host` für die Geräteauswahl. `css/devices.css` wird von `js/devices/index.js` geladen.
 
 ### Neues Gerät hinzufügen
 
 1. Ordner `js/devices/<hersteller>/<gerät>/` nach dem Muster von `quickq20/` anlegen. Positionen gehören nur in `config.js`.
 2. In `js/devices/config.js` einen Eintrag mit `id`, `label`, `hashes`, `linkHash`, `title`, `subtitle` und `module` ergänzen.
-3. Ziele mit eindeutigem Präfix benennen, Tutorials nach dem Schema in `js/tutorials/data/` anlegen.
+3. In `js/devices/categoryMap.js` die ID dem passenden Bereich zuordnen (`category`, `subcategory`, optional `manufacturer`, `keywords`). Alternativ kann der Geräte-Eintrag selbst ein Feld `category` tragen (`'audio/consoles'` oder `{ category, subcategory }`) sowie `manufacturer` / `keywords` / `aliases`; diese Angaben überschreiben bzw. ergänzen die Map. Ein Eintrag in der Map darf schon vor dem Geräte-Eintrag stehen (so etwa `grandma3`), dann wird das Gerät automatisch einsortiert, sobald es in `DEVICES` landet.
+4. Ziele mit eindeutigem Präfix benennen, Tutorials nach dem Schema in `js/tutorials/data/` anlegen.
+
+### Geräteauswahl (Suche und Kategorien)
+
+Die Auswahl im Header ersetzt die frühere Knopfleiste. Ein kompakter Knopf („Gerät: QL1“) öffnet ein Panel mit Suchfeld, Bereichs-Tabs (Alle / Audio / Licht / Video) und den Unterkategorien. Eine Auswahl setzt denselben Hash wie bisher (`linkHash`, z. B. `#front`, `#quickq20`, `#mq250m`, `#gma3light`). Die bestehenden QL1-Hashes bleiben unverändert.
+
+Oberkategorien und Unterkategorien stehen nur in `js/devices/categories.js`:
+
+| Bereich | Unterkategorien |
+|---|---|
+| Audio | Consoles, Amps, Stageboxen, Software |
+| Licht | Consoles, Lampen, Moving Heads |
+| Video | Regien, Beamer, Screens |
+
+Leere Unterkategorien zeigen den Hinweis „noch keine Geräte“. Mit `PICKER.hideEmptySubcategories` in `categories.js` lassen sie sich ausblenden. Eine neue Unterkategorie wird nur in dieser Datei ergänzt.
+
+Die Suche ist unabhängig von Groß/Kleinschreibung und Umlauten und prüft Bezeichnung, Titel, Untertitel, Hersteller, Kategorie und hinterlegte Suchbegriffe/Aliase. Beispiele: „ql“, „yamaha“, „chamsys“, „licht“, „bühne“ / „buehne“.
+
+Aktuelle Einsortierung (über `categoryMap.js`): Yamaha QL1 → Audio / Consoles; Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light (`gma3light`) → Licht / Consoles. Die ID `grandma3` ist dort ebenfalls als Licht / Consoles vorausgetragen, falls ein Gerät später unter diesem Namen landet.
 
 ### Tutorials
 

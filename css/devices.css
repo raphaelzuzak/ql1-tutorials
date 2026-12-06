@@ -1,11 +1,19 @@
 /*
- * devices.css – Geräteauswahl und Chamsys-Pulte (QuickQ 20, MagicQ MQ250M).
+ * devices.css – Geräteauswahl (Suche/Kategorien) und Pulte (Chamsys, MA Lighting grandMA3 light).
  * Wird von js/devices/index.js nachgeladen. Positionen/Größen kommen aus den
  * config.js-Dateien der Pulte (inline gesetzt); hier stehen nur Farben,
  * Rahmen und Schrift. Das QL1 wird nicht verändert, nur ausgeblendet, wenn
  * ein anderes Gerät aktiv ist (body[data-device]).
  */
 :root {
+  --device-picker-min-width: 280px;
+  --device-picker-max-width: 440px;
+  --device-picker-max-height: 72vh;
+  --device-picker-offset: 8px;
+  --device-picker-z: 400;
+  --device-picker-chip-height: 36px;
+  --device-picker-item-height: 44px;
+  --device-picker-radius: 12px;
   --cs-body: #2b2e33;
   --cs-body-dark: #1d1f23;
   --cs-cheek: 26px;
@@ -24,26 +32,108 @@
   --cs-highlight-run: #3ad65a;
 }
 
-/* ---------- Geräteauswahl im Header ----------
-   Gleiche Optik wie .view-switch (app.css), eigene Klasse. */
-.device-switch {
-  display: inline-flex; padding: 3px; gap: 3px; margin-right: 0.5rem;
-  background: #0d0d0d; border: 1px solid var(--border); border-radius: 10px;
+/* ---------- Geräteauswahl im Header (Suche und Kategorien) ----------
+   Maße: PICKER in js/devices/categories.js, gesetzt von picker.js.
+   Der frühere Segment-Schalter (.device-switch) ist durch den Picker ersetzt;
+   #device-switch bleibt die ID des Picker-Wurzelelements. */
+#device-picker-host { position: relative; z-index: var(--device-picker-z); display: flex; flex: 0 0 auto; }
+.device-picker { position: relative; flex: 0 0 auto; }
+.device-picker__trigger {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  min-height: var(--view-switch-height); min-width: var(--touch-target-min);
+  padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 10px;
+  background: #0d0d0d; color: #fff; font: inherit; font-size: 0.9rem;
+  cursor: pointer; touch-action: manipulation;
 }
-.device-switch button {
-  min-height: var(--view-switch-height); min-width: var(--touch-target-min); padding: 0 0.9rem;
-  border: 0; border-radius: 7px; background: transparent; color: #bbb;
-  font: inherit; font-size: 0.9rem; cursor: pointer; touch-action: manipulation;
+.device-picker__trigger:hover { border-color: #555; }
+.device-picker.is-open .device-picker__trigger,
+.device-picker__trigger:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.device-picker__kicker { color: #999; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.device-picker__current { font-weight: 600; }
+.device-picker__chevron { color: #888; font-size: 0.8rem; }
+.device-picker.is-open .device-picker__chevron { transform: rotate(180deg); }
+
+.device-picker__panel {
+  position: absolute; top: calc(100% + var(--device-picker-offset)); right: 0;
+  z-index: var(--device-picker-z);
+  display: flex; flex-direction: column;
+  width: min(var(--device-picker-max-width), calc(100vw - 1.5rem));
+  min-width: min(var(--device-picker-min-width), calc(100vw - 1.5rem));
+  max-height: var(--device-picker-max-height);
+  padding: 0.75rem; gap: 0.65rem;
+  background: #161616; border: 1px solid var(--border);
+  border-radius: var(--device-picker-radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
 }
-.device-switch button:hover { color: #fff; }
-.device-switch button.is-active { background: var(--accent); color: #fff; font-weight: 600; }
-.device-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-body[data-height="short"] .device-switch button { min-height: 32px; }
-body[data-layout="stacked"] .device-switch { width: 100%; margin-right: 0; }
-body[data-layout="stacked"] .device-switch button { flex: 1; padding: 0 0.4rem; min-height: 32px; font-size: 0.85rem; }
-.device-switch__short { display: none; }
-body[data-layout="stacked"] .device-switch__full, .device-switch.is-compact .device-switch__full { display: none; }
-body[data-layout="stacked"] .device-switch__short, .device-switch.is-compact .device-switch__short { display: inline; }
+.device-picker__panel[hidden] { display: none !important; }
+
+.device-picker__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.device-picker__title { margin: 0; font-size: 0.95rem; font-weight: 600; }
+.device-picker__close {
+  width: var(--touch-target-min); height: var(--touch-target-min);
+  border: 0; border-radius: 8px; background: transparent; color: #ccc;
+  font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.device-picker__close:hover { background: #2a2a2a; color: #fff; }
+.device-picker__close:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+.device-picker__sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.device-picker__search { position: relative; }
+.device-picker__input {
+  width: 100%; min-height: var(--touch-target-min); padding: 0 0.85rem;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: #0d0d0d; color: var(--text); font: inherit; font-size: 1rem;
+}
+.device-picker__input::placeholder { color: #777; }
+.device-picker__input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.device-picker__tabs {
+  display: flex; flex-wrap: wrap; gap: 0.35rem;
+}
+.device-picker__tab {
+  flex: 1 1 auto; min-height: var(--device-picker-chip-height);
+  min-width: var(--touch-target-min); padding: 0 0.7rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: #0d0d0d; color: #bbb; font: inherit; font-size: 0.85rem;
+  cursor: pointer; touch-action: manipulation;
+}
+.device-picker__tab:hover { color: #fff; }
+.device-picker__tab.is-active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.device-picker__tab:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+.device-picker__results { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.device-picker__group + .device-picker__group { margin-top: 0.7rem; }
+.device-picker__group-title {
+  margin: 0 0 0.35rem; color: #999; font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.device-picker__list { display: flex; flex-direction: column; gap: 0.25rem; }
+.device-picker__device {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  width: 100%; min-height: var(--device-picker-item-height);
+  padding: 0.4rem 0.7rem; border: 0; border-radius: 8px;
+  background: transparent; color: var(--text); font: inherit; text-align: left;
+  cursor: pointer; touch-action: manipulation;
+}
+.device-picker__device:hover { background: #242424; }
+.device-picker__device.is-active { background: #123243; box-shadow: inset 3px 0 0 var(--accent); }
+.device-picker__device:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.device-picker__device-label { font-weight: 600; }
+.device-picker__device-meta { color: #999; font-size: 0.8rem; }
+/* div statt p: in app.css blendet header p auf schmalen Schirmen die Untertitel aus. */
+.device-picker__empty { display: block; margin: 0 0 0.25rem; padding: 0.15rem 0.7rem 0.35rem; color: #aaa; font-size: 0.8rem; font-style: italic; }
+
+body[data-height="short"] .device-picker__trigger { min-height: 32px; }
+body[data-layout="stacked"] #device-picker-host,
+body[data-layout="stacked"] .device-picker,
+body[data-layout="stacked"] .device-picker__trigger { width: 100%; }
+body[data-layout="stacked"] .device-picker__panel {
+  left: 0; right: 0; width: 100%; min-width: 0;
+}
+
 /* Anderes Gerät aktiv: QL1-Ansichten und QL1-Ansichts-Schalter ausblenden.
    (Das Chat-Panel wechselt js/devices/index.js: das aktive trägt #tutorial-panel.) */
 body[data-device]:not([data-device="ql1"]) #view-switch,

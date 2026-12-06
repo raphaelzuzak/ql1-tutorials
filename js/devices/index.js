@@ -4,7 +4,7 @@
  * Das QL1 (Vorderseite/Rückseite/StageMix) wird unverändert von js/app.js
  * aufgebaut. Dieses Modul ergänzt weitere Geräte (Chamsys QuickQ 20,
  * MagicQ MQ250M, MA Lighting grandMA3 light), ohne den QL1-Code umzubauen:
- *  - Geräte-Schalter im Header (Optik wie der Ansichts-Schalter)
+ *  - Geräteauswahl im Header (Suche und Kategorien, js/devices/picker.js)
  *  - pro Gerät ein eigener Ansichts-Container (in #stage) und ein eigenes
  *    Chat-Panel (gleiche Bausteine wie beim QL1, siehe deviceTutorials.js)
  *  - Routing über den URL-Hash (#quickq20, #mq250m, #gma3light); alle anderen Hashes
@@ -22,6 +22,7 @@ import { DEVICES, DEFAULT_DEVICE, DEVICE_VIEW } from './config.js';
 import { el } from '../dom.js';
 import { createScaler } from '../scaling.js';
 import { initDeviceTutorials } from './deviceTutorials.js';
+import { createDevicePicker } from './picker.js';
 
 const STYLESHEET = 'css/devices.css';
 /** ID, die das Chat-Panel des aktiven Geräts trägt (Optik/Layout aus app.css + tutorial.css). */
@@ -48,55 +49,6 @@ function ensureStylesheet() {
   link.rel = 'stylesheet';
   link.href = STYLESHEET;
   document.head.append(link);
-}
-
-/**
- * Segment-Schalter für die Geräte, vor dem Ansichts-Schalter des QL1.
- * Bewusst ohne Klasse .view-switch (Selektoren auf den QL1-Schalter bleiben
- * eindeutig); die Optik übernimmt css/devices.css.
- */
-function createSwitcher(header) {
-  const nav = el('nav', 'device-switch');
-  nav.id = 'device-switch';
-  nav.setAttribute('aria-label', 'Gerät wählen');
-  DEVICES.forEach((device) => {
-    const button = el('button', '');
-    if (device.shortLabel) {
-      // Kurzform bei Platzmangel (nav.is-compact bzw. Layout "stacked", css/devices.css).
-      button.append(el('span', 'device-switch__full', device.label), el('span', 'device-switch__short', device.shortLabel));
-      button.setAttribute('aria-label', device.label);
-    } else {
-      button.textContent = device.label;
-    }
-    button.type = 'button';
-    button.dataset.device = device.id;
-    button.dataset.control = `device-${device.id}`;
-    button.addEventListener('click', () => {
-      if (location.hash.replace('#', '') !== device.linkHash) location.hash = device.linkHash;
-    });
-    nav.append(button);
-  });
-  const viewSwitch = header.querySelector('#view-switch');
-  if (viewSwitch) viewSwitch.before(nav);
-  else header.append(nav);
-  return nav;
-}
-
-/**
- * Kurzbeschriftungen einschalten, sobald der Header im breiten Layout sonst
- * in eine zweite Zeile umbrechen würde (gemessen statt fester Breakpoints).
- * @returns {() => void}  erneut prüfen (nach Titelwechsel)
- */
-function fitSwitcher(header, nav) {
-  const check = () => {
-    nav.classList.remove('is-compact');
-    if (document.body.dataset.layout === 'stacked') return;
-    const tops = [...header.children].filter((node) => node.offsetParent !== null).map((node) => node.getBoundingClientRect().top);
-    if (Math.max(...tops) > Math.min(...tops)) nav.classList.add('is-compact');
-  };
-  window.addEventListener('resize', check);
-  document.fonts?.ready.then(check);
-  return check;
 }
 
 /**
@@ -166,8 +118,7 @@ export function createDeviceRouter({ ql1 }) {
   const titleEl = header.querySelector('h1');
   const subtitleEl = header.querySelector('.header-title p');
   const baseDocumentTitle = document.title;
-  const switcher = createSwitcher(header);
-  const fitHeader = fitSwitcher(header, switcher);
+  const picker = createDevicePicker(header);
   const mounted = new Map();
   let activeId = DEFAULT_DEVICE;
 
@@ -200,12 +151,8 @@ export function createDeviceRouter({ ql1 }) {
     if (titleEl) titleEl.textContent = device.title;
     if (subtitleEl) subtitleEl.textContent = device.subtitle;
     document.title = device.id === DEFAULT_DEVICE ? baseDocumentTitle : `${device.label} Tutorials`;
-    switcher.querySelectorAll('[data-device]').forEach((button) => {
-      const selected = button.dataset.device === device.id;
-      button.classList.toggle('is-active', selected);
-      button.setAttribute('aria-pressed', String(selected));
-    });
-    fitHeader();
+    picker.setActive(device.id);
+    if (changed) picker.close();
     // Ein laufendes Tutorial eines anderen Pults beenden (Markierung/Fenster).
     if (changed && previous) previous.tutorials?.engine.stop();
     mounted.forEach((entry, id) => { entry.container.hidden = id !== device.id; });

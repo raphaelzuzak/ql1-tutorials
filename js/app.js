@@ -56,8 +56,13 @@ async function init() {
       ]
     });
 
+    // Geräte-Router (QL1 bleibt Standard; Chamsys-Pulte in js/devices/). Seine
+    // views-Schnittstelle zeigt auf das aktive Gerät, damit der Zoom überall wirkt.
+    const { createDeviceRouter } = await import('./devices/index.js');
+    const devices = createDeviceRouter({ ql1: views });
+
     setProgress(APP.progress.tutorialsLoaded, 'Lade Tutorials...');
-    const zoom = initZoom({ stage: document.getElementById('stage'), views });
+    const zoom = initZoom({ stage: document.getElementById('stage'), views: devices.views });
 
     initTutorials({
       panel: document.getElementById('tutorial-panel'),
@@ -68,6 +73,9 @@ async function init() {
       zoom
     });
 
+    // Weitere Geräte (Chamsys QuickQ 20, MagicQ MQ250M), siehe js/devices/.
+    await devices.mount({ zoom });
+
     setProgress(APP.progress.done, 'Fertig');
     await wait(APP.loadingFinishDelayMs);
 
@@ -76,6 +84,7 @@ async function init() {
     // Erst jetzt hat der Container eine Größe (vorher display:none).
     // views.show() blendet die Ansicht aus dem URL-Hash ein und skaliert sie.
     views.show();
+    devices.show();
   } catch (error) {
     console.error(error);
     setProgress(0, `Fehler: ${error.message}`);

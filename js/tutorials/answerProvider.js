@@ -27,15 +27,22 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Lokaler Provider: erkennt Intents per Schlüsselwort.
- * @param {{ getTutorial: (id: string) => any }} deps
+ * Ohne weitere Angaben gelten die QL1-Intents (intents.js). Andere Geräte
+ * (js/devices/) übergeben eigene `intents`/`fallback` und schalten die
+ * QL1-Kanalerkennung mit `useChannel: false` ab.
+ * @param {{ getTutorial: (id: string) => any, intents?: Array<Object>,
+ *           fallback?: { reply: string, suggestions?: Array<Object> }, useChannel?: boolean }} deps
  */
-export function createLocalAnswerProvider({ getTutorial }) {
+export function createLocalAnswerProvider({ getTutorial, intents = INTENTS, fallback = FALLBACK, useChannel = true }) {
   return {
     name: 'local',
     async answer(question) {
       await wait(CHAT.localReplyDelayMs);
-      const { match, channel, outOfRange } = matchIntent(question, INTENTS);
-      if (!match) return { text: FALLBACK.reply, suggestions: FALLBACK.suggestions };
+      const result = matchIntent(question, intents);
+      const { match } = result;
+      const channel = useChannel ? result.channel : null;
+      const outOfRange = useChannel ? result.outOfRange : null;
+      if (!match) return { text: fallback.reply, suggestions: fallback.suggestions };
 
       const { intent } = match;
       const tutorialId = intent.tutorial ?? intent.suggestions?.[0]?.tutorial;

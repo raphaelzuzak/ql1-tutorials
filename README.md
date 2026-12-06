@@ -12,6 +12,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
 - Bedienbar mit Maus, Touch und Tastatur
 - **Tutorial-System mit Chat und visueller Führung** (rechts angedockt, auf dem Telefon unten und einklappbar): Fragen wie „Wie aktiviere ich den Automixer?“ oder „Gitarre auf Kanal 2 ist zu höhenlastig, mach sie bassiger“ starten eine Schritt-für-Schritt-Anleitung. Das jeweilige Bedienelement pulsiert rot. „Weiter“ oder ein Tippen auf das markierte Element führt zum nächsten Schritt, und Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT …) gehen dabei auf. Antworten sind vorerst vordefiniert; eine echte KI lässt sich später anbinden.
   - Tutorials: Automixer einrichten (Handbuch S. 38), Gitarre wärmer per EQ, Gitarre: Octaver (HQ.PITCH als Insert)
+- **Weitere Geräte: Chamsys QuickQ 20 und MagicQ MQ250M** (Geräte-Schalter im Header, Adresse `#quickq20` bzw. `#mq250m`; ohne Hash oder mit den QL1-Hashes bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-und-magicq-mq250m)
 
 ## Architektur
 
@@ -228,6 +229,80 @@ Geschätzte Werte sind im Code mit `// UNSICHER:` markiert, bewusste Entscheidun
 - Tutorial-System: Die Touchscreen-Fenster (VIRTUAL RACK, RACK MOUNTER, CH SELECT, INSERT/DIRECT OUT, AUTOMIXER, EFFECT EDIT, HPF/EQ) sind schematisch und folgen dem Quick Guide des Handbuchs (S. 37–40), nicht Bildschirmfotos. Die Function-Access-Tasten sind beschriftet statt mit Symbolen dargestellt. Der OK-Schritt im RACK MOUNTER und CLOSE im CH SELECT sind angenommen. Die Feldbezeichnung „AUTOMIXER (POST FADER)“ ist eine Interpretation von „INSERT field farthest to the right“. Einen Effekttyp „Octaver“ gibt es nicht, deshalb wird HQ.PITCH −12 verwendet. Die EQ-Werte im Gitarren-Tutorial sind übliche Startwerte, keine Herstellerangabe.
 - StageMix: Der Tablet-Rahmen ist generisch. Ohne die Layer-Tasten (CH 1-32/33-64, beim QL1 nicht nötig) sind die Bank-Blöcke gleichmäßig verteilt. Die unteren Navigationstasten sind leicht zusammengerückt. Es gilt dieselbe Faderkennlinie wie an der Konsole, und die Meterpegel sind reine Demo-Werte.
 
+## Weitere Geräte: Chamsys QuickQ 20 und MagicQ MQ250M
+
+Die beiden Chamsys-Lichtpulte sind als eigene Module ergänzt. Der QL1-Code bleibt unverändert. Ein Geräte-Router blendet je nach Hash entweder das QL1 oder ein Chamsys-Pult ein.
+
+### Ordner
+
+```
+css/devices.css                 Geräte-Schalter, Sichtbarkeit je Gerät, Chamsys-Optik (cs-*/cq-*/mq-*)
+js/devices/
+  config.js                     Geräteliste (ID, Hashes, Titel, Modulpfad), Standardgerät, maxScale
+  index.js                      Geräte-Router: Schalter im Header, Container/Panels, Hash-Routing,
+                                views-Fassade (rescale/scaleInfo/activeContainer) für Zoom & Auto-Zoom
+  deviceTutorials.js            Tutorial-System pro Gerät (nutzt chatPanel, answerProvider,
+                                tutorialEngine, highlighter aus js/tutorials/)
+  chamsys/
+    config.js                   gemeinsame Verhaltenswerte (Fader, Encoder, Tasten-Blinkzeit)
+    components.js               Bausteine: Taste, LED, Fader (Ziehen/Tastatur), Encoder, Rahmen, Label
+    screenWindows.js            Touchscreen-Fenster (öffnen/schließen) für Tutorials
+    quickq20/ | mq250m/         je Pult:
+      config.js                 ALLE Positionen und Maße (Designkoordinaten) + Texte
+      console.js                baut das Pult aus config.js
+      screen.js                 Touchscreen (QuickQ-Oberfläche bzw. MagicQ-Oberfläche + Kommandozeile)
+      screens.js                Tutorial-Fenster (Patch, Fixture-Auswahl, Cue-Stack …)
+      targets.js                Highlight-Ziele (Präfix qq20- bzw. mq-)
+      intents.js                Chat-Fragen → Tutorial, Fallback-Text, Beispielfragen
+      tutorials/                ein Tutorial pro Datei + index.js
+      device.js                 Gerätemodul (default export): design, build, targets, tutorials, intents …
+```
+
+### Ablauf
+
+1. `js/app.js` baut wie bisher das QL1 auf. Danach erzeugt es mit `createDeviceRouter({ ql1: views })` den Router. Zoom-Leiste und Auto-Zoom (`initZoom`) bekommen `devices.views`, damit sie immer auf das aktive Gerät wirken.
+2. `devices.mount({ zoom })` lädt die Gerätemodule dynamisch und hängt pro Gerät einen Container (Klasse `view-container`, ohne `data-view-id`) in `#stage` und ein Chat-Panel neben das QL1-Panel. Chat und Tutorials eines Geräts werden erst beim ersten Einblenden aufgebaut.
+3. `devices.show()` wertet den Hash aus. Es setzt `body[data-device]`, den Titel im Header und den aktiven Schalter, beendet ein laufendes Tutorial des vorherigen Pults und blendet die Container um. Das aktive Chat-Panel trägt die ID `#tutorial-panel` (die anderen sind versteckt und ohne ID), so übernimmt es Layout und Optik des QL1-Panels.
+4. Ziele werden zur Laufzeit ins zentrale Register `js/tutorials/targets.js` eingetragen. Vorhandene Schlüssel werden nicht überschrieben.
+
+Geänderte gemeinsame Dateien (minimal):
+- `js/app.js`: Router einhängen (4 Stellen).
+- `js/tutorials/answerProvider.js`: optionale Parameter `intents`, `fallback` und `useChannel`. Die QL1-Standardwerte sind unverändert.
+
+`index.html` ist unverändert, `css/devices.css` wird von `js/devices/index.js` geladen.
+
+### Neues Gerät hinzufügen
+
+1. Ordner `js/devices/<hersteller>/<gerät>/` nach dem Muster von `quickq20/` anlegen. Positionen gehören nur in `config.js`.
+2. In `js/devices/config.js` einen Eintrag mit `id`, `label`, `hashes`, `linkHash`, `title`, `subtitle` und `module` ergänzen.
+3. Ziele mit eindeutigem Präfix benennen, Tutorials nach dem Schema in `js/tutorials/data/` anlegen.
+
+### Tutorials
+
+| Gerät | ID | Titel | Handbuch |
+|---|---|---|---|
+| QuickQ 20 | `qq20-record-cue` | Cue aufnehmen & starten | QuickQ-Handbuch v13: „Recording a Cue on a Playback“, „Control Fixtures with Recorded Cues“, „Activating/Releasing Cues“ |
+| QuickQ 20 | `qq20-go-cue` | Cue-Stack mit GO abfahren | QuickQ-Handbuch v13, recordingcues.html: „Changing a Chase to a Cue Stack“, „Playing Back a Cue Stack“, „Go to a Cue“, „Theatre Mode“ |
+| QuickQ 20 | `qq20-patch` | Fixture patchen | QuickQ-Handbuch v13, newshows.html: „Patching Step by Step“ (Main Menu → Patch → + → Find → Hersteller/Fixture/Modus → Universe/Startadresse/Anzahl) |
+| MQ250M | `mq-record-cue` | Cue aufnehmen & starten | MagicQ-Handbuch 1.9.9.x, Quick Start: `1 THRU 4 @ FULL ENTER`, RECORD + S, CLEAR |
+| MQ250M | `mq-go-cue` | Cue-Stack mit GO abfahren | MagicQ-Handbuch 1.9.9.x, Playback: GO/PAUSE je Playback und große GO/PAUSE für das aktuelle Playback |
+| MQ250M | `mq-patch` | Fixture patchen | MagicQ-Handbuch 1.9.9.x, Quick Start / Patching: PATCH → CHOOSE HEAD → Modus → PATCH IT → „Anzahl @ Universe - Adresse“ ENTER |
+
+Die genauen Abschnitte stehen jeweils im Kopf der Tutorial-Datei.
+
+### Prüfen
+
+Das Puppeteer-Skript `verify-chamsys.js` (liegt außerhalb des Repos) prüft bei 1280×800, 1024×768 und 390×844 die QL1-Ansichten, beide Pulte, alle sechs Tutorials, die Chat-Erkennung und den Gerätewechsel. Sie meldet auch Konsolenfehler.
+
+### Unsicherheiten (mit `UNSICHER` im Code markiert)
+
+- Alle Positionen sind aus den Produktfotos (perspektivisch) geschätzt und werden später mit Fotos justiert. Sie liegen zentral in `quickq20/config.js` bzw. `mq250m/config.js`.
+- Die Touchscreens und Tutorial-Fenster sind schematisch nach Handbuchtext, keine Bildschirmkopien. Reihenfolge und Beschriftung der Soft-Buttons sind teilweise angenommen.
+- QuickQ 20: Die Taste ❚❚ im MASTER-Bereich wird als Pause/Stop gedeutet.
+- MQ250M: Die Belegung der Programmer-Tasten folgt dem Produktfoto. Einzelne kleine Beschriftungen sind auf dem Foto nicht lesbar und angenommen. Die Motorfader-Farben sind Demo-Werte.
+- Auf dem Telefon sind die Bedienelemente klein. Auto-Zoom vergrößert das jeweilige Ziel.
+- Logos werden nur als Schriftzug angedeutet.
+
 ## Lokal starten
 
 ```
@@ -235,7 +310,7 @@ cd /workspace/ql1-tutorials
 python3 -m http.server 8000
 ```
 
-Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
+Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
 
 ## Referenzquellen
 
@@ -248,6 +323,9 @@ Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: h
 - Yamaha Manual Library (Pro Audio): https://usa.yamaha.com/products/contents/proaudio/downloads/manuals/index.html
 - QL StageMix User Guide (V6), Kap. 4 „Mixer window“ / Meter Bridge / Master-Bank: https://www.mjhsound.co.uk/content/files/yamaha-ql-series-stagemix-ver6-user-guide.pdf
 - Yamaha QL StageMix Produktseite: https://usa.yamaha.com/business/audio/products/software-apps/ql-stagemix/
+
+- Chamsys QuickQ 20: Produktseite mit Fotos https://chamsyslighting.com/product/quickq-20/ und QuickQ-Handbuch v13 https://docs.chamsys.co.uk/quickq/13.0/manual/ (getting started, QuickQ user interface, new shows/patch, recording cues, recorded cues)
+- Chamsys MagicQ MQ250M: Produktseite mit Fotos https://chamsyslighting.com/product/magicq-mq250m-stadium-console/ und MagicQ-Handbuch 1.9.9.x https://docs.chamsys.co.uk/magicq/1.9.9.x/manual/ (quick_start.html, console_layout.html, patching.html, playback.html)
 
 Die Referenzbilder selbst sind nicht im Repository enthalten (Urheberrecht). Alle Darstellungen sind eigene Nachzeichnungen; Markenlogos werden nicht reproduziert.
 

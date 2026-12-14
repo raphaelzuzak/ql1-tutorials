@@ -74,5 +74,8 @@ body[data-layout="stacked"] .setup-bar__info { max-height: 5.5em; overflow: auto
 .setup-unavailable__label { font-weight: 600; color: #fff; }
 .setup-unavailable__back { display: inline-block; margin-top: 0.6rem; color: var(--accent); }
 
+.setup-chat__info { padding: 1rem; color: #ccc; }
+.setup-chat__info h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: #fff; }
+
 /* ---------- Setups in der Geräteauswahl ---------- */
 .device-picker__group--setups .device-picker__device-label::before { content: '⧉ '; color: #888; }

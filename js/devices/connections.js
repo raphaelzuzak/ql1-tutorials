@@ -241,6 +241,13 @@ export const CONNECTIONS = [
 
 const deviceById = (id) => DEVICES.find((device) => device.id === id) ?? null;
 
+/** Namen geplanter Geräte (noch ohne Eintrag in devices/config.js), damit Hinweise lesbar bleiben. */
+const PLANNED_LABELS = {
+  'astera-app': 'Astera App',
+  'cameo-moving-head': 'Cameo Moving Head',
+  'roland-v8hd': 'Roland V-8HD'
+};
+
 /** Gerät ist als Fläche im Setup nutzbar (live und mit Gerätemodul). */
 export function isPaneDevice(id) {
   const device = deviceById(id);
@@ -257,7 +264,7 @@ export const connectionById = (id) => CONNECTIONS.find((conn) => conn.id === id)
 export const setupHash = (idOrDevices) => SETUP_HASH_PREFIX + (Array.isArray(idOrDevices) ? idOrDevices.join(SETUP_DEVICE_SEPARATOR) : idOrDevices);
 
 /** Beschriftung eines Endpunkts (Gerät, Zubehör oder freier Text). */
-export const endpointLabel = (id) => deviceById(id)?.label ?? ACCESSORIES[id]?.short ?? id;
+export const endpointLabel = (id) => deviceById(id)?.label ?? PLANNED_LABELS[id] ?? ACCESSORIES[id]?.short ?? id;
 export const linkType = (id) => LINK_TYPES[id] ?? { label: id, short: id, icon: '↔', wireless: false, note: '' };
 /** Zubehör eines Setups mit Infokarte. */
 export const requirementsFor = (connection) => (connection?.requires ?? [])

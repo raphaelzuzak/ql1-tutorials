@@ -13,7 +13,9 @@ export default {
   keywords: ['beamer', 'projektor', 'hdmi', 'bild', 'atem', 'ausgang'],
   params: { input: 2 },
   steps: [
-    accessoryStep('hdmi-cable', 'Verbinde HDMI OUT des ATEM Mini Pro mit einem HDMI-Eingang des Beamers.'),
+    accessoryStep('hdmi-cable', 'Du brauchst ein HDMI-Kabel (über ca. 10–15 m aktiv oder mit Extender).'),
+    { device: 'atem-mini-pro', text: 'Steck das Kabel am ATEM in HDMI OUT …', target: 'atem-hdmi-out', advance: 'next', screen: null },
+    { device: 'beamer', text: '… und am Beamer in einen HDMI-Eingang.', target: 'eb-hdmi-in', advance: 'next', screen: null },
     ...segment('atem-mini-pro', atemOutput, { from: 0, to: 2, replace: { 0: { text: 'ATEM: Der HDMI-Ausgang zeigt ab Werk das Multiview (M/V). Mit VIDEO OUT wählst du, was am Beamer ankommt.' } } }),
     ...segment('beamer', ebSource, { from: 1, to: 2, replace: { 1: { text: 'Beamer: Drücke HDMI auf der Fernbedienung.' } } }),
     { device: 'atem-mini-pro', text: 'ATEM: Wähle Eingang {input} …', target: 'atem-input', advance: 'click', screen: null },

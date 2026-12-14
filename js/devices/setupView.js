@@ -224,7 +224,9 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
     const record = panelFor(setup);
     activatePanel(record.panel);
     if (setup.status !== 'live') {
-      record.panel.replaceChildren(el('h2', '', setup.label), el('p', '', setup.connection?.description ?? ''));
+      const info = el('div', 'setup-chat__info');
+      info.append(el('h2', '', setup.label), el('p', '', setup.connection?.description ?? ''));
+      record.panel.replaceChildren(info);
       showNotice(setup);
       return { title: SETUP_TEXT.titlePrefix + ': ' + setup.label, subtitle: SETUP_TEXT.unavailableTitle };
     }

@@ -8,7 +8,7 @@ import { createScaler } from '../scaling.js';
 import { initDeviceTutorials } from './deviceTutorials.js';
 import { createDevicePicker } from './picker.js';
 import { registerExplanations } from '../explain/registry.js';
-import { parseSetupHash, validateConnections } from './connections.js';
+import { parseSetupHash, validateConnections, endpointLabel } from './connections.js';
 import { createSetupView } from './setupView.js';
 import { CROSS_DEVICE_TUTORIALS, validateCrossTutorials } from '../tutorials/crossDevice/index.js';
 import { SETUP_TEXT } from './setupConfig.js';
@@ -152,7 +152,7 @@ export function createDeviceRouter({ ql1 }) {
 
   const shortName = (id) => {
     const device = DEVICES.find((entry) => entry.id === id);
-    return device?.shortLabel ?? device?.label ?? id;
+    return device?.shortLabel ?? device?.label ?? endpointLabel(id);
   };
 
   function showSetup(setup) {

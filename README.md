@@ -14,6 +14,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
   - 18 Tutorials (Liste unter [Tutorial-Liste](#tutorial-liste)): Automixer (ausführlich, Kurzfassung, Parameter), Gain & HPF, EQ-Grundlagen, Szene speichern/abrufen, Dante-Patch (Rio → QL1), Sends on Fader, DCA & Mute-Gruppen, CUE, Show auf USB speichern/laden, Klang-Tutorials (Gitarre wärmer, Stimme klarer, Kick mit Druck, Bass ohne Matsch), Octaver
   - Der Chat versteht Umlaute, Tippfehler, Synonyme und Wortformen, erkennt Kanal, Szene, Mix und DCA, erklärt Begriffe („Was macht der HPF?“), fragt bei Mehrdeutigkeit mit Knöpfen nach und schlägt bei Klangproblemen („Stimme zu dumpf“, „Kick mehr Druck“, „Bass matscht“) das passende Tutorial für Instrument und Kanal vor
 - **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräteauswahl im Header mit Suche und Kategorien Audio/Licht/Video, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes `#front`, `#rear`, `#stagemix` bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light) und [Geräteauswahl](#geräteauswahl-suche-und-kategorien)
+- **Setups (mehrere Geräte gemeinsam)**: z. B. `#setup=quickq20-mq250m` – Geräte nebeneinander, Verbindungsleiste mit Zubehör (Sender, Kabel), geräteübergreifende Tutorials, siehe [Setups](#setups-mehrere-geräte-gemeinsam-verknüpfungen)
 - **Video: Videoregie ATEM Mini Pro, Beamer (Epson EB-Serie) und Monitor mit OSD** (Adresse `#atem-mini-pro`, `#beamer`, `#monitor`): gleiches Tutorial-System (Chat, Schritte, rote Markierung, Zoom-Zone, Pinch, „⤢ Gesamtansicht“), siehe [Video-Geräte](#video-geräte-atem-mini-pro-beamer-monitor)
 
 ## Architektur
@@ -631,7 +632,7 @@ Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Ver
 |---|---|---|---|---|
 | `quickq20-mq250m` | QuickQ 20, MQ250M | USB-Stick, DMX-Kabel | Show vom QuickQ 20 aufs MQ250M; Patch-Vergleich | live |
 | `mq250m-gma3` | MQ250M, grandMA3 light | DMX-Kabel | Patch-Vergleich MQ250M ↔ grandMA3 light | live |
-| `atem-beamer` | ATEM Mini Pro, Beamer | HDMI-Kabel | ATEM-Bild auf den Beamer | live |
+| `atem-beamer` | ATEM Mini Pro, Beamer | HDMI-Kabel, VIDEO OUT auf PGM | ATEM-Bild auf den Beamer | live |
 | `astera-chamsys`, `astera-mq250m` | QuickQ 20 / MQ250M, Astera App | DMX → AsteraBox ART7 → CRMX, App per Bluetooth (Sender nötig) | Astera-Leuchten am Pult | bald (wartet auf Astera App) |
 | `cameo-chamsys`, `cameo-mq250m`, `cameo-gma3` | Pult, Cameo Moving Head | DMX-Kabel + Terminator | Cameo Moving Heads am Pult | bald (wartet auf Cameo-Modul) |
 | `dante-ql1`, `roland-monitor` | – | Dante / HDMI | – | bald |

@@ -117,6 +117,20 @@ export const DEVICES = [
     module: './ma/grandma3light/device.js'
   },
   {
+    id: 'astera-app',
+    label: 'Astera App',
+    shortLabel: 'Astera',
+    title: 'Astera App – Interactive Tutorials',
+    subtitle: 'Licht-App · Leuchten koppeln, Targets, Programme, Farben, DMX-Konfiguration',
+    hashes: ['astera-app', 'astera'],
+    linkHash: 'astera-app',
+    category: 'licht',
+    subcategory: 'software',
+    manufacturer: 'Astera',
+    keywords: ['astera', 'asterapp', 'astera app', 'titan', 'titan tube', 'ax3', 'ax5', 'ax9', 'ax10', 'bluetooth', 'asterabox', 'tube', 'leuchten', 'lichtapp', 'app'],
+    module: './astera/app/device.js'
+  },
+  {
     id: 'atem-mini-pro',
     label: 'ATEM',
     title: 'Blackmagic ATEM Mini Pro – Interactive Tutorials',

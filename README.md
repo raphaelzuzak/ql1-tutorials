@@ -15,6 +15,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
   - Der Chat versteht Umlaute, Tippfehler, Synonyme und Wortformen, erkennt Kanal, Szene, Mix und DCA, erklärt Begriffe („Was macht der HPF?“), fragt bei Mehrdeutigkeit mit Knöpfen nach und schlägt bei Klangproblemen („Stimme zu dumpf“, „Kick mehr Druck“, „Bass matscht“) das passende Tutorial für Instrument und Kanal vor
 - **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräteauswahl im Header mit Suche und Kategorien Audio/Licht/Video, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes `#front`, `#rear`, `#stagemix` bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light) und [Geräteauswahl](#geräteauswahl-suche-und-kategorien)
 - **Setups (mehrere Geräte gemeinsam)**: z. B. `#setup=quickq20-mq250m` – Geräte nebeneinander, Verbindungsleiste mit Zubehör (Sender, Kabel), geräteübergreifende Tutorials, siehe [Setups](#setups-mehrere-geräte-gemeinsam-verknüpfungen)
+- **Licht-App: Astera App** (Adresse `#astera-app`): eigene Tablet-Oberfläche mit Lights, Targets, Programs, Edit, Brightness, Farbdialog und DMX-Konfiguration, 6 Tutorials, Erklärfenster, siehe [Astera App](#astera-app-licht--software)
 - **Video: Videoregie ATEM Mini Pro, Beamer (Epson EB-Serie) und Monitor mit OSD** (Adresse `#atem-mini-pro`, `#beamer`, `#monitor`): gleiches Tutorial-System (Chat, Schritte, rote Markierung, Zoom-Zone, Pinch, „⤢ Gesamtansicht“), siehe [Video-Geräte](#video-geräte-atem-mini-pro-beamer-monitor)
 
 ## Architektur
@@ -378,7 +379,7 @@ Geänderte gemeinsame Dateien (minimal):
 
 1. Ordner `js/devices/<hersteller>/<gerät>/` nach dem Muster von `quickq20/` anlegen. Positionen gehören nur in `config.js`.
 2. In `js/devices/config.js` einen Eintrag mit `id`, `label`, `hashes`, `linkHash`, `title`, `subtitle` und `module` ergänzen. Ein Gerät, das noch nicht wählbar sein soll, trägt `status: 'soon'` (ohne Routing-Felder) und erscheint in der Liste grau mit „bald verfügbar“. Freischalten: `status` weglassen oder `'live'` setzen und die Routing-Felder sowie `module` ergänzen.
-3. Gerät einordnen: im Geräte-Eintrag in `js/devices/config.js` die Felder `category` (`'audio'`, `'licht'` oder `'video'`) und `subcategory` setzen, z. B. `category: 'video', subcategory: 'regien'`. Gültige IDs (alle klein): Audio `consoles`, `amps`, `stageboxen`, `software`; Licht `consoles`, `lampen`, `moving-heads`; Video `regien`, `beamer`, `screens` (Definition in `categories.js`). Optional `manufacturer`, `keywords`, `aliases` für die Suche und `placements` für weitere Einordnungen (z. B. `{ category: 'audio', subcategory: 'software', note: 'StageMix', linkHash: 'stagemix' }`). Fehlen die Felder, greift `js/devices/categoryMap.js` (Zuordnung per Geräte-ID, darf schon vor dem Geräte-Eintrag stehen). Ein Gerät ohne gültige Einordnung erscheint unter „Weitere Geräte“ und verschwindet nie.
+3. Gerät einordnen: im Geräte-Eintrag in `js/devices/config.js` die Felder `category` (`'audio'`, `'licht'` oder `'video'`) und `subcategory` setzen, z. B. `category: 'video', subcategory: 'regien'`. Gültige IDs (alle klein): Audio `consoles`, `amps`, `stageboxen`, `software`; Licht `consoles`, `lampen`, `moving-heads`, `software`; Video `regien`, `beamer`, `screens` (Definition in `categories.js`). Optional `manufacturer`, `keywords`, `aliases` für die Suche und `placements` für weitere Einordnungen (z. B. `{ category: 'audio', subcategory: 'software', note: 'StageMix', linkHash: 'stagemix' }`). Fehlen die Felder, greift `js/devices/categoryMap.js` (Zuordnung per Geräte-ID, darf schon vor dem Geräte-Eintrag stehen). Ein Gerät ohne gültige Einordnung erscheint unter „Weitere Geräte“ und verschwindet nie.
 4. Ziele mit eindeutigem Präfix benennen, Tutorials nach dem Schema in `js/tutorials/data/` anlegen.
 
 ### Geräteauswahl (Suche und Kategorien)
@@ -390,7 +391,7 @@ Oberkategorien und Unterkategorien stehen nur in `js/devices/categories.js`:
 | Bereich | Unterkategorien |
 |---|---|
 | Audio | Consoles, Amps, Stageboxen, Software |
-| Licht | Consoles, Lampen, Moving Heads |
+| Licht | Consoles, Lampen, Moving Heads, Software |
 | Video | Regien, Beamer, Screens |
 
 Leere Unterkategorien zeigen den Hinweis „noch keine Geräte“. Mit `PICKER.hideEmptySubcategories` in `categories.js` lassen sie sich ausblenden. Eine neue Unterkategorie wird nur in dieser Datei ergänzt. Ein Wechsel des Bereichs setzt den Unterbereich auf „Alle“ zurück; Suche, Bereich und Unterbereich wirken gemeinsam (UND).
@@ -530,6 +531,44 @@ Für geräteübergreifende Tutorials (`js/devices/connections.js`, `js/devices/s
 
 Dazu passende Bedienelemente: `atem-out-pgm` (VIDEO OUT PGM = Programmbild auf den Ausgang), `atem-out-mv` (Multiview), `eb-remote-hdmi` / `eb-remote-source-search` (Quelle am Beamer). **Hinweis:** `connections.js` führt den Beamer bisher als `eb-projector`; die registrierte Geräte-ID ist `beamer`.
 
+## Astera App (Licht / Software)
+
+Eigene Oberfläche der **Astera App** (Steuerung von Astera-Leuchten wie Titan Tube und AX3/AX5/AX9/AX10 per Bluetooth-Bridge, auch DMX-Konfiguration) auf einem generischen Tablet (quer). Gerät `astera-app`, Adresse `#astera-app` (auch `#astera`), Einordnung Licht / Software. Gerätemodul nach dem Muster „neues Gerät“ (default export mit `design`, `build`, `targets`, `tutorials`, `intents`, `explanations`); QL1 und alle anderen Geräte bleiben unverändert.
+
+```
+css/astera-app.css                 Optik (dunkle App, Akzent Orange/Pink); Maße nur als --aa-* aus METRICS
+js/devices/astera/models.js        Modellnamen (AX3, AX5, AX9, AX10, Titan Tube), gemeinsam mit den Leuchten-Modulen
+js/devices/astera/app/
+  config.js                        ALLE Maße (METRICS), Verhalten (BEHAVIOR), Reiter, Beispieldaten (Leuchten, Targets, Programme, Farben, Gels, DMX-Tabellen), Texte (TEXT)
+  state.js                         Zustand und Aktionen (Bridge, Koppeln, Targets, Programme, Farbdialog, DMX)
+  color.js / icons.js              Farbrechnung (HSI, CCT, sRGB, xy) und Symbole
+  components.js                    Knopf, Chips, Schieber (Ziehen, Pfeiltasten, Doppeltipp = Zahleneingabe), Leuchtpunkte (Effekt-Vorschau)
+  views.js                         Seiten: Lights, Targets, Programs, Edit, Brightness
+  sheets.js                        Dialoge: Menü, Bridges, Koppeln, Targets anlegen, Farbdialog, DMX-Konfiguration
+  build.js                         Tablet, Layout, Neuzeichnen nur der geänderten Bereiche
+  scenes.js                        Szenen für Tutorial-Schritte (`screen: '<szene>'`)
+  targets.js / intents.js / explanations.js / tutorials/ / device.js
+```
+
+**Oberfläche:** Reiterleiste links (Lights, Targets, Programs, Edit, Brightness; links, damit die Zoom-Leiste unten rechts nichts verdeckt), Kopfzeile mit Bridge-Anzeige und Menü. *Lights*: gekoppelte Leuchten mit Modell, Signal, Akku und Steuerquelle, Auswahl, „Pair with Lights“, Zauberstab (Input select). *Targets*: Gruppen als Sync set, Flow set oder einzelne Leuchten (Kachel-/Listenansicht, Vorschau, anlegen mit Leuchtenauswahl und Namen). *Programs*: Effekte (Static, Colour fade, Running light, Rainbow, Fire, Police car, Paparazzi) mit animierter Vorschau, Antippen startet auf den gewählten Targets. *Edit*: Effektart, Farbfelder C1…, Speed, Crossfade, Stroboscope, Helligkeit, Save. *Brightness*: Master und je Target. *Farbdialog*: Farbrad, Schnellwahl, Gels (Lee/Rosco), HSI-Schieber (CCT, Green/Magenta, Hue, Saturation, Dimming), sRGB-Hex/xy, Favoriten. *Menü*: My Bridges (Bridge hinzufügen, Radio-PIN), Actions for all lights (**DMX Configuration**: Leuchtentyp, DMX-Tabelle/Modus, Strobe, Input select, Startadresse, Kanalbelegung, Send, Leuchten antippen, Done; die Adresse zählt pro Leuchte weiter), Minimum Runtime, Manuals.
+
+**Tutorials** (Szenen versetzen die App bei jedem Schritt in den nötigen Zustand, auch wenn man „Weiter“ statt der Bedienung nutzt):
+
+| ID | Titel | Inhalt |
+|---|---|---|
+| `astera-pair` | Bridge verbinden & Leuchten koppeln | Bridge hinzufügen (AsteraBox), „Pair with Lights“, Leuchten erscheinen |
+| `astera-dmx` | DMX-Adresse & DMX-Modus setzen | Menü → Actions → DMX Configuration → Typ, Tabelle, Adresse, Send, Leuchten antippen, Done |
+| `astera-colour` | Farbe einstellen | Target wählen, Edit, Farbfeld, Farbrad/Schnellwahl/HSI, OK, Save, Programm starten |
+| `astera-group` | Gruppe (Target) anlegen | + → Sync set → Leuchten wählen → Name |
+| `astera-effect` | Effekt starten & anpassen | Target, Programs, starten, Editor, Effektart, Speed |
+| `astera-brightness` | Helligkeit einstellen | Master und Helligkeit je Target |
+
+**Stabile Schlüssel für Verbindungen** (Verknüpfung Astera App ↔ Chamsys in `js/devices/connections.js`): Geräte-ID `astera-app`; alle `data-control`-IDs tragen das Präfix `aa-` (Liste in `js/devices/astera/app/targets.js`, z. B. `aa-action-dmx`, `aa-dmx-table`, `aa-dmx-address`, `aa-dmx-send`, `aa-tab-targets`, `aa-edit-colour-0`). Neue Szenen/Tutorials für Verbindungen: Szene in `scenes.js` ergänzen und im Schritt als `screen` eintragen.
+
+**Erklärfenster:** Texte zu allen Elementen in `js/devices/astera/app/explanations.js` (Muster wie `aa-program-*`). **Responsive:** wie alle Geräte über den gemeinsamen Skalierer (Design 1072 × 816, Zoom-Zone, Pinch); Tutorials, Zoom und Chat sind bei 1920 × 1080, 1280 × 800, 1024 × 768 und 390 × 844 geprüft.
+
+**Unsicherheiten (`UNSICHER` im Code):** Eigene, nachempfundene Oberfläche nach Handbuchtext und Beschreibungen (Getting started with the AsteraApp, Handbuch-Kapitel „Changing the effect“ und „DMX Settings“, Markey's/Big-Tick-Anleitungen), kein Abbild der echten App; Farben, Symbole, Anordnung, Menüpunkte, Effektnamen, Gel-Auswahl, DMX-Tabellennamen und Leuchtenliste sind angenähert. Die Reiterleiste links ist eine Entscheidung für die Bedienbarkeit (Zoom-Leiste), die echte App hat sie vermutlich unten. Keine Herstellerlogos.
+
 ## Erklärfenster beim Antippen (`js/explain/`)
 
 Tippt man auf ein Bedienelement (Taste, Fader, Regler, Anschluss …), erscheint ein kleines Fenster mit 1–2 Sätzen, was es macht. Gilt für alle Geräte und Ansichten. Elemente ohne Text zeigen nichts. Ein Schalter „ⓘ Erklärungen“ im Header schaltet das Fenster aus/ein (Standard: an, wird im Browser gemerkt).
@@ -592,7 +631,7 @@ cd /workspace/ql1-tutorials
 python3 -m http.server 8000
 ```
 
-Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m, grandMA3 light: http://localhost:8000/#gma3light, ATEM Mini Pro: http://localhost:8000/#atem-mini-pro, Beamer: http://localhost:8000/#beamer, Monitor: http://localhost:8000/#monitor). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
+Anschließend http://localhost:8000 im Browser öffnen (direkt zur Rückseite: http://localhost:8000/#rear, StageMix: http://localhost:8000/#stagemix, QuickQ 20: http://localhost:8000/#quickq20, MQ250M: http://localhost:8000/#mq250m, grandMA3 light: http://localhost:8000/#gma3light, Astera App: http://localhost:8000/#astera-app, ATEM Mini Pro: http://localhost:8000/#atem-mini-pro, Beamer: http://localhost:8000/#beamer, Monitor: http://localhost:8000/#monitor). (ES-Module brauchen einen Server, ein Doppelklick auf `index.html` reicht nicht.)
 
 ## Referenzquellen
 

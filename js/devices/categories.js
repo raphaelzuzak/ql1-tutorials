@@ -20,7 +20,8 @@ export const CATEGORIES = [
     subcategories: [
       { id: 'consoles', label: 'Consoles' },
       { id: 'lampen', label: 'Lampen' },
-      { id: 'moving-heads', label: 'Moving Heads' }
+      { id: 'moving-heads', label: 'Moving Heads' },
+      { id: 'software', label: 'Software' }
     ]
   },
   {

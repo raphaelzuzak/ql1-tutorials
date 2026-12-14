@@ -4,10 +4,10 @@
  * Eingangsliste, MENU das Menü, ▲/▼ wählen bzw. ändern, OK bestätigt bzw.
  * startet das Einstellen, ↩ geht zurück. Alle Maße aus ./config.js.
  */
-import { MONITOR, KEYS, MENU, DEFAULTS, SIMULATION } from './config.js';
+import { MONITOR, KEYS, MENU, DEFAULTS, SIMULATION, PORT_HDMI_IN } from './config.js';
 import { renderMonitor } from './osd.js';
 import { el, place, clamp } from '../../../dom.js';
-import { createPanel, createLabel, createButton, createLed } from '../../av/components.js';
+import { createPanel, createLabel, createButton, createLed, createPort } from '../../av/components.js';
 
 /** Alle Menüpunkte in Reihenfolge (Kategorie + Punkt), ohne reine Infos. */
 const FLAT_ITEMS = MENU.flatMap((cat) => cat.items.filter((item) => item.type !== 'info').map((item) => ({ cat: cat.key, item })));
@@ -38,6 +38,8 @@ export function buildMonitor(content) {
   housing.append(screen);
   const bottomY = height - bezelBottom;
   housing.append(createLabel({ x: model.x, y: bottomY, width: model.width, height: bezelBottom, text: model.text, fontSize: model.fontSize, className: 'mon-model', align: 'left' }));
+
+  housing.append(createPort({ ...PORT_HDMI_IN, y: bottomY + (bezelBottom - PORT_HDMI_IN.height) / 2, control: 'mon-hdmi-in', ariaLabel: 'Anschluss HDMI IN (von Videoregie oder Laptop)' }));
 
   const keyY = bottomY + (bezelBottom - KEYS.height) / 2;
   const keysWidth = KEYS.items.length * KEYS.width + (KEYS.items.length - 1) * KEYS.gap;

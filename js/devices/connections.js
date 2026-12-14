@@ -252,13 +252,16 @@ export const CONNECTIONS = [
   {
     id: 'roland-monitor',
     label: 'Roland V-8HD ↔ Monitor',
-    description: 'Monitor an die Roland-Videoregie anschliessen.',
+    description: 'Kontrollmonitor per HDMI an die Roland-Videoregie: Multiview (OUTPUT 3) oder Program (OUTPUT 1).',
     devices: ['roland-v8hd', 'monitor'],
-    links: [{ from: 'roland-v8hd', to: 'monitor', type: 'hdmi' }],
+    links: [{ from: 'roland-v8hd', to: 'monitor', type: 'hdmi', note: 'V-8HD HDMI OUTPUT 3 (Multiview) bzw. 1 (Program) → HDMI-Eingang des Monitors' }],
+    requires: ['hdmi-cable'],
     layout: { primary: 'roland-v8hd', secondary: 'monitor' },
-    tutorials: [],
-    tutorialId: 'roland-monitor-source',
-    waitingFor: 'Roland V-8HD (Gerätemodul in Arbeit)'
+    tutorials: ['v8hd-monitor-multiview', 'v8hd-monitor-program'],
+    tutorialId: 'v8hd-monitor-multiview',
+    keywords: ['roland', 'v-8hd', 'v8hd', 'monitor', 'screen', 'multiview', 'hdmi', 'videoregie'],
+    examples: ['Wie zeige ich das Multiview auf dem Monitor?', 'Wie bringe ich das Program-Bild auf den Monitor?'],
+    placeholder: 'Frag z. B. „Wie zeige ich das Multiview auf dem Monitor?“'
   }
 ];
 

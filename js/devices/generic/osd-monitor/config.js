@@ -31,6 +31,13 @@ export const MONITOR = {
   model: { x: 24, width: 360, fontSize: 13, text: 'Monitor mit OSD (generisch)' }
 };
 
+/**
+ * Anschluss HDMI IN im unteren Rahmen (x relativ zum Gehäuse, vertikal im Rahmen zentriert).
+ * Ziel für Verbindungs-Tutorials (data-control und Ziel-Schlüssel `mon-hdmi-in`).
+ * UNSICHER: Am echten Monitor sitzen die Buchsen hinten bzw. unten; hier sichtbar vorne gezeichnet.
+ */
+export const PORT_HDMI_IN = { x: 400, width: 96, height: 24, radius: 4, fontSize: 11, label: 'HDMI IN' };
+
 /** Tasten im unteren Rahmen (rechts), von links nach rechts. */
 export const KEYS = {
   width: 50,

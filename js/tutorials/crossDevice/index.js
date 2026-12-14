@@ -9,6 +9,7 @@ import showTransfer from './tutorials/showTransfer.js';
 import patchCompare from './tutorials/patchCompare.js';
 import maPatchCompare from './tutorials/maPatchCompare.js';
 import { ATEM_BEAMER_TUTORIALS } from './tutorials/atemBeamer.js';
+import { V8HD_MONITOR_TUTORIALS } from './tutorials/v8hdMonitor.js';
 import dantePatchRio from './tutorials/dantePatchRio.js';
 import clockMaster from './tutorials/clockMaster.js';
 import atemMonitor from './tutorials/atemMonitor.js';
@@ -19,6 +20,7 @@ export const CROSS_DEVICE_TUTORIALS = [
   patchCompare,
   maPatchCompare,
   ...ATEM_BEAMER_TUTORIALS,
+  ...V8HD_MONITOR_TUTORIALS,
   dantePatchRio,
   clockMaster,
   atemMonitor,

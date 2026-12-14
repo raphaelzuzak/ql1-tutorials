@@ -822,7 +822,7 @@ GitHub Pages: https://raphaelzuzak.github.io/ql1-tutorials/
 
 ## Setups: mehrere Geräte gemeinsam (Verknüpfungen)
 
-Video-Setups: `#setup=atem-beamer` (auch über die Geräteauswahl → Setups). Chat-Synonyme pro Tutorial stehen in `intentWords` (js/tutorials/crossDevice/tutorials/*.js, ausgewertet in runner.js), Beispielfragen und Platzhalter pro Setup in `examples`/`placeholder` (connections.js). Große Ziele (z. B. Leinwand) begrenzen den Zonen-Zoom über `LAYOUT.zoom.targetFitFraction` (js/config.js), damit sie ganz sichtbar bleiben.
+Video-Setups: `#setup=atem-beamer` und `#setup=roland-monitor` (auch über die Geräteauswahl → Setups). Chat-Synonyme pro Tutorial stehen in `intentWords` (js/tutorials/crossDevice/tutorials/*.js, ausgewertet in runner.js), Beispielfragen und Platzhalter pro Setup in `examples`/`placeholder` (connections.js). Große Ziele (z. B. Leinwand) begrenzen den Zonen-Zoom über `LAYOUT.zoom.targetFitFraction` (js/config.js), damit sie ganz sichtbar bleiben.
 
 Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Verbindungsarten, Zubehör wie Sender und Kabel, Setups mit Verbindungskette und Tutorials). Daraus entstehen:
 
@@ -840,7 +840,7 @@ Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Ver
 | `cameo-chamsys`, `cameo-mq250m`, `cameo-gma3` | Pult, Cameo Moving Head | DMX-Kabel + Terminator | Cameo Moving Heads am Pult | bald (wartet auf Cameo-Modul) |
 | `dante-ql1` | QL1, Dante Controller | Dante-Netzwerk: Rio1608-D2 → Dante-Switch → QL1 (PRIMARY/SECONDARY), Dante Controller am selben Switch | Dante Patch zwischen QL1 und Rio einrichten (17 Schritte); Clock-Master prüfen (9 Schritte) | live |
 | `atem-monitor` | ATEM Mini Pro, Monitor | HDMI-Kabel, Multiview auf dem Monitor | ATEM-Multiview auf den Monitor | live |
-| `roland-monitor` | – | HDMI | – | bald |
+| `roland-monitor` | Roland V-8HD, Monitor | HDMI-Kabel (v8hd-hdmi-out-3 bzw. -1 → mon-hdmi-in) | „Monitor an V-8HD anschliessen und Multiview anzeigen“, „Program-Bild auf den Monitor bringen“ | live |
 
 **QL1 als Fläche** (`js/devices/ql1Pane.js`): Das QL1 ist kein eingehängtes Gerätemodul, hat aber `setupPane: true` in `js/devices/config.js`. Die Setup-Ansicht hängt die drei vorhandenen QL1-Ansichten (Vorderseite, Rückseite, StageMix) in eine Hülle um (kein zweiter Aufbau; beim Verlassen kommen sie zurück). Die Leiste bekommt Knöpfe „Vorderseite / Rückseite / StageMix“; `layout.views` im Setup wählt die Startansicht (`dante-ql1`: Rückseite). Geräteübergreifende Schritte wählen die Ansicht automatisch aus dem Ziel (`resolveTarget` in `runner.js`): Dante-Ports auf der Rückseite, Patch-Bildschirm und Meter vorne.
 

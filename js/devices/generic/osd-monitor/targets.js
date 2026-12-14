@@ -11,5 +11,6 @@ export const TARGETS = {
   'mon-btn-ok': { control: 'mon-btn-ok', label: 'Taste OK' },
   'mon-btn-back': { control: 'mon-btn-back', label: 'Taste ↩ (Zurück)' },
   'mon-led-power': { control: 'mon-led-power', label: 'Betriebsanzeige' },
+  'mon-hdmi-in': { control: 'mon-hdmi-in', label: 'Anschluss HDMI IN' },
   'mon-screen': { control: 'mon-screen', label: 'Bildschirm' }
 };

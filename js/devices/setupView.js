@@ -171,8 +171,8 @@ export function createSetupView({ mounted, extras = new Map(), stage, panelAncho
         rescale: () => focusedEntry()?.scale(),
         text: {
           greeting: tutorials.length ? SETUP_TEXT.greeting : SETUP_TEXT.greetingNoTutorials,
-          examples: tutorials.length ? SETUP_TEXT.examples : [],
-          placeholder: SETUP_TEXT.placeholder,
+          examples: tutorials.length ? (setup.connection?.examples ?? SETUP_TEXT.examples) : [],
+          placeholder: setup.connection?.placeholder ?? SETUP_TEXT.placeholder,
           fallback: SETUP_TEXT.fallback
         }
       });

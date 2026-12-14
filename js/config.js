@@ -472,7 +472,13 @@ export const LAYOUT = {
      */
     targetMinPx: { stacked: 44, wide: 36 },
     /** … aber höchstens diesen Anteil der kleineren Bereichskante füllen (Kontext bleibt sichtbar). */
-    targetMaxViewportFraction: 0.5
+    targetMaxViewportFraction: 0.5,
+    /**
+     * Große Ziele (z. B. Leinwand des Beamers): Der Zoom (auch Zonen-Zoom mit
+     * ZOOM_GUIDE.zone.minZoomFactor) wird so begrenzt, dass das Ziel höchstens
+     * diesen Anteil der Bereichsbreite bzw. -höhe füllt – es bleibt ganz sichtbar.
+     */
+    targetFitFraction: 0.92
   }
 };
 

@@ -94,7 +94,7 @@ export const ACCESSORIES = {
   },
   'hdmi-cable': {
     label: 'HDMI-Kabel', short: 'HDMI', role: 'Kabel',
-    description: 'ATEM HDMI OUT → HDMI-Eingang des Beamers. Bei langen Wegen aktives Kabel oder Extender.'
+    description: 'HDMI OUT der Videoregie (ATEM, Roland) → HDMI-Eingang von Beamer oder Monitor. Bei langen Wegen (über ca. 10–15 m) aktives Kabel oder Extender.'
   }
 };
 
@@ -107,6 +107,7 @@ export const ACCESSORIES = {
  *   requires?: string[],                     // Zubehör-IDs (Hinweis, kein Gerät)
  *   layout?: { primary: string, secondary?: string, note?: string },
  *   tutorials?: string[], tutorialId?: string,
+ *   examples?: string[], placeholder?: string, // Chat der Setup-Ansicht (sonst SETUP_TEXT)
  *   keywords?: string[], status?: 'live'|'soon', waitingFor?: string
  * }>}
  */
@@ -213,9 +214,11 @@ export const CONNECTIONS = [
     links: [{ from: 'atem-mini-pro', to: 'beamer', type: 'hdmi', note: 'ATEM HDMI OUT → HDMI-Eingang des Beamers' }],
     requires: ['hdmi-cable'],
     layout: { primary: 'atem-mini-pro', secondary: 'beamer' },
-    tutorials: ['atem-beamer-source'],
+    tutorials: ['atem-beamer-source', 'atem-beamer-program'],
     tutorialId: 'atem-beamer-source',
-    keywords: ['atem', 'beamer', 'projektor', 'hdmi', 'videoregie']
+    keywords: ['atem', 'beamer', 'projektor', 'hdmi', 'videoregie', 'leinwand', 'program'],
+    examples: ['Wie schliesse ich den Beamer an den ATEM an?', 'Wie bringe ich das Program-Bild auf den Beamer?'],
+    placeholder: 'Frag z. B. „Wie kommt das Program-Bild auf den Beamer?“'
   },
   {
     id: 'dante-ql1',

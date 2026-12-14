@@ -32,7 +32,9 @@ const intentsFor = (tutorials) => tutorials.map((tutorial) => ({
   id: tutorial.id,
   keywords: [
     { words: tutorial.keywords ?? [], weight: 2 },
-    { words: tutorial.title.toLowerCase().split(/[^a-zäöüß0-9]+/).filter((word) => word.length > 3), weight: 1 }
+    { words: tutorial.title.toLowerCase().split(/[^a-zäöüß0-9]+/).filter((word) => word.length > 3), weight: 1 },
+    // Zusätzliche Schlüsselwörter des Tutorials (optional, z. B. Synonyme auf Deutsch).
+    ...(tutorial.intentWords ?? [])
   ],
   reply: tutorial.summary + ' Ich zeige dir die Schritte auf den Geräten – die Markierung wechselt zwischen den Flächen.',
   tutorial: tutorial.id

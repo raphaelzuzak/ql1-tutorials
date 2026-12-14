@@ -822,6 +822,8 @@ GitHub Pages: https://raphaelzuzak.github.io/ql1-tutorials/
 
 ## Setups: mehrere Geräte gemeinsam (Verknüpfungen)
 
+Video-Setups: `#setup=atem-beamer` (auch über die Geräteauswahl → Setups). Chat-Synonyme pro Tutorial stehen in `intentWords` (js/tutorials/crossDevice/tutorials/*.js, ausgewertet in runner.js), Beispielfragen und Platzhalter pro Setup in `examples`/`placeholder` (connections.js). Große Ziele (z. B. Leinwand) begrenzen den Zonen-Zoom über `LAYOUT.zoom.targetFitFraction` (js/config.js), damit sie ganz sichtbar bleiben.
+
 Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Verbindungsarten, Zubehör wie Sender und Kabel, Setups mit Verbindungskette und Tutorials). Daraus entstehen:
 
 - **Setup-Ansicht** `#setup=<id>` (z. B. `#setup=quickq20-mq250m`) oder frei kombiniert `#setup=quickq20+gma3light` (2–3 Geräte): Die Geräteflächen stehen nebeneinander bzw. übereinander (Raster wählt automatisch die größte Darstellung); am Handy ist immer ein Gerät sichtbar, umgeschaltet wird über die Tabs. Die fokussierte Fläche (gelber Rahmen) bekommt Zoom, Pinch und „⤢ Gesamtansicht“; Antippen fokussiert eine Fläche. Erklärfenster funktionieren wie in der Einzelansicht.
@@ -833,7 +835,7 @@ Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Ver
 |---|---|---|---|---|
 | `quickq20-mq250m` | QuickQ 20, MQ250M | USB-Stick, DMX-Kabel | Show vom QuickQ 20 aufs MQ250M; Patch-Vergleich | live |
 | `mq250m-gma3` | MQ250M, grandMA3 light | DMX-Kabel | Patch-Vergleich MQ250M ↔ grandMA3 light | live |
-| `atem-beamer` | ATEM Mini Pro, Beamer | HDMI-Kabel, VIDEO OUT auf PGM | ATEM-Bild auf den Beamer | live |
+| `atem-beamer` | ATEM Mini Pro, Beamer | HDMI-Kabel (atem-hdmi-out → eb-hdmi-in), VIDEO OUT auf PGM | „Beamer an ATEM anschliessen und Quelle wählen“, „Program-Bild auf den Beamer bringen“ | live |
 | `astera-chamsys`, `astera-mq250m` | QuickQ 20 / MQ250M, Astera App | DMX → AsteraBox ART7 → CRMX, App per Bluetooth (Sender nötig) | Astera-Leuchten am Pult (Bridge koppeln, DMX Configuration in der App, Patch + Farbe am Pult) | live |
 | `cameo-chamsys`, `cameo-mq250m`, `cameo-gma3` | Pult, Cameo Moving Head | DMX-Kabel + Terminator | Cameo Moving Heads am Pult | bald (wartet auf Cameo-Modul) |
 | `dante-ql1` | QL1, Dante Controller | Dante-Netzwerk: Rio1608-D2 → Dante-Switch → QL1 (PRIMARY/SECONDARY), Dante Controller am selben Switch | Dante Patch zwischen QL1 und Rio einrichten (17 Schritte); Clock-Master prüfen (9 Schritte) | live |

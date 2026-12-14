@@ -202,7 +202,11 @@ export function initZoom({ stage, views }) {
     const wantedPx = Math.min(Math.max(minPx, before), Math.max(maxPx, before));
     const fit = views.scaleInfo()?.fit;
     const zoomCap = Math.min(LAYOUT.zoom.max, fit ? LAYOUT.scale.totalMax / fit : LAYOUT.zoom.max);
-    return Math.min(Math.max(getZoom() * (wantedPx / before), floorZoom), zoomCap);
+    // Ziel muss nach dem Zoomen ganz in den Bereich passen (targetFitFraction), nie unter den aktuellen Zoom.
+    const rect = node.getBoundingClientRect();
+    const fitZoom = getZoom() * LAYOUT.zoom.targetFitFraction * Math.min(width / rect.width, height / rect.height);
+    const cap = Math.min(zoomCap, Math.max(fitZoom, getZoom()));
+    return Math.min(Math.max(getZoom() * (wantedPx / before), floorZoom), cap);
   }
 
   /**

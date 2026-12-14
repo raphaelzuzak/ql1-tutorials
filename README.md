@@ -536,6 +536,14 @@ js/stagemix/explanations.js     Texte StageMix
 js/devices/<hersteller>/<gerät>/explanations.js   Texte je Gerät
 ```
 
+Video-Geräte (alle bedienbaren Elemente haben einen Text; Muster mit `*` decken Eingänge, Dauer, Mikrofone usw. ab):
+
+| Gerät | Datei | Texte (Schlüssel) |
+|---|---|---|
+| ATEM Mini Pro | `js/devices/blackmagic/atem-mini-pro/explanations.js` | 43 |
+| Epson EB Beamer | `js/devices/epson/eb-projector/explanations.js` | 31 |
+| Monitor mit OSD | `js/devices/generic/osd-monitor/explanations.js` | 9 |
+
 ### Texte hinzufügen (neues Gerät oder neue Elemente)
 
 1. Neben der `config.js` des Geräts eine `explanations.js` anlegen: Standard-Export ist ein Objekt, **Schlüssel = `data-control`-ID** des Elements (dieselben IDs wie in `targets.js`):

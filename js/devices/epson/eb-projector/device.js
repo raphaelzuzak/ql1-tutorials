@@ -7,6 +7,7 @@ import { DESIGN } from './config.js';
 import { buildProjector } from './projector.js';
 import { SCREENS } from './screens.js';
 import { TARGETS } from './targets.js';
+import EXPLANATIONS from './explanations.js';
 import { INTENTS, FALLBACK, EXAMPLES } from './intents.js';
 import { TUTORIALS } from './tutorials/index.js';
 import { createScreenWindows } from '../../av/screenWindows.js';
@@ -21,6 +22,7 @@ export default {
     return { screenWindows: createScreenWindows(windowLayer, SCREENS) };
   },
   targets: TARGETS,
+  explanations: EXPLANATIONS,
   tutorials: TUTORIALS,
   intents: INTENTS,
   fallback: FALLBACK,

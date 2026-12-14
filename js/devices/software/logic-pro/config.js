@@ -1,0 +1,159 @@
+/**
+ * logic-pro/config.js – Maße, Texte und Demo-Daten der schematischen
+ * Logic-Pro-Ansicht (Apple).
+ *
+ * Designpixel, 1440 × 900. Alle Maße gehen über CSS-Variablen (CSS_VARS) an
+ * css/software-devices.css; im Zeichencode stehen keine Maße.
+ *
+ * Aufbau nach dem „Logic Pro User Guide“ (Apple): Control Bar mit Transport,
+ * LCD, Cycle; links Inspector mit zwei Channel Strips (gewählte Spur und Ziel);
+ * Spurköpfe und Spurbereich mit Regionen; Mixer als unterer Bereich (Taste X);
+ * Dialog „Neue Spur“; Plugin-Menü der Audio-FX-Slots; Send-Menü (Bus).
+ */
+// ANNAHME: Eigene, vereinfachte Nachzeichnung ohne Originalgrafiken, Icons oder
+// Logos (Text/Unicode statt Symbolen). Farben und Abstände frei gewählt.
+
+export const DESIGN = { width: 1440, height: 900 };
+
+export const LAYOUT = {
+  titleBarHeight: 28,
+  controlBarHeight: 60,
+  inspectorWidth: 340,
+  stripWidth: 162,
+  slotHeight: 22,
+  trackHeaderWidth: 250,
+  rulerHeight: 30,
+  trackHeight: 70,
+  tracksToolbarHeight: 34,
+  mixerHeight: 360,
+  mixerStripWidth: 118,
+  faderHeight: 220,
+  mixerFaderHeight: 120,
+  knobSize: 34,
+  fontSize: 13,
+  smallFontSize: 11
+};
+
+/** Transport und Zeitachse. */
+export const TRANSPORT = {
+  tempoBpm: 120,
+  beatsPerBar: 4,
+  key: 'C maj',
+  signature: '4/4',
+  bars: 16,
+  pxPerBar: 64,
+  /** Aktualisierung der Wiedergabeposition (ms). */
+  tickMs: 100,
+  msPerMinute: 60000,
+  /** Cycle-Bereich (Takte), wenn Cycle an ist. */
+  cycle: { start: 1, length: 4 }
+};
+
+/** Pegel: Fader/Send in dB, Pan −64…+63 wie in Logic. */
+export const LEVELS = {
+  minDb: -60,
+  maxDb: 6,
+  /** dB pro gezogenem Bildschirmpixel (senkrecht). */
+  dbPerPixel: 0.25,
+  panMin: -64,
+  panMax: 63,
+  panPerPixel: 0.5,
+  /** Neuer Send: Startpegel (dB). // UNSICHER: Voreinstellung von Logic nicht geprüft. */
+  newSendDb: 0,
+  /** Send-Pegel, den das Bus-Tutorial setzt (dB). */
+  tutorialSendDb: -10
+};
+
+/** Demo-Projekt. Regionen: [Starttakt, Länge in Takten]. */
+// ANNAHME: Beispielprojekt mit vier Spuren; Namen und Farben frei gewählt.
+export const DEMO_TRACKS = [
+  { name: 'Kick', type: 'audio', input: 'Input 1', color: '#3f8fd8', regions: [[1, 8], [9, 8]] },
+  { name: 'Vocals', type: 'audio', input: 'Input 2', color: '#e0a72e', regions: [[3, 6], [11, 5]] },
+  { name: 'Guitar', type: 'audio', input: 'Input 3', color: '#4bb36b', regions: [[1, 16]] },
+  { name: 'Keys', type: 'instrument', input: '–', color: '#a46ad8', regions: [[5, 8]] }
+];
+export const DEFAULT_SELECTED = 2;
+export const NEW_TRACK_COLOR = '#d8584b';
+
+/** Spurtypen im Dialog „Neue Spur“. */
+export const TRACK_TYPES = [
+  { key: 'instrument', label: 'Software-Instrument', hint: 'MIDI mit virtuellem Instrument' },
+  { key: 'audio', label: 'Audio', hint: 'Mikrofon oder Line-Eingang' },
+  { key: 'drummer', label: 'Drummer', hint: 'Virtueller Schlagzeuger' },
+  { key: 'midi', label: 'Externes MIDI', hint: 'Externer Klangerzeuger' }
+];
+export const TYPE_SHORT = { audio: 'Audio', instrument: 'Inst', drummer: 'Drum', midi: 'MIDI', aux: 'Aux' };
+export const INPUTS = ['Input 1', 'Input 2', 'Input 3', 'Input 4'];
+
+/** Plugin-Menü: Kategorien und Plugins (Auswahl). */
+// ANNAHME: Gekürzte Liste der mitgelieferten Logic-Plugins.
+export const PLUGIN_MENU = {
+  categories: [
+    { key: 'eq', label: 'EQ', plugins: [{ key: 'channel-eq', label: 'Channel EQ' }, { key: 'linear-eq', label: 'Linear Phase EQ' }] },
+    { key: 'dynamics', label: 'Dynamics', plugins: [{ key: 'compressor', label: 'Compressor' }, { key: 'limiter', label: 'Limiter' }, { key: 'noise-gate', label: 'Noise Gate' }] },
+    { key: 'reverb', label: 'Reverb', plugins: [{ key: 'chromaverb', label: 'ChromaVerb' }, { key: 'space-designer', label: 'Space Designer' }] },
+    { key: 'delay', label: 'Delay', plugins: [{ key: 'stereo-delay', label: 'Stereo Delay' }, { key: 'tape-delay', label: 'Tape Delay' }] }
+  ],
+  rect: { x: 160, y: 250, width: 200, subWidth: 210 },
+  itemHeight: 32
+};
+
+/** Plugin-Fenster: angezeigte Regler je Plugin (nur schematisch). */
+export const PLUGIN_WINDOW = {
+  rect: { x: 420, y: 170, width: 600, height: 400 },
+  controls: {
+    'channel-eq': ['Low Cut', 'Low Shelf', 'Peak 1', 'Peak 2', 'High Shelf', 'High Cut'],
+    compressor: ['Threshold', 'Ratio', 'Attack', 'Release', 'Make Up', 'Mix'],
+    chromaverb: ['Decay', 'Size', 'Predelay', 'Damping', 'Dry', 'Wet'],
+    default: ['Parameter 1', 'Parameter 2', 'Parameter 3', 'Parameter 4']
+  }
+};
+
+/** Send-Menü. */
+export const SEND_MENU = { rect: { x: 160, y: 470, width: 200 }, itemHeight: 32, buses: 4 };
+
+/** Dialog „Neue Spur“. */
+export const NEW_TRACK_DIALOG = { rect: { x: 370, y: 150, width: 700, height: 470 } };
+
+/** Höchstzahl der gezeigten Audio-FX- und Send-Slots je Strip. */
+export const SLOTS = { fx: 4, sends: 3 };
+
+export const CSS_VARS = {
+  'lp-width': DESIGN.width,
+  'lp-height': DESIGN.height,
+  'lp-title-h': LAYOUT.titleBarHeight,
+  'lp-cbar-h': LAYOUT.controlBarHeight,
+  'lp-insp-w': LAYOUT.inspectorWidth,
+  'lp-strip-w': LAYOUT.stripWidth,
+  'lp-slot-h': LAYOUT.slotHeight,
+  'lp-head-w': LAYOUT.trackHeaderWidth,
+  'lp-ruler-h': LAYOUT.rulerHeight,
+  'lp-track-h': LAYOUT.trackHeight,
+  'lp-ttool-h': LAYOUT.tracksToolbarHeight,
+  'lp-mixer-h': LAYOUT.mixerHeight,
+  'lp-mstrip-w': LAYOUT.mixerStripWidth,
+  'lp-fader-h': LAYOUT.faderHeight,
+  'lp-mfader-h': LAYOUT.mixerFaderHeight,
+  'lp-knob': LAYOUT.knobSize,
+  'lp-font': LAYOUT.fontSize,
+  'lp-font-small': LAYOUT.smallFontSize,
+  'lp-bar-w': TRANSPORT.pxPerBar,
+  // Zahl ohne Einheit (String, damit applyCssVars kein px anhängt)
+  'lp-bars': String(TRANSPORT.bars),
+  'lp-pmenu-x': PLUGIN_MENU.rect.x,
+  'lp-pmenu-y': PLUGIN_MENU.rect.y,
+  'lp-pmenu-w': PLUGIN_MENU.rect.width,
+  'lp-pmenu-sub-w': PLUGIN_MENU.rect.subWidth,
+  'lp-menu-item-h': PLUGIN_MENU.itemHeight,
+  'lp-pwin-x': PLUGIN_WINDOW.rect.x,
+  'lp-pwin-y': PLUGIN_WINDOW.rect.y,
+  'lp-pwin-w': PLUGIN_WINDOW.rect.width,
+  'lp-pwin-h': PLUGIN_WINDOW.rect.height,
+  'lp-smenu-x': SEND_MENU.rect.x,
+  'lp-smenu-y': SEND_MENU.rect.y,
+  'lp-smenu-w': SEND_MENU.rect.width,
+  'lp-nt-x': NEW_TRACK_DIALOG.rect.x,
+  'lp-nt-y': NEW_TRACK_DIALOG.rect.y,
+  'lp-nt-w': NEW_TRACK_DIALOG.rect.width,
+  'lp-nt-h': NEW_TRACK_DIALOG.rect.height
+};

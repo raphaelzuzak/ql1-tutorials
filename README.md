@@ -532,6 +532,7 @@ Für geräteübergreifende Tutorials (`js/devices/connections.js`, `js/devices/s
 
 Dazu passende Bedienelemente: `atem-out-pgm` (VIDEO OUT PGM = Programmbild auf den Ausgang), `atem-out-mv` (Multiview), `eb-remote-hdmi` / `eb-remote-source-search` (Quelle am Beamer). **Hinweis:** `connections.js` führt den Beamer bisher als `eb-projector`; die registrierte Geräte-ID ist `beamer`.
 
+<<<<<<< HEAD
 ## Astera App (Licht / Software)
 
 Eigene Oberfläche der **Astera App** (Steuerung von Astera-Leuchten wie Titan Tube und AX3/AX5/AX9/AX10 per Bluetooth-Bridge, auch DMX-Konfiguration) auf einem generischen Tablet (quer). Gerät `astera-app`, Adresse `#astera-app` (auch `#astera`), Einordnung Licht / Software. Gerätemodul nach dem Muster „neues Gerät“ (default export mit `design`, `build`, `targets`, `tutorials`, `intents`, `explanations`); QL1 und alle anderen Geräte bleiben unverändert.
@@ -569,6 +570,96 @@ js/devices/astera/app/
 **Erklärfenster:** Texte zu allen Elementen in `js/devices/astera/app/explanations.js` (Muster wie `aa-program-*`). **Responsive:** wie alle Geräte über den gemeinsamen Skalierer (Design 1072 × 816, Zoom-Zone, Pinch); Tutorials, Zoom und Chat sind bei 1920 × 1080, 1280 × 800, 1024 × 768 und 390 × 844 geprüft.
 
 **Unsicherheiten (`UNSICHER` im Code):** Eigene, nachempfundene Oberfläche nach Handbuchtext und Beschreibungen (Getting started with the AsteraApp, Handbuch-Kapitel „Changing the effect“ und „DMX Settings“, Markey's/Big-Tick-Anleitungen), kein Abbild der echten App; Farben, Symbole, Anordnung, Menüpunkte, Effektnamen, Gel-Auswahl, DMX-Tabellennamen und Leuchtenliste sind angenähert. Die Reiterleiste links ist eine Entscheidung für die Bedienbarkeit (Zoom-Leiste), die echte App hat sie vermutlich unten. Keine Herstellerlogos.
+=======
+## Software: Dante Controller, Logic Pro, SoundBase (Audio › Software)
+
+Drei schematische Programmoberflächen im gleichen Gerätesystem (Modulformat, Tutorials, Highlights, Erklärfenster, Zoom wie bei den anderen Geräten). Designfläche jeweils 1440 × 900, skaliert auf jede Bildschirmgröße.
+
+### Ordner
+
+```
+js/devices/software/
+  shared/            config.js (Stylesheet, Klick-Aufleuchten), components.js (applyCssVars, swButton,
+                     createTutorialScreens, escapeHtml, step)
+  dante-controller/  config.js · state.js · app.js · screens.js · scenarios.js · targets.js · intents.js
+                     explanations.js · tutorials/ · device.js
+  logic-pro/         config.js · state.js · app.js · screens.js · targets.js · intents.js · explanations.js
+                     tutorials/ · device.js
+  soundbase/         config.js · state.js · app.js · screens.js · targets.js · intents.js · explanations.js
+                     tutorials/ · device.js
+css/software-devices.css   Farben/Rahmen; alle Maße kommen als CSS-Variablen aus der jeweiligen config.js
+```
+
+- **Maße:** nur in `config.js` (`CSS_VARS`), `applyCssVars` setzt sie als CSS-Variablen. Keine Maße im Zeichencode.
+- **Zustand:** `state.js` hält das Demo-Netz/-Projekt; `app.js` zeichnet und aktualisiert nur, was sich ändert (Highlights bleiben am Element).
+- **Fenster-Ebene:** Menüs und Dialoge sind „Bildschirmfenster“ (`screens.js`). `createTutorialScreens` gibt der Tutorial-Engine `show(id, params)`/`hide()` und wertet vorher die Schritt-Parameter aus (`scenario` = Demo-Zustand, nur bei Wechsel; danach Reiter, offene Fenster usw.). So existiert das Ziel jedes Schritts auch nach „Weiter“ statt Klick.
+- **Klicks:** über `data-action` an einer Stelle (`device.js`, `createActionHandler`).
+- **Highlight-Ziele:** `targets.js` (Schlüssel = data-control, Platzhalter aus Tutorial-Parametern, Feinabstimmung mit `highlight`).
+
+### Dante Controller (`#dante-controller`, `#dante`)
+
+Hauptfenster mit Menü (File › Save/Load Preset), Werkzeugleiste, Reitern Routing / Device Info / Clock Status / Network Status / Events und Statusleiste; Routing-Raster mit Empfängern als Zeilen und Sendern als Spalten, je Gerät auf-/zuklappbar; Kreuzungen schalten Abos (gelb → grün, rot bei falscher Sample Rate). Device View mit Geräteauswahl und den Reitern Receive, Transmit (Kanal umbenennen), Status, Latency (Histogramm), Device Config (Name, Sample Rate, Latenz). Demo-Netz: QL1 (16 von 64 Kanälen gezeigt), Rio1608-D2, Laptop mit Dante Virtual Soundcard.
+
+Tutorials (Beispielfrage): Rio → QL1 routen („Rio Eingang 3 auf Kanal 5 routen“, Parameter `txch`/`rxch`), Clock-Leader prüfen („Wer ist der Clock Master?“), Sample Rate & Latenz („Sample Rate auf 48 kHz stellen“), Kanal umbenennen („Kanal 3 umbenennen“, Name in Anführungszeichen möglich), Preset speichern, Rote Abos beheben („Mein Abo ist rot – was tun?“).
+
+Schritt-Felder (`screenParams`) und Szenarien: `dante-controller/scenarios.js`.
+
+#### Stabile data-control-IDs (für geräteübergreifende Tutorials)
+
+Geräte-IDs: `ql1`, `rio`, `dvs`. Kanäle ohne führende Null.
+
+| ID | Element |
+| --- | --- |
+| `dc-titlebar`, `dc-interface`, `dc-statusbar` | Titel, Netzwerkschnittstelle, Statusleiste |
+| `dc-menu-file`, `dc-menu-device`, `dc-menu-view`, `dc-menu-help` | Menüleiste |
+| `dc-file-menu`, `dc-file-save-preset`, `dc-file-load-preset`, `dc-file-exit` | Menü File (Fenster-Ebene) |
+| `dc-tool-device-view`, `dc-tool-refresh`, `dc-tool-filter`, `dc-tool-clock-monitor`, `dc-tool-events` | Werkzeugleiste |
+| `dc-tab-routing`, `dc-tab-info`, `dc-tab-clock`, `dc-tab-network`, `dc-tab-events` | Reiter |
+| `dc-routing-grid` | Routing-Raster (ganzer Bereich) |
+| `dc-filter`, `dc-filter-input` | Filterbereich, Suchfeld |
+| `dc-rx-device-<gerät>`, `dc-tx-device-<gerät>` | Gerätekopf Empfänger/Sender (auf-/zuklappen) |
+| `dc-rx-<gerät>-<kanal>`, `dc-tx-<gerät>-<kanal>` | Kanalbeschriftung Empfänger/Sender |
+| `dc-xp-<rxGerät>-<rxKanal>-<txGerät>-<txKanal>` | Kreuzung (z. B. `dc-xp-ql1-1-rio-1`) |
+| `dc-xp-<rxGerät>-<rxKanal>-<txGerät>` | Sammelzelle (Sender zugeklappt) |
+| `dc-xp-<rxGerät>-<txGerät>` | Sammelzelle (Empfänger zugeklappt) |
+| `dc-info-table`, `dc-info-row-<gerät>`, `dc-info-sr-<gerät>` | Device Info |
+| `dc-clock-table`, `dc-clock-row-<gerät>`, `dc-clock-sync-<gerät>`, `dc-clock-status-<gerät>`, `dc-clock-pref-<gerät>` | Clock Status (Sync, Leader/Follower, Preferred Leader) |
+| `dc-network-table`, `dc-network-row-<gerät>`, `dc-events-list` | Network Status, Events |
+| `dc-status-clock`, `dc-status-events` | Sammelanzeigen in der Statusleiste |
+| `dc-device-view`, `dc-dv-close`, `dc-dv-device`, `dc-dv-device-opt-<gerät>` | Device View, Schließen, Geräteauswahl |
+| `dc-dv-tab-receive`, `dc-dv-tab-transmit`, `dc-dv-tab-status`, `dc-dv-tab-latency`, `dc-dv-tab-config` | Reiter im Device View |
+| `dc-dv-receive`, `dc-dv-rx-<kanal>` | Empfangskanäle des gewählten Geräts |
+| `dc-dv-transmit`, `dc-dv-tx-label-<kanal>` | Sendekanäle, Kanalname (antippen = umbenennen) |
+| `dc-dv-status`, `dc-dv-status-clock`, `dc-dv-latency`, `dc-dv-latency-chart` | Status, Latenz-Histogramm |
+| `dc-dv-config`, `dc-dv-rename-input`, `dc-dv-rename-apply` | Device Config, Gerätename |
+| `dc-dv-samplerate`, `dc-dv-sr-<Hz>` | Sample-Rate-Auswahl (`dc-dv-sr-48000`) |
+| `dc-dv-latency-select`, `dc-dv-lat-<ms>` | Latenz-Auswahl (Punkt als `_`: `dc-dv-lat-0_25`, `dc-dv-lat-1`) |
+| `dc-preset-dialog`, `dc-preset-name`, `dc-preset-save`, `dc-preset-cancel` | Dialog Save Preset |
+| `dc-rename-dialog`, `dc-rename-input`, `dc-rename-ok`, `dc-rename-cancel` | Dialog Kanal umbenennen |
+
+Highlight-Schlüssel (`targets.js`) heißen meist wie die ID; mit Platzhaltern: `dc-xp-route` (`dc-xp-ql1-{rxch}-rio-{txch}`), `dc-tx-rio-ch`, `dc-dv-rx`, `dc-dv-tx-label`.
+
+### Logic Pro (`#logic-pro`, `#logic`)
+
+Control Bar (Library, Inspector, Mixer, Transport, Record, Cycle, LCD, Metronom), Inspector mit zwei Channel Strips (gewählte Spur und Ziel: Stereo Out oder Aux der ersten Send) mit Input, Audio-FX-Slots, Sends mit Pegelregler, Output, Pan, Fader, M/S; Spurköpfe (M/S/R) und Spurbereich mit Regionen und Abspielposition; Mixer unten; Dialog „Neue Spur“; Plugin-Menü und -Fenster; Send-Menü (Bus legt automatisch einen Aux an). Fader, Pan und Send-Pegel lassen sich ziehen.
+
+Tutorials: Neue Spur anlegen („Wie lege ich eine neue Spur an?“), Plugin einfügen („Channel EQ auf die Vocals“, „Kompressor einfügen“ – Parameter `plugin`), Bus-Routing mit Hall („Hall über einen Bus“). IDs mit Präfix `lp-`; Strips: `lp-cs-*` (gewählte Spur), `lp-aux-*`, `lp-out-*`, `lp-mx-<id>-*` (Mixer).
+
+### SoundBase (`#soundbase`)
+
+Recherche: „Soundbase“ ist mehrdeutig; eindeutigster Treffer im Audiobereich ist **SoundBase** (soundbase.app), eine Plattform für Audio-Teams mit den Apps Coord (Frequenzkoordination), Nexus (Intercom), Harmony (Doku/Patch) und Dashboard. Nachgebaut ist Coord schematisch nach der öffentlichen Doku (keine Screenshots): App-Umschalter, Inventory, Spectrum, Monitoring, Reports, Add device / Discover / Coordinate / Deploy, Info-Karte „Was ist SoundBase?“ mit der Bitte um Rückmeldung, falls etwas anderes gemeint ist. Tutorials (schematisch): Funkfrequenzen koordinieren, Frequenzen übertragen & überwachen. IDs mit Präfix `sb-`.
+
+### Prüfen
+
+`node /workspace/sw-devices-v2-tools/verify-software.js http://127.0.0.1:<port>/ <screenshot-ordner> [viewports|all] [geräte|all]` – lädt die drei Geräte in 1920×1080, 1280×800, 1024×768 und 390×844, spielt jedes Tutorial durch, prüft Chat, Erklärfenster, Picker und Konsolenfehler.
+
+### Unsicherheiten (mit `ANNAHME`/`UNSICHER` im Code markiert)
+
+- Alle drei Oberflächen sind eigene, vereinfachte Nachzeichnungen ohne Original-Grafiken, Icons oder Logos; Markennamen nur als Text.
+- Dante Controller: Device View wird über die Werkzeugleiste geöffnet (Original auch per Doppelklick), Kanalnamen per Antippen statt Doppelklick, Auswahllisten als eigene Dropdowns. Kreuzungen eines Geräts mit sich selbst sind ausgegraut. Ob bei Yamaha-Geräten die Sample Rate im Dante Controller änderbar ist, hängt von Gerät/Firmware ab. Latenz-Histogramm und Bandbreiten sind Demo-Werte.
+- Logic Pro: lineare dB-Skala der Fader, Startpegel neuer Sends (0 dB) nicht geprüft, Plugin-Fenster nur schematisch, gekürzte Plugin-Liste.
+- SoundBase: Bezeichnungen der Schaltflächen, Ablauf und Frequenzen sind angenommen; keine echte Intermodulationsberechnung.
+>>>>>>> ad4223d (Software: Dante Controller verfeinert (Routing, Device View, Clock, 6 Tutorials), Logic Pro Oberfläche (Transport, Spuren, Inspector, Mixer, 3 Tutorials), SoundBase Coord schematisch)
 
 ## Erklärfenster beim Antippen (`js/explain/`)
 

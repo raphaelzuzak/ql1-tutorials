@@ -1,17 +1,132 @@
 /**
- * software/logic-pro/device.js – Logic Pro (Platzhalter, korrektes Modulformat).
+ * software/logic-pro/device.js – Gerätemodul Logic Pro (Apple), schematisch.
+ *
+ * Bausteine: config.js · state.js (Demo-Projekt) · app.js (Oberfläche) ·
+ * screens.js (Dialoge/Menüs) · targets.js · intents.js · explanations.js · tutorials/.
+ *
+ * Schritt-Felder (screenParams), die applyStep auswertet:
+ *   scenario     'default' = Demo-Projekt ab Werk (nur bei Wechsel angewendet)
+ *   select       Spur-ID auswählen
+ *   mixer        true|false Mixer zeigen
+ *   ensureTrack  Spurtyp: legt eine neue Spur an, falls noch keine fünfte existiert
+ *   ensureFx     [strip, slot, plugin]  ('track' = gewählte Spur, 'aux' = Aux der ersten Send)
+ *   ensureSend   [spurId, slot, bus]
+ *   sendLevel    [spurId, slot, dB]
+ *   arm          [spurId, true|false]  Record Enable
+ *   stop         true = Transport anhalten
  */
+import { DESIGN, INPUTS, DEMO_TRACKS } from './config.js';
+import { createLogicState } from './state.js';
+import { buildLogicApp } from './app.js';
+import { createLogicScreens } from './screens.js';
+import { TARGETS } from './targets.js';
+import { INTENTS, FALLBACK, EXAMPLES, extractParams } from './intents.js';
+import { EXPLANATIONS } from './explanations.js';
+import { TUTORIALS } from './tutorials/index.js';
+import { ensureSoftwareStylesheet, createTutorialScreens } from '../shared/components.js';
+import { fillTemplate } from '../../../tutorials/targets.js';
+
+const resolve = (value, params) => (typeof value === 'string' ? fillTemplate(value, params)
+  : Array.isArray(value) ? value.map((item) => resolve(item, params)) : value);
+
+function applyStep(store, raw) {
+  const p = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, resolve(value, raw)]));
+  const { actions } = store;
+  const state = store.get();
+  if (p.select) actions.select(p.select);
+  if (p.ensureTrack && state.tracks.length <= DEMO_TRACKS.length) actions.addTrack(p.ensureTrack, INPUTS[0]);
+  if (p.ensureSend) actions.setSend(...p.ensureSend);
+  if (p.ensureFx) actions.insertPlugin(...p.ensureFx);
+  if (p.sendLevel) actions.setSendLevel(...p.sendLevel);
+  if (p.arm) actions.setTrackFlag(p.arm[0], 'rec', p.arm[1]);
+  if (p.stop) actions.stop();
+  if ('mixer' in p) actions.setMixer(Boolean(p.mixer));
+}
+
+function createActionHandler(store, screens, dialog) {
+  const { actions } = store;
+  const hide = () => screens.user.hide();
+  const stripRef = (node) => {
+    const ref = node.dataset.strip;
+    return /^\d+$/.test(ref) ? Number(ref) : ref;
+  };
+  return (action, node) => {
+    switch (action) {
+      case 'ui-library': case 'ui-none': break;
+      case 'ui-inspector': actions.toggleUi('inspector'); break;
+      case 'ui-mixer': actions.setMixer(!store.get().ui.mixer); break;
+      case 'tr-play': store.get().ui.playing ? actions.stop() : actions.play(); break;
+      case 'tr-stop': actions.stop(); break;
+      case 'tr-record': actions.play({ record: true }); break;
+      case 'tr-rewind': actions.rewind(); break;
+      case 'tr-forward': actions.forward(); break;
+      case 'tr-cycle': actions.toggleUi('cycle'); break;
+      case 'tr-metronome': actions.toggleUi('metronome'); break;
+      case 'track-new': screens.user.show('new-track', { type: dialog.type, inputIndex: dialog.input }); break;
+      case 'track-select': actions.select(node.dataset.track); break;
+      case 'track-mute': actions.toggleTrackFlag(node.dataset.track, 'mute'); break;
+      case 'track-solo': actions.toggleTrackFlag(node.dataset.track, 'solo'); break;
+      case 'track-rec': actions.toggleTrackFlag(node.dataset.track, 'rec'); break;
+      case 'strip-mute': actions.toggleStripFlag(stripRef(node), 'mute'); break;
+      case 'strip-solo': actions.toggleStripFlag(stripRef(node), 'solo'); break;
+      case 'nt-type': dialog.type = node.dataset.type; screens.user.show('new-track', { type: dialog.type, inputIndex: dialog.input }); break;
+      case 'nt-input': dialog.input = (dialog.input + 1) % INPUTS.length; screens.user.show('new-track', { type: dialog.type, inputIndex: dialog.input }); break;
+      case 'nt-cancel': case 'layer-close': hide(); break;
+      case 'nt-create': actions.addTrack(node.dataset.type, node.dataset.input); hide(); break;
+      case 'fx-slot': {
+        const ref = stripRef(node);
+        const plugin = store.strip(ref)?.fx[Number(node.dataset.slot) - 1];
+        if (plugin) screens.user.show('plugin-window', { plugin, strip: ref });
+        else screens.user.show('plugin-menu', { strip: ref, slot: node.dataset.slot });
+        break;
+      }
+      case 'plugin-cat': screens.user.show('plugin-menu', { strip: node.dataset.strip, slot: node.dataset.slot, open: node.dataset.cat }); break;
+      case 'plugin-pick': {
+        const ref = stripRef(node);
+        actions.insertPlugin(ref, node.dataset.slot, node.dataset.plugin);
+        screens.user.show('plugin-window', { plugin: node.dataset.plugin, strip: ref });
+        break;
+      }
+      case 'send-slot': screens.user.show('send-menu', { strip: node.dataset.strip, slot: node.dataset.slot }); break;
+      case 'send-pick': {
+        const ref = stripRef(node);
+        const id = ref === 'track' ? store.get().selected : ref;
+        actions.setSend(id, node.dataset.slot, node.dataset.bus);
+        hide();
+        break;
+      }
+      default: break;
+    }
+  };
+}
 
 export default {
   id: 'logic-pro',
-  design: { width: 1280, height: 800 },
+  design: { width: DESIGN.width, height: DESIGN.height },
   build(content) {
-    content.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;">Logic Pro – Oberfläche wird aufgebaut</div>';
-    return {};
+    ensureSoftwareStylesheet();
+    const store = createLogicState();
+    const app = buildLogicApp(content, store);
+    const dialog = { type: 'instrument', input: 0 };
+    const screens = createTutorialScreens({
+      layer: app.layer,
+      screens: createLogicScreens(store, dialog),
+      onScenario: () => store.actions.reset(),
+      onStep: (params) => applyStep(store, params),
+      onEnd: () => store.actions.stop()
+    });
+    app.onAction(createActionHandler(store, screens, dialog));
+    store.onChange(app.render);
+    app.render();
+    return { screenWindows: screens.engine, store };
   },
-  targets: {},
-  tutorials: [],
-  intents: [],
-  greeting: 'Logic Pro – Tutorials folgen.',
-  placeholder: 'Frag etwas zu Logic…'
+  targets: TARGETS,
+  tutorials: TUTORIALS,
+  intents: INTENTS,
+  fallback: FALLBACK,
+  examples: EXAMPLES,
+  extractParams,
+  explanations: EXPLANATIONS,
+  greeting: 'Hallo! Das ist eine schematische Logic-Pro-Oberfläche mit einem Demo-Projekt (Kick, Vocals, Guitar, Keys). Tippe auf ein Element für eine Erklärung oder frag mich, zum Beispiel:',
+  placeholder: 'Frag z. B. „Hall über einen Bus auf die Vocals“'
 };

@@ -1,0 +1,30 @@
+/**
+ * logic-pro/targets.js – Highlight-Ziele (Schema: js/tutorials/targets.js).
+ * Schlüssel mit Präfix "lp-"; {platzhalter} aus den Tutorial-Parametern
+ * (plugin, category, track). Feinabstimmung über `highlight` hier zentral.
+ */
+const t = (control, label, highlight) => ({ control, label, ...(highlight ? { highlight } : {}) });
+
+export const TARGETS = {
+  'lp-track-new': t('lp-track-new', '„+“ Neue Spur'),
+  'lp-newtrack-type-audio': t('lp-newtrack-type-audio', 'Spurtyp Audio'),
+  'lp-newtrack-input': t('lp-newtrack-input', 'Eingang der neuen Spur'),
+  'lp-newtrack-create': t('lp-newtrack-create', 'Erstellen'),
+  'lp-track-new-rec': t('lp-track-5-rec', 'R (Record Enable) der neuen Spur'),
+  'lp-track-vocals': t('lp-track-{track}', 'Spur Vocals'),
+  'lp-transport-record': t('lp-transport-record', 'Aufnahme (R)'),
+  'lp-transport-stop': t('lp-transport-stop', 'Stopp (Leertaste)'),
+  'lp-cs-fx-1': t('lp-cs-fx-1', 'Freier Audio-FX-Slot'),
+  'lp-plugin-cat': t('lp-plugin-cat-{category}', 'Kategorie {categoryLabel}'),
+  'lp-plugin-item': t('lp-plugin-{plugin}', '{pluginName}'),
+  'lp-plugin-close': t('lp-plugin-close', 'Plugin-Fenster schließen'),
+  'lp-cs-send-1': t('lp-cs-send-1', 'Freier Send-Slot'),
+  'lp-send-bus-1': t('lp-send-bus-1', 'Bus 1'),
+  'lp-aux-strip': t('lp-aux-strip', 'Aux 1 (automatisch angelegt)'),
+  'lp-aux-fx-1': t('lp-aux-fx-1', 'Audio-FX-Slot des Aux'),
+  'lp-plugin-cat-reverb': t('lp-plugin-cat-reverb', 'Kategorie Reverb'),
+  'lp-plugin-chromaverb': t('lp-plugin-chromaverb', 'ChromaVerb'),
+  'lp-cs-send-1-level': t('lp-cs-send-1-level', 'Send-Pegel Bus 1'),
+  'lp-btn-mixer': t('lp-btn-mixer', 'Mixer (X)'),
+  'lp-mixer-aux': t('lp-mixer-strip-aux1', 'Aux 1 im Mixer')
+};

@@ -1,0 +1,214 @@
+/**
+ * logic-pro/app.js – Aufbau und Bedienung der schematischen Logic-Pro-Oberfläche.
+ *
+ * Feste Bereiche (Control Bar, Spalten) werden einmal gebaut; Inspector,
+ * Spurköpfe/-bereich und Mixer werden nur neu gezeichnet, wenn sich ihr Inhalt
+ * ändert (nicht bei jedem Transport-Tick). Klicks laufen über data-action,
+ * Ziehen (Fader, Pan, Send-Pegel) über data-drag – beides zentral hier.
+ */
+import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT } from './config.js';
+import { pluginLabel, formatDb } from './state.js';
+import { applyCssVars, escapeHtml } from '../shared/components.js';
+
+function h(tag, className = '', attrs = {}, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  Object.entries(attrs).forEach(([key, value]) => { if (value !== undefined && value !== null) node.setAttribute(key, value); });
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+const btn = (className, control, action, text, extra = {}) => h('button', `sw-btn ${className}`, { type: 'button', 'data-control': control, 'data-action': action, ...extra }, text);
+const attr = (value) => escapeHtml(String(value));
+/** Fader-Stellung 0..1 aus dB (linear im dB-Bereich – vereinfachte Skala). */
+// ANNAHME: Lineare dB-Skala statt der echten Logic-Faderkurve.
+const faderPos = (db) => (Math.max(LEVELS.minDb, db) - LEVELS.minDb) / (LEVELS.maxDb - LEVELS.minDb);
+const panAngle = (pan) => (pan / LEVELS.panMax) * 135;
+
+/**
+ * @param {HTMLElement} content
+ * @param {ReturnType<import('./state.js').createLogicState>} store
+ */
+export function buildLogicApp(content, store) {
+  content.innerHTML = '';
+  const root = h('div', 'sw-app lp-app');
+  applyCssVars(root, CSS_VARS);
+  root.append(h('div', 'lp-titlebar', { 'data-control': 'lp-titlebar' }, 'Demo-Projekt – Spuren'));
+
+  // --- Control Bar ------------------------------------------------------------
+  const cbar = h('div', 'lp-cbar', { 'data-control': 'lp-control-bar' });
+  const left = h('div', 'lp-cbar__group');
+  left.append(
+    btn('lp-cbtn', 'lp-btn-library', 'ui-library', 'Library'),
+    btn('lp-cbtn', 'lp-btn-inspector', 'ui-inspector', 'Inspector'),
+    btn('lp-cbtn', 'lp-btn-mixer', 'ui-mixer', 'Mixer (X)'),
+    btn('lp-cbtn', 'lp-btn-editors', 'ui-none', 'Editors')
+  );
+  const transport = h('div', 'lp-cbar__group lp-transport');
+  transport.append(
+    btn('lp-tbtn', 'lp-transport-rewind', 'tr-rewind', '◀◀', { 'aria-label': 'Zurückspulen' }),
+    btn('lp-tbtn', 'lp-transport-forward', 'tr-forward', '▶▶', { 'aria-label': 'Vorspulen' }),
+    btn('lp-tbtn', 'lp-transport-stop', 'tr-stop', '■', { 'aria-label': 'Stopp' }),
+    btn('lp-tbtn', 'lp-transport-play', 'tr-play', '▶', { 'aria-label': 'Wiedergabe' }),
+    btn('lp-tbtn lp-tbtn--rec', 'lp-transport-record', 'tr-record', '●', { 'aria-label': 'Aufnahme' }),
+    btn('lp-tbtn', 'lp-cycle', 'tr-cycle', '⟲', { 'aria-label': 'Cycle' })
+  );
+  const lcd = h('div', 'lp-lcd', { 'data-control': 'lp-lcd' });
+  const lcdPos = h('span', 'lp-lcd__pos');
+  lcd.append(lcdPos, h('span', 'lp-lcd__item', {}, `${TRANSPORT.tempoBpm} BPM`), h('span', 'lp-lcd__item', {}, TRANSPORT.signature), h('span', 'lp-lcd__item', {}, TRANSPORT.key));
+  const right = h('div', 'lp-cbar__group');
+  right.append(btn('lp-cbtn', 'lp-metronome', 'tr-metronome', 'Metronom'), btn('lp-cbtn', 'lp-countin', 'ui-none', '1 2 3 4'), btn('lp-cbtn', 'lp-btn-browser', 'ui-none', 'Browser'));
+  cbar.append(left, transport, lcd, right);
+  root.append(cbar);
+
+  // --- Hauptbereich ---------------------------------------------------------------
+  const main = h('div', 'lp-main');
+  const inspector = h('aside', 'lp-inspector', { 'data-control': 'lp-inspector' });
+  const work = h('div', 'lp-work');
+  const ttool = h('div', 'lp-ttool');
+  ttool.append(btn('lp-addtrack', 'lp-track-new', 'track-new', '+', { 'aria-label': 'Neue Spur', title: 'Neue Spur (Option-Cmd-N)' }), h('span', 'lp-ttool__label', {}, 'Spuren'));
+  const tracksArea = h('div', 'lp-tracks', { 'data-control': 'lp-tracks-area' });
+  const heads = h('div', 'lp-heads');
+  const lanesWrap = h('div', 'lp-lanes-wrap');
+  const ruler = h('div', 'lp-ruler', { 'data-control': 'lp-ruler' });
+  const lanes = h('div', 'lp-lanes');
+  const playhead = h('div', 'lp-playhead', { 'data-control': 'lp-playhead' });
+  const cycle = h('div', 'lp-cycle-range');
+  cycle.style.left = `calc(${TRANSPORT.cycle.start - 1} * var(--lp-bar-w))`;
+  cycle.style.width = `calc(${TRANSPORT.cycle.length} * var(--lp-bar-w))`;
+  for (let bar = 1; bar <= TRANSPORT.bars; bar++) ruler.append(h('span', 'lp-ruler__bar', {}, String(bar)));
+  ruler.append(cycle);
+  lanesWrap.append(ruler, lanes, playhead);
+  tracksArea.append(heads, lanesWrap);
+  const mixer = h('div', 'lp-mixer', { 'data-control': 'lp-mixer' });
+  work.append(ttool, tracksArea, mixer);
+  main.append(inspector, work);
+  root.append(main);
+
+  const layer = h('div', 'lp-layer');
+  layer.hidden = true;
+  root.append(layer);
+  content.append(root);
+
+  // --- Klicks und Ziehen ---------------------------------------------------------------
+  let actionHandler = () => {};
+  root.addEventListener('click', (event) => {
+    const node = event.target.closest('[data-action]');
+    if (!node || !root.contains(node)) return;
+    actionHandler(node.dataset.action, node, event);
+  });
+  let drag = null;
+  root.addEventListener('pointerdown', (event) => {
+    const node = event.target.closest('[data-drag]');
+    if (!node) return;
+    const scale = content.getBoundingClientRect().height / content.offsetHeight || 1;
+    drag = { kind: node.dataset.drag, strip: node.dataset.strip, slot: node.dataset.slot, startY: event.clientY, start: Number(node.dataset.value), scale, id: event.pointerId };
+  });
+  window.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dy = (drag.startY - event.clientY) / drag.scale;
+    if (drag.kind === 'pan') store.actions.setPan(drag.strip, drag.start + dy * LEVELS.panPerPixel);
+    else if (drag.kind === 'send') store.actions.setSendLevel(drag.strip, drag.slot, drag.start + dy * LEVELS.dbPerPixel);
+    else store.actions.setVolume(drag.strip, drag.start + dy * LEVELS.dbPerPixel);
+  }, { passive: true });
+  const endDrag = () => { drag = null; };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // --- Channel Strips ----------------------------------------------------------------------
+  /**
+   * @param {Object} s       Strip-Daten (Spur, Aux oder Stereo Out)
+   * @param {string} prefix  data-control-Präfix (lp-cs, lp-aux, lp-out, lp-mx-<ref>)
+   * @param {string} ref     Strip-Referenz für Aktionen (Spur-ID, aux<n>, out)
+   * @param {{ compact?: boolean, name: string, input?: string, output?: string, sends?: boolean }} o
+   */
+  function stripHtml(s, prefix, ref, o) {
+    const fx = s.fx.map((plugin, i) => `<button type="button" class="sw-btn lp-slot is-filled" data-control="${prefix}-fx-${i + 1}" data-action="fx-slot" data-strip="${attr(ref)}" data-slot="${i + 1}">${escapeHtml(pluginLabel(plugin))}</button>`);
+    if (s.fx.length < SLOTS.fx) fx.push(`<button type="button" class="sw-btn lp-slot" data-control="${prefix}-fx-${s.fx.length + 1}" data-action="fx-slot" data-strip="${attr(ref)}" data-slot="${s.fx.length + 1}" aria-label="Freier Audio-FX-Slot"></button>`);
+    let sends = '';
+    if (o.sends) {
+      const rows = s.sends.map((send, i) => `<div class="lp-send"><button type="button" class="sw-btn lp-slot is-filled lp-slot--send" data-control="${prefix}-send-${i + 1}" data-action="send-slot" data-strip="${attr(ref)}" data-slot="${i + 1}">Bus ${send.bus}</button><span class="lp-knob lp-knob--send" data-control="${prefix}-send-${i + 1}-level" data-drag="send" data-strip="${attr(ref)}" data-slot="${i + 1}" data-value="${send.level}" title="${formatDb(send.level)} dB" style="--angle:${(faderPos(send.level) - 0.5) * 270}deg"></span></div>`);
+      if (s.sends.length < SLOTS.sends) rows.push(`<div class="lp-send"><button type="button" class="sw-btn lp-slot lp-slot--send" data-control="${prefix}-send-${s.sends.length + 1}" data-action="send-slot" data-strip="${attr(ref)}" data-slot="${s.sends.length + 1}" aria-label="Freier Send-Slot"></button></div>`);
+      sends = `<div class="lp-sec-label">Sends</div>${rows.join('')}`;
+    }
+    const pos = faderPos(s.volume);
+    return `
+      ${o.compact ? '' : `<button type="button" class="sw-btn lp-slot lp-slot--setting" data-control="${prefix}-setting" data-action="ui-none">Setting</button><div class="lp-eq-thumb" data-control="${prefix}-eq"><span></span></div>`}
+      ${o.input ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-input" data-action="ui-none">${escapeHtml(o.input)}</button>` : '<div class="lp-slot lp-slot--empty"></div>'}
+      <div class="lp-sec-label">Audio FX</div>${fx.join('')}
+      ${sends}
+      ${o.output ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-output" data-action="ui-none">${escapeHtml(o.output)}</button>` : ''}
+      <div class="lp-strip__lower">
+        <span class="lp-knob lp-knob--pan" data-control="${prefix}-pan" data-drag="pan" data-strip="${attr(ref)}" data-value="${s.pan ?? 0}" title="Pan ${s.pan ?? 0}" style="--angle:${panAngle(s.pan ?? 0)}deg"></span>
+        <div class="lp-db">${formatDb(s.volume)}</div>
+        <div class="lp-fader" data-control="${prefix}-fader" data-drag="fader" data-strip="${attr(ref)}" data-value="${s.volume}"><span class="lp-fader__cap" style="bottom:calc(${pos} * (100% - 16px))"></span></div>
+        ${'mute' in s ? `<div class="lp-ms"><button type="button" class="sw-btn lp-m ${s.mute ? 'is-on' : ''}" data-control="${prefix}-mute" data-action="strip-mute" data-strip="${attr(ref)}">M</button><button type="button" class="sw-btn lp-s ${s.solo ? 'is-on' : ''}" data-control="${prefix}-solo" data-action="strip-solo" data-strip="${attr(ref)}">S</button></div>` : ''}
+      </div>
+      <div class="lp-strip__name">${escapeHtml(o.name)}</div>`;
+  }
+
+  let keys = { inspector: '', tracks: '', mixer: '' };
+
+  function renderInspector(state) {
+    const t = store.track(state.selected);
+    const send = t?.sends[0];
+    const aux = send ? store.aux(send.bus) : null;
+    const key = JSON.stringify([state.ui.inspector, t, aux, state.stereoOut]);
+    if (key === keys.inspector) return;
+    keys.inspector = key;
+    inspector.hidden = !state.ui.inspector;
+    if (!t) { inspector.innerHTML = ''; return; }
+    const rightStrip = aux
+      ? `<div class="lp-strip lp-strip--aux" data-control="lp-aux-strip">${stripHtml(aux, 'lp-aux', aux.id, { name: aux.name, input: aux.input, output: aux.output })}</div>`
+      : `<div class="lp-strip lp-strip--out" data-control="lp-out-strip">${stripHtml(state.stereoOut, 'lp-out', 'out', { name: 'Stereo Out' })}</div>`;
+    inspector.innerHTML = `<div class="lp-insp__head" data-control="lp-inspector-region">Region: ${escapeHtml(t.name)}</div>
+      <div class="lp-insp__strips"><div class="lp-strip" data-control="lp-cs-strip">${stripHtml(t, 'lp-cs', t.id, { name: t.name, input: t.type === 'audio' ? t.input : 'Instrument', output: t.output, sends: true })}</div>${rightStrip}</div>`;
+  }
+
+  function renderTracks(state) {
+    const key = JSON.stringify([state.tracks, state.selected]);
+    if (key === keys.tracks) return;
+    keys.tracks = key;
+    heads.innerHTML = state.tracks.map((t) => `<div class="lp-head ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-track-${t.id}" data-action="track-select" data-track="${t.id}" role="button" tabindex="0">
+      <span class="lp-head__color" style="background:${attr(t.color)}"></span><span class="lp-head__num">${t.id}</span>
+      <span class="lp-head__name">${escapeHtml(t.name)}<small>${TYPE_SHORT[t.type]}</small></span>
+      <button type="button" class="sw-btn lp-m ${t.mute ? 'is-on' : ''}" data-control="lp-track-${t.id}-mute" data-action="track-mute" data-track="${t.id}">M</button>
+      <button type="button" class="sw-btn lp-s ${t.solo ? 'is-on' : ''}" data-control="lp-track-${t.id}-solo" data-action="track-solo" data-track="${t.id}">S</button>
+      ${t.type === 'audio' ? `<button type="button" class="sw-btn lp-r ${t.rec ? 'is-on' : ''}" data-control="lp-track-${t.id}-rec" data-action="track-rec" data-track="${t.id}">R</button>` : '<span class="lp-r-gap"></span>'}
+    </div>`).join('');
+    lanes.innerHTML = state.tracks.map((t) => `<div class="lp-lane ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-lane-${t.id}">${t.regions.map((r, i) => `<div class="lp-region ${r.recorded ? 'is-recorded' : ''}" data-control="lp-region-${t.id}-${i + 1}" style="left:calc(${r.start - 1} * var(--lp-bar-w));width:calc(${r.length} * var(--lp-bar-w));--region:${attr(t.color)}"><span>${escapeHtml(t.name)}</span></div>`).join('')}</div>`).join('');
+  }
+
+  function renderMixer(state) {
+    const key = JSON.stringify([state.ui.mixer, state.tracks, state.auxes, state.stereoOut, state.selected]);
+    if (key === keys.mixer) return;
+    keys.mixer = key;
+    mixer.hidden = !state.ui.mixer;
+    if (!state.ui.mixer) { mixer.innerHTML = ''; return; }
+    const strips = [
+      ...state.tracks.map((t) => `<div class="lp-mstrip ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-mixer-strip-${t.id}">${stripHtml(t, `lp-mx-${t.id}`, t.id, { compact: true, name: t.name, input: t.type === 'audio' ? t.input : 'Inst', output: t.output, sends: true })}</div>`),
+      ...state.auxes.map((a) => `<div class="lp-mstrip lp-mstrip--aux" data-control="lp-mixer-strip-${a.id}">${stripHtml(a, `lp-mx-${a.id}`, a.id, { compact: true, name: a.name, input: a.input, output: a.output })}</div>`),
+      `<div class="lp-mstrip lp-mstrip--out" data-control="lp-mixer-strip-out">${stripHtml(state.stereoOut, 'lp-mx-out', 'out', { compact: true, name: 'Stereo Out' })}</div>`
+    ];
+    mixer.innerHTML = `<div class="lp-mixer__strips">${strips.join('')}</div>`;
+  }
+
+  function render() {
+    const state = store.get();
+    const bar = Math.floor(state.ui.position) + 1;
+    const beat = Math.floor((state.ui.position % 1) * TRANSPORT.beatsPerBar) + 1;
+    lcdPos.textContent = `${bar}  ${beat}  1  1`;
+    playhead.style.left = `calc(${state.ui.position} * var(--lp-bar-w))`;
+    root.querySelector('[data-control="lp-transport-play"]').classList.toggle('is-on', state.ui.playing);
+    root.querySelector('[data-control="lp-transport-record"]').classList.toggle('is-on', state.ui.recording);
+    root.querySelector('[data-control="lp-cycle"]').classList.toggle('is-on', state.ui.cycle);
+    root.querySelector('[data-control="lp-metronome"]').classList.toggle('is-on', state.ui.metronome);
+    root.querySelector('[data-control="lp-btn-mixer"]').classList.toggle('is-on', state.ui.mixer);
+    root.querySelector('[data-control="lp-btn-inspector"]').classList.toggle('is-on', state.ui.inspector);
+    cycle.hidden = !state.ui.cycle;
+    renderInspector(state);
+    renderTracks(state);
+    renderMixer(state);
+  }
+
+  return { root, layer, render, onAction(fn) { actionHandler = fn; } };
+}

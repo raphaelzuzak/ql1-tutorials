@@ -39,33 +39,33 @@ export const DEVICES = [
     category: 'audio',
     subcategory: 'software',
     manufacturer: 'Audinate',
-    keywords: ['dante', 'controller', 'routing', 'patch', 'network'],
+    keywords: ['dante', 'controller', 'audinate', 'routing', 'patch', 'network', 'rio', 'clock', 'subscription'],
     module: './software/dante-controller/device.js'
   },
   {
     id: 'logic-pro',
     label: 'Logic Pro',
     title: 'Logic Pro – Interactive Tutorials',
-    subtitle: 'DAW · Tracks, Plugins, Bus-Routing',
+    subtitle: 'DAW · Tracks, Plugins, Bus-Routing (schematisch)',
     hashes: ['logic-pro', 'logic'],
     linkHash: 'logic-pro',
     category: 'audio',
     subcategory: 'software',
     manufacturer: 'Apple',
-    keywords: ['logic', 'logic pro', 'daw', 'recording', 'plugin'],
+    keywords: ['logic', 'logic pro', 'apple', 'daw', 'recording', 'plugin', 'bus', 'aux', 'send'],
     module: './software/logic-pro/device.js'
   },
   {
     id: 'soundbase',
     label: 'Soundbase',
     title: 'Soundbase – Interactive Tutorials',
-    subtitle: 'Sound-Management und Show-Files',
+    subtitle: 'Plattform für Audio-Teams · Coord: Funkfrequenzen (schematisch)',
     hashes: ['soundbase'],
     linkHash: 'soundbase',
     category: 'audio',
     subcategory: 'software',
     manufacturer: 'Soundbase',
-    keywords: ['soundbase', 'show', 'management'],
+    keywords: ['soundbase', 'sound base', 'coord', 'frequenz', 'frequenzkoordination', 'funk', 'rf', 'wireless'],
     module: './software/soundbase/device.js'
   },
   {

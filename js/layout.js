@@ -18,7 +18,7 @@ import { getZoom, setZoom, onZoomChange } from './zoom.js';
 import { el } from './dom.js';
 import { createZoomZone } from './zoomZone.js';
 import { initPinchZoom } from './pinchZoom.js';
-import { createZoomAnimator } from './zoomAnimation.js';
+import { createZoomCamera } from './zoomCamera.js';
 import { createOverviewButton } from './overviewButton.js';
 
 /** Breakpoint-Attribute am <body> setzen und bei Änderung aktualisieren. */
@@ -66,9 +66,9 @@ export function initZoom({ stage, views }) {
     return node;
   };
   const rescale = () => views.rescale();
-  const out = button('Verkleinern', '−', () => { setZoom(getZoom() / LAYOUT.zoom.step); });
-  const inn = button('Vergrößern', '+', () => { setZoom(getZoom() * LAYOUT.zoom.step); });
-  const overview = button('Gesamtansicht', '⤢', () => overviewNow(), 'zoom-bar__overview');
+  const out = button('Verkleinern', '−', () => zoomStep(1 / LAYOUT.zoom.step));
+  const inn = button('Vergrößern', '+', () => zoomStep(LAYOUT.zoom.step));
+  const overview = button('Gesamtansicht', '⤢', () => overviewNow({ animate: true }), 'zoom-bar__overview');
   const level = el('span', 'zoom-bar__level');
   level.setAttribute('aria-live', 'off');
   bar.append(out, level, inn, overview);
@@ -86,11 +86,23 @@ export function initZoom({ stage, views }) {
       zoomBar: bar,
       getContainer: () => views.activeContainer(),
       getTarget: () => document.querySelector('[data-tut-target]'),
-      onClick: () => overviewNow()
+      onClick: () => overviewNow({ animate: true })
     })
     : null;
-  const animator = createZoomAnimator({ getContainer: () => views.activeContainer(), setZoom });
+  // Alle Zoom-Bewegungen laufen über die Kamera (js/zoomCamera.js): Layout
+  // einmal auf den Endzustand, die Fahrt selbst ist nur eine Transform.
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const camera = createZoomCamera({
+    getContainer: () => views.activeContainer(),
+    getFit: () => views.scaleInfo(),
+    applyFactor: (factor) => setZoom(factor / (views.scaleInfo()?.fit ?? 1)),
+    rescale: () => views.rescale(),
+    zoomRange: { min: ZOOM_GUIDE.pinch.minZoom, max: ZOOM_GUIDE.pinch.maxZoom },
+    totalMax: LAYOUT.scale.totalMax,
+    onIdle: () => { refresh(); overviewFab?.update(); },
+    reducedMotion
+  });
+  const motionMs = (ms) => (reducedMotion() ? 0 : ms);
 
   function refresh() {
     const zoom = getZoom();
@@ -104,7 +116,7 @@ export function initZoom({ stage, views }) {
     // Zone antippbar, solange noch nicht so weit gezoomt wie das Zonen-Ziel
     // (auch teilweise gezoomt); sonst oder während der Fahrt ruht sie.
     const current = zone.current();
-    zone.setArmed(Boolean(current) && !animator.isRunning() && zoom < current.zoom - ZOOM_GUIDE.zone.restZoomTolerance);
+    zone.setArmed(Boolean(current) && !camera.isBusy() && zoom < current.zoom - ZOOM_GUIDE.zone.restZoomTolerance);
   }
 
   function centerOnContent() {
@@ -112,11 +124,34 @@ export function initZoom({ stage, views }) {
     container.scrollTo({ left: (container.scrollWidth - container.clientWidth) / 2, top: (container.scrollHeight - container.clientHeight) / 2 });
   }
 
-  function overviewNow() {
-    animator.cancel();
-    setZoom(LAYOUT.zoom.min);
-    rescale();
-    centerOnContent();
+  /**
+   * Zurück zur Gesamtansicht. animate: weiche Fahrt (Knopf „Gesamtansicht“);
+   * sonst sofort (neuer Tutorial-Schritt, Ende, Ansichtswechsel).
+   */
+  function overviewNow({ animate = false } = {}) {
+    const change = () => { setZoom(LAYOUT.zoom.min); rescale(); centerOnContent(); };
+    if (animate) {
+      camera.transition(change, { durationMs: motionMs(ZOOM_GUIDE.zone.zoomAnimationMs), easing: ZOOM_GUIDE.zone.zoomEasing });
+    } else {
+      camera.finish();
+      change();
+    }
+  }
+
+  /** + / −: um die Mitte des sichtbaren Bereichs, weich. */
+  function zoomStep(multiplier) {
+    const container = views.activeContainer();
+    const from = camera.current();
+    const box = container.getBoundingClientRect();
+    const center = { x: box.left + container.clientWidth / 2, y: box.top + container.clientHeight / 2 };
+    // Inhaltspunkt unter der Mitte (Design-Pixel) bleibt dort.
+    const q = { x: (center.x - from.x) / from.f, y: (center.y - from.y) / from.f };
+    camera.transition(() => {
+      setZoom(getZoom() * multiplier);
+      rescale();
+      const layout = camera.current();
+      container.scrollBy({ left: layout.x + q.x * layout.f - center.x, top: layout.y + q.y * layout.f - center.y, behavior: 'instant' });
+    }, { durationMs: motionMs(ZOOM_GUIDE.motion.stepAnimationMs), easing: ZOOM_GUIDE.motion.stepEasing });
   }
 
   onZoomChange(() => { refresh(); rescale(); });
@@ -130,15 +165,16 @@ export function initZoom({ stage, views }) {
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
+      camera.finish(); // Layout ändert sich: Transform beenden
       rescale();
       const current = zone.current();
-      if (current && !animator.isRunning()) showZone(current.node);
+      if (current && !camera.isBusy()) showZone(current.node);
       overviewFab?.update();
     });
   }).observe(stage);
 
   // Ansichtswechsel von Hand: Zoom zurücksetzen.
-  window.addEventListener('hashchange', () => { animator.cancel(); setZoom(LAYOUT.zoom.min); rescale(); });
+  window.addEventListener('hashchange', () => { camera.finish(); setZoom(LAYOUT.zoom.min); rescale(); });
 
   const area = () => {
     const container = views.activeContainer();
@@ -169,43 +205,28 @@ export function initZoom({ stage, views }) {
     return Math.min(Math.max(getZoom() * (wantedPx / before), floorZoom), zoomCap);
   }
 
-  const scrollOf = () => {
-    const container = views.activeContainer();
-    return { left: container.scrollLeft, top: container.scrollTop };
-  };
-
   /**
    * Zoomt weich vom AKTUELLEN Zoom/Scroll des Users aus auf `zoom` und
-   * scrollt das Element (Ziel oder Zone) in die Mitte. Der Endzustand wird
-   * vorab gemessen (kurz anwenden, lesen, zurücksetzen – ohne Zeichnen),
-   * damit Zoom und Scroll gemeinsam interpoliert werden können.
+   * scrollt das Element (Ziel oder Zone) in die Mitte. Das Layout springt
+   * einmal auf den Endzustand, die Kamera fährt dorthin (eine Transform).
    */
   function zoomOnto(node, zoom) {
-    animator.cancel();
     const container = views.activeContainer();
-    const from = { zoom: getZoom(), ...scrollOf() };
-    const centerOnNode = (behavior) => {
+    const centerOnNode = () => {
       const rect = node.getBoundingClientRect();
       const box = container.getBoundingClientRect();
       container.scrollBy({
         left: rect.left + rect.width / 2 - (box.left + box.width / 2),
         top: rect.top + rect.height / 2 - (box.top + box.height / 2),
-        behavior
+        behavior: 'instant'
       });
     };
-    setZoom(Math.max(zoom, from.zoom));
-    centerOnNode('instant');
-    const to = { zoom: getZoom(), ...scrollOf() };
-    setZoom(from.zoom);
-    container.scrollTo({ left: from.left, top: from.top, behavior: 'instant' });
-    const durationMs = reducedMotion() ? 0 : ZOOM_GUIDE.zone.zoomAnimationMs;
     zone.setArmed(false);
-    animator.run(from, to, {
-      durationMs,
-      easing: ZOOM_GUIDE.zone.zoomEasing,
-      onFrame: () => overviewFab?.update(),
-      onDone: () => { refresh(); overviewFab?.update(); }
-    });
+    camera.transition(() => {
+      setZoom(Math.max(zoom, getZoom()));
+      rescale();
+      centerOnNode();
+    }, { durationMs: motionMs(ZOOM_GUIDE.zone.zoomAnimationMs), easing: ZOOM_GUIDE.zone.zoomEasing });
   }
 
   /** Zone um das Ziel zeichnen (in der Gesamtansicht). */
@@ -264,13 +285,14 @@ export function initZoom({ stage, views }) {
   }, true);
 
   // Eigene Eingabe (Finger, Rad, Maus) bricht eine laufende Zoom-Fahrt ab.
+  // Die angezeigte Ansicht bleibt dabei stehen (Layout wird auf sie gesetzt).
   ['touchstart', 'wheel', 'pointerdown'].forEach((type) => {
-    stage.addEventListener(type, () => { if (animator.isRunning()) { animator.cancel(); refresh(); } }, { capture: true, passive: true });
+    stage.addEventListener(type, () => camera.interrupt(), { capture: true, passive: true });
   });
-  // Scrollen verschiebt das Ziel → Knopf neu platzieren.
-  stage.addEventListener('scroll', () => overviewFab?.schedule(), { capture: true, passive: true });
+  // Scrollen verschiebt das Ziel → Knopf neu platzieren (nicht während einer Fahrt).
+  stage.addEventListener('scroll', () => { if (!camera.isBusy()) overviewFab?.schedule(); }, { capture: true, passive: true });
 
-  initPinchZoom({ stage, views, getZoom, setZoom });
+  initPinchZoom({ stage, views, camera });
 
   /**
    * Neuer Tutorial-Schritt (auch ohne Ziel): zuerst Gesamtansicht, dann Zone

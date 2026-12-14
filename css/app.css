@@ -176,6 +176,12 @@ body[data-layout="stacked"] .view-switch button { flex: 1; padding: 0 0.4rem; }
 .zoom-overview:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body[data-height="short"] .zoom-overview { min-height: 32px; }
 
+/* Zoom-Bewegung (js/zoomCamera.js): Während einer Fahrt oder Geste bewegt sich
+   nur diese Transform auf der Hülle der Ansicht (Ursprung links oben, eigene
+   GPU-Ebene). Die Werte setzt das Skript; das Scrollen des Bereichs ist dabei
+   gesperrt (Inline-Stil, siehe Kamera). */
+.is-zoom-moving { transform-origin: 0 0; will-change: transform; }
+
 /* Pult-Fläche: Ein Finger scrollt (Browser), zwei Finger zoomen per
    js/pinchZoom.js statt die ganze Seite zu vergrößern. */
 .view-container { touch-action: pan-x pan-y; }

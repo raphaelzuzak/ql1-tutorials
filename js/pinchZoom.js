@@ -4,27 +4,33 @@
  * Nur bei genau zwei Fingern wird eingegriffen (preventDefault auf touchmove);
  * ein Finger bleibt beim Browser: Tippen auf Bedienelemente und Wischen zum
  * Scrollen funktionieren unverändert. Der Chat liegt außerhalb und ist nicht
- * betroffen. Der Punkt unter der Fingermitte bleibt beim Zoomen unter der
- * Fingermitte (Bewegen beider Finger verschiebt also auch).
+ * betroffen.
+ *
+ * Während der Geste ändert sich nur eine Transform (js/zoomCamera.js): kein
+ * Layout, keine Messung pro Ereignis, höchstens ein Update pro Frame. Der
+ * Inhaltspunkt unter der Fingermitte bleibt exakt unter der Fingermitte
+ * (Bewegen beider Finger verschiebt also auch) – berechnet aus dem Zustand
+ * beim Start, deshalb ohne Abdriften. Beim Loslassen wird das Layout
+ * gesetzt und weich in die erreichbare Lage ausgeglichen.
  * Am Desktop zoomt Strg/⌘ + Mausrad (bzw. Trackpad-Pinch) um den Mauszeiger.
- * Werte: ZOOM_GUIDE.pinch (js/config.js).
+ * Werte: ZOOM_GUIDE.pinch / ZOOM_GUIDE.motion (js/config.js).
  */
 import { ZOOM_GUIDE } from './config.js';
+import { gesturePose } from './zoomCamera.js';
 
 /**
  * @param {Object} options
  * @param {HTMLElement} options.stage
  * @param {{ activeContainer: () => HTMLElement }} options.views
- * @param {() => number} options.getZoom
- * @param {(value: number) => void} options.setZoom  skaliert synchron neu (onZoomChange)
+ * @param {ReturnType<import('./zoomCamera.js').createZoomCamera>} options.camera
  */
-export function initPinchZoom({ stage, views, getZoom, setZoom }) {
+export function initPinchZoom({ stage, views, camera }) {
   const cfg = ZOOM_GUIDE.pinch;
   if (!cfg.enabled) return;
-  /** @type {{ distance: number, zoom: number, u: number, v: number, frame: HTMLElement }|null} */
+  /** @type {{ gesture: ReturnType<typeof camera.beginGesture>, view0: object, mid0: {x:number,y:number}, distance: number }|null} */
   let pinch = null;
 
-  const frameOf = () => views.activeContainer()?.querySelector('[data-tut-root]');
+  const hasFrame = (container) => Boolean(container?.querySelector('[data-tut-root]'));
   const geometry = (touches) => {
     const [a, b] = [touches[0], touches[1]];
     return {
@@ -35,14 +41,12 @@ export function initPinchZoom({ stage, views, getZoom, setZoom }) {
   };
 
   stage.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 2) return;
+    if (event.touches.length !== 2 || pinch) return;
     const container = views.activeContainer();
-    const frame = frameOf();
-    if (!container?.contains(event.target) || !frame) return;
+    if (!container?.contains(event.target) || !hasFrame(container)) return;
     const g = geometry(event.touches);
-    const rect = frame.getBoundingClientRect();
-    // Ankerpunkt als Anteil der Rahmengröße (unabhängig vom Faktor).
-    pinch = { distance: g.distance, zoom: getZoom(), u: (g.x - rect.left) / rect.width, v: (g.y - rect.top) / rect.height, frame };
+    const gesture = camera.beginGesture();
+    pinch = { gesture, view0: gesture.view(), mid0: { x: g.x, y: g.y }, distance: g.distance };
     stage.classList.add('is-pinching');
   }, { passive: true });
 
@@ -50,13 +54,12 @@ export function initPinchZoom({ stage, views, getZoom, setZoom }) {
     if (!pinch || event.touches.length !== 2) return;
     event.preventDefault();
     const g = geometry(event.touches);
-    setZoom(Math.min(cfg.maxZoom, Math.max(cfg.minZoom, pinch.zoom * (g.distance / pinch.distance))));
-    const rect = pinch.frame.getBoundingClientRect();
-    views.activeContainer().scrollBy(rect.left + pinch.u * rect.width - g.x, rect.top + pinch.v * rect.height - g.y);
+    pinch.gesture.set(gesturePose(pinch.view0, pinch.mid0, g, g.distance / pinch.distance, pinch.gesture.limits()));
   }, { passive: false });
 
   const end = (event) => {
     if (pinch && event.touches.length < 2) {
+      pinch.gesture.end();
       pinch = null;
       stage.classList.remove('is-pinching');
     }
@@ -65,19 +68,22 @@ export function initPinchZoom({ stage, views, getZoom, setZoom }) {
   stage.addEventListener('touchcancel', end, { passive: true });
 
   // Desktop: Strg/⌘ + Mausrad bzw. Trackpad-Pinch; der Punkt unter dem
-  // Mauszeiger bleibt stehen. Ohne Strg/⌘ scrollt das Rad normal.
+  // Mauszeiger bleibt stehen. Ohne Strg/⌘ scrollt das Rad normal. Die Geste
+  // endet, wenn wheelIdleMs lang kein Ereignis mehr kam.
   if (cfg.wheel) {
+    let wheel = null;
+    let idleTimer = 0;
     stage.addEventListener('wheel', (event) => {
       const container = views.activeContainer();
-      const frame = frameOf();
-      if (!(event.ctrlKey || event.metaKey) || !container?.contains(event.target) || !frame) return;
+      if (!(event.ctrlKey || event.metaKey) || !container?.contains(event.target) || !hasFrame(container)) return;
       event.preventDefault();
-      const before = frame.getBoundingClientRect();
-      const u = (event.clientX - before.left) / before.width;
-      const v = (event.clientY - before.top) / before.height;
-      setZoom(Math.min(cfg.maxZoom, Math.max(cfg.minZoom, getZoom() * Math.exp(-event.deltaY * cfg.wheelSensitivity))));
-      const after = frame.getBoundingClientRect();
-      container.scrollBy(after.left + u * after.width - event.clientX, after.top + v * after.height - event.clientY);
+      if (pinch) return;
+      wheel ??= camera.beginGesture();
+      const view = wheel.view();
+      const anchor = { x: event.clientX, y: event.clientY };
+      wheel.set(gesturePose(view, anchor, anchor, Math.exp(-event.deltaY * cfg.wheelSensitivity), wheel.limits()));
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => { wheel?.end(); wheel = null; }, ZOOM_GUIDE.motion.wheelIdleMs);
     }, { passive: false });
   }
 }

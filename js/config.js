@@ -557,6 +557,25 @@ export const ZOOM_GUIDE = {
     /** Freier Rand um die Zoom-Leiste (sie liegt unten rechts in der Ansicht). */
     zoomBarGapPx: 8
   },
+  /**
+   * Bewegung (js/zoomCamera.js): jede Zoom-Fahrt ist EINE Transform
+   * (translate + scale) ohne Layout pro Frame. Zonen-Zoom und „Gesamtansicht“
+   * nutzen zone.zoomAnimationMs / zone.zoomEasing.
+   */
+  motion: {
+    /** Dauer (ms) der Fahrt für + / − in der Zoom-Leiste. */
+    stepAnimationMs: 350,
+    stepEasing: 'easeInOutCubic',
+    /** Ausgleich nach Pinch / Strg+Rad in die erreichbare Lage (Scrollgrenzen). */
+    settleMs: 220,
+    settleEasing: 'easeOutCubic',
+    /** Während einer Geste darf der Inhalt so weit (Anteil der Bereichsgröße) über den Rand gezogen werden. */
+    overscrollFraction: 0.35,
+    /** Unter dieser Verschiebung (Bildschirm-Pixel) gibt es keine Fahrt. */
+    minTravelPx: 0.5,
+    /** Strg+Rad / Trackpad-Pinch: so lange (ms) ohne Ereignis gilt die Geste als beendet. */
+    wheelIdleMs: 140
+  },
   pinch: {
     /** Zwei-Finger-Zoom auf der Pult-Fläche (Touch). */
     enabled: true,

@@ -584,7 +584,8 @@ js/explain/index.js             Tippen erkennen, Schließen, Nachführen bei Zoo
 js/explanations/ql1.js          Texte QL1-Vorderseite
 js/rear/explanations.js         Texte QL1-Rückseite (aus INFO in rear/config.js)
 js/stagemix/explanations.js     Texte StageMix
-js/devices/<hersteller>/<gerät>/explanations.js   Texte je Gerät
+js/explain/fallback.js          Allgemeiner Text nach Elementtyp für Geräte ohne eigene Texte (Regeln: EXPLAIN.fallback)
+js/devices/<hersteller>/<gerät>/explanations.js   Texte je Gerät (vorhanden: QuickQ 20, MQ250M, grandMA3 light)
 ```
 
 Video-Geräte (alle bedienbaren Elemente haben einen Text; Muster mit `*` decken Eingänge, Dauer, Mikrofone usw. ab):
@@ -613,6 +614,7 @@ Regeln:
 - `title` (kurz, z. B. Tastenname), `text` (1–2 Sätze, Pflicht), `tip` (optional, erscheint als „Tipp: …“).
 - `*` im Schlüssel steht für beliebigen Text; der Treffer steht in den Texten als `{1}`, `{2}` … Der genaueste Schlüssel gewinnt (genau vor Muster, dann mehr feste Zeichen). So decken wenige Muster z. B. alle Kanal-Fader ab.
 - Sitzt der Tipp auf einem Element ohne Text, wird das nächste Elternelement mit `data-control` und Text genommen (z. B. Bereich statt Einzelteil). Sehr große Elemente (mehr als `largeAnchorFraction` des Bereichs) zeigen das Fenster an der Tippstelle.
+- Fallback: Hat ein Element in einer Geräteansicht (nicht QL1) weder eigenen Text noch einen Text eines Elternbereichs, erzeugt `js/explain/fallback.js` einen allgemeinen Text nach Elementtyp (Taste, Fader, Drehregler, LED, Anzeige, Bereich) mit der aria-Beschriftung als Titel. Neue Geräte zeigen so sofort Hinweise; eigene Texte in `explanations.js` haben immer Vorrang.
 - Doppelte Schlüssel werden in der Konsole gemeldet und nicht überschrieben; jedes Gerät nutzt seinen ID-Präfix.
 - Nur Text, kein HTML (wird als Text eingesetzt). Länge: höchstens `EXPLAIN.maxTextLength` Zeichen (wird im Test geprüft).
 

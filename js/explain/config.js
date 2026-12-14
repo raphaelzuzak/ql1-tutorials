@@ -54,6 +54,24 @@ export const EXPLAIN = {
     toggleHint: 'Beim Antippen eines Bedienelements kurz erklären, was es macht'
   },
 
+  /**
+   * Allgemeiner Text nach Elementtyp für Elemente ohne eigenen Text (js/explain/fallback.js).
+   * Nur in Geräteansichten (nicht QL1). Die erste passende Regel gewinnt.
+   */
+  fallback: {
+    enabled: true,
+    scopeSelector: '[data-device-view]',
+    maxLabelLength: 48,
+    rules: [
+      { selector: '.cs-fader, [role="slider"]', title: 'Fader', text: 'Schieberegler „{label}“. Zum Ändern den Fader nach oben oder unten ziehen.' },
+      { selector: '.cs-encoder, .av-ring, .av-slider', title: 'Drehregler', text: 'Regler „{label}“. Drehen bzw. Ziehen ändert den zugehörigen Wert.' },
+      { selector: '.av-led, .cs-led', title: 'Anzeige-LED', text: 'Leuchtanzeige „{label}“. Sie zeigt den Zustand des Geräts und lässt sich nicht bedienen.' },
+      { selector: 'button, [role="button"], .cs-key, .av-btn', title: 'Taste', text: 'Taste „{label}“. Antippen löst die zugehörige Funktion am Gerät aus.' },
+      { selector: '.cs-screen, .av-panel, .atem-tile', title: 'Anzeige', text: 'Anzeigefläche „{label}“. Sie zeigt den aktuellen Zustand des Geräts.' },
+      { selector: '.cs-frame', title: 'Bereich', text: 'Bereich „{label}“: Hier sind zusammengehörige Bedienelemente gruppiert.' }
+    ]
+  },
+
   /** Hinweis für Entwickler: längere Texte werden in Tests bemängelt. */
   maxTextLength: 220
 };

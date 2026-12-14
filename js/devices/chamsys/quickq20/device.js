@@ -9,6 +9,7 @@ import { SCREENS } from './screens.js';
 import { TARGETS } from './targets.js';
 import { INTENTS, FALLBACK, EXAMPLES } from './intents.js';
 import { TUTORIALS } from './tutorials/index.js';
+import EXPLANATIONS from './explanations.js';
 import { createScreenWindows } from '../screenWindows.js';
 
 export default {
@@ -20,6 +21,7 @@ export default {
   },
   targets: TARGETS,
   tutorials: TUTORIALS,
+  explanations: EXPLANATIONS,
   intents: INTENTS,
   fallback: FALLBACK,
   examples: EXAMPLES,

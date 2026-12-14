@@ -3,7 +3,7 @@
  *
  * Tippt man (Maus, Finger, Tastatur) auf ein Element mit data-control, zu dem
  * ein Text registriert ist (registry.js), erscheint ein kleines Fenster mit
- * Erklärung. Ohne Text passiert nichts. Gilt für alle Ansichten und Geräte.
+ * Erklärung. Ohne Text passiert in QL1-Ansichten nichts, in Geräteansichten gibt es einen allgemeinen Text nach Elementtyp (fallback.js). Gilt für alle Ansichten und Geräte.
  *
  * Zusammenspiel mit dem Rest (nichts davon wird blockiert):
  *  - Alle Listener liegen am window in der Capture-Phase und stoppen nichts;
@@ -23,6 +23,7 @@
 import { EXPLAIN } from './config.js';
 import { registerExplanations, resolveExplanation } from './registry.js';
 import { createPopover } from './popover.js';
+import { fallbackExplanation } from './fallback.js';
 import { isExplainEnabled, setExplainEnabled, onExplainEnabledChange } from './state.js';
 import { onZoomChange } from '../zoom.js';
 import { el } from '../dom.js';
@@ -77,13 +78,16 @@ export function initExplain() {
 
   /** Nächstes Element ab `start` (nach oben), zu dem ein Text existiert. */
   function findExplained(start) {
-    let node = start?.closest?.(controlSelector) ?? null;
+    const first = start?.closest?.(controlSelector) ?? null;
+    let node = first;
     while (node && scope.contains(node)) {
       const explanation = resolveExplanation(node.getAttribute(attr));
       if (explanation) return { node, explanation };
       node = node.parentElement?.closest(controlSelector) ?? null;
     }
-    return null;
+    // Kein Text im ganzen Pfad: allgemeiner Text nach Elementtyp (nur Geräteansichten).
+    const generic = first && scope.contains(first) ? fallbackExplanation(first) : null;
+    return generic ? { node: first, explanation: generic } : null;
   }
 
   function open(found, event, keyboard) {

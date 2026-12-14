@@ -27,9 +27,10 @@
 }
 .rl-body:not(.rl-body--light) .av-btn--rl-key, .rl-body:not(.rl-body--light) .av-btn--rl-key-small { background: linear-gradient(180deg, #3a3e44, #24272b); color: #e1e4e8; border-color: #0b0c0e; box-shadow: 0 2px 0 #000; }
 .av-btn--rl-xpt { font-weight: 800; }
-.av-btn.is-red { color: #fff; background: linear-gradient(180deg, #ff5a5a, #c41a1a); box-shadow: 0 0 12px #ff2b2b, inset 0 0 0 2px #ffb3b3; }
-.av-btn.is-green { color: #052811; background: linear-gradient(180deg, #5af08f, #1aa64d); box-shadow: 0 0 12px #23d160, inset 0 0 0 2px #b4ffd0; }
-.av-btn.is-on { color: #111; background: linear-gradient(180deg, #fff6c9, #ffd23f); box-shadow: 0 0 10px #ffd23f; }
+.rl-device .av-btn.is-red { color: #fff; background: linear-gradient(180deg, #ff5a5a, #c41a1a); box-shadow: 0 0 12px #ff2b2b, inset 0 0 0 2px #ffb3b3; }
+.rl-device .av-btn.is-green { color: #052811; background: linear-gradient(180deg, #5af08f, #1aa64d); box-shadow: 0 0 12px #23d160, inset 0 0 0 2px #b4ffd0; }
+.rl-device .av-btn.is-on { color: #111; background: linear-gradient(180deg, #fff6c9, #ffd23f); box-shadow: 0 0 10px #ffd23f; }
+.rl-device .av-btn.is-blue { color: #fff; background: linear-gradient(180deg, #8fc1ff, #2f6fe0); box-shadow: 0 0 12px #3c8cff; }
 .av-btn--rl-key-small.is-on[data-mode="memory"] { background: linear-gradient(180deg, #cfe3ff, #3c8cff); color: #fff; box-shadow: 0 0 10px #3c8cff; }
 
 /* Drehregler und Fader (roland/common/components.js) */

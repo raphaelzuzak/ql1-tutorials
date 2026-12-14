@@ -676,6 +676,8 @@ js/devices/roland/<gerät>/             config, console, screens, targets, inten
 
 **V-8HD** (`js/devices/roland/v-8hd/`, ID `roland-v8hd`): Draufsicht nach Reference Manual („Panel Descriptions“), eingebauter Monitor mit Multiview und Menü, Rückseiten-Streifen mit HDMI IN 1–8 / OUTPUT 1–3. Tutorials: Quelle live schalten (PST + CUT), Übergang & AUTO, Bild-im-Bild (PinP), Titel (DSK), Ausgang zuweisen (OUTPUT ASSIGN), Preset-Memory, OUTPUT FADE.
 
+**V-1HD** (`js/devices/roland/v-1hd/`, ID `roland-v1hd`, `#v-1hd`): Draufsicht nach Owner's Manual, zwei Monitore (OUTPUT = Programmbild, PREVIEW = 4-fach-Multiview mit SETUP/MEMORY/AUDIO-Menü), Anschlüsse HDMI IN 1–4, OUTPUT, PREVIEW, Audio. A/B-Betrieb (Reihe A = Bus A, Reihe B = Bus B, A/B-Fader oben = Bus A). Tutorials: Mit dem A/B-Fader umschalten, Übergang & TRANSFORMER, EFFECTS A/B, Audio-Pegel (AUDIO-Menü), MEMORY, OUTPUT FADE, Regiemonitor (PREVIEW OUT). Anschlussziele: `v1hd-hdmi-out` (Programm), `v1hd-preview-out` (Multiview), `v1hd-hdmi-in` (`{input}`).
+
 Anschlussziele für Setups / geräteübergreifende Tutorials (data-control bzw. Schlüssel in `targets.js`; auch als `connectors` im Gerätemodul exportiert):
 
 | Ziel (targets.js) | data-control | Bedeutung |

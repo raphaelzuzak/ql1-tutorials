@@ -144,6 +144,19 @@ export const DEVICES = [
     keywords: ['atem', 'atem mini', 'blackmagic', 'videoregie', 'bildmischer', 'video switcher', 'mischer', 'program', 'preview', 'stream', 'livestream']
   },
   {
+    id: 'roland-v1hd',
+    label: 'V-1HD',
+    title: 'Roland V-1HD – Interactive Tutorials',
+    subtitle: 'Videoregie · 4 HDMI-Eingänge, A/B-Fader, TRANSFORMER, Effekte',
+    hashes: ['v-1hd', 'v1hd', 'roland-v1hd'],
+    linkHash: 'v-1hd',
+    module: './roland/v-1hd/device.js',
+    category: 'video',
+    subcategory: 'regien',
+    manufacturer: 'Roland',
+    keywords: ['roland', 'v-1hd', 'v1hd', 'v1', 'videomischer', 'bildmischer', 'videoregie', 'switcher', 'transformer', 'a/b fader']
+  },
+  {
     id: 'roland-v8hd',
     label: 'V-8HD',
     title: 'Roland V-8HD – Interactive Tutorials',

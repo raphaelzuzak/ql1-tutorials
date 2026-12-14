@@ -22,9 +22,12 @@ const MENU_ITEMS = ['Patch', 'Settings', 'Backup', 'Network', 'Desk Lock', 'Prog
 const btn = (control, label, extra = '') => `<button type="button" class="cs-win__btn ${extra}" data-control="${control}">${label}</button>`;
 const passive = (label, extra = '') => `<span class="cs-win__btn is-disabled ${extra}">${label}</span>`;
 
+/** Bibliotheksliste; ein gewählter Eintrag, der nicht in der Liste steht (z. B. aus einem geräteübergreifenden Tutorial), wird angehängt. */
+const withSelected = (items, selected) => (selected && !items.includes(selected) ? [...items, selected] : items);
+
 /** Spalte der Bibliothek: gewählter Eintrag antippbar, Rest passiv. */
 function column(title, items, selected, control, active) {
-  return `<div class="cs-win__list"><div class="cs-win__list-title">${title}</div>${items.map((item) => (
+  return `<div class="cs-win__list"><div class="cs-win__list-title">${title}</div>${withSelected(items, selected).map((item) => (
     item === selected && active ? btn(control, item, 'is-selected') : `<span class="cs-win__item${item === selected ? ' is-chosen' : ''}">${item}</span>`
   )).join('')}</div>`;
 }

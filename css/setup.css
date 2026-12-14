@@ -1,0 +1,78 @@
+/*
+ * setup.css – Setup-Ansicht (mehrere Geräte, #setup=…), Verbindungsleiste,
+ * Hinweis „bald verfügbar“ und Setups in der Geräteauswahl.
+ * Wird von js/devices/setupView.js nachgeladen; Maße/Farben aus
+ * SETUP_VIEW (js/devices/setupConfig.js) als CSS-Variablen.
+ */
+
+/* Raster: Leiste oben über alle Spalten, darunter die Geräteflächen. */
+#stage.is-setup {
+  display: grid;
+  grid-template-columns: repeat(var(--setup-columns, 2), minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--setup-gap, 6px);
+  padding: var(--setup-gap, 6px);
+}
+#stage.is-setup > .setup-bar { grid-column: 1 / -1; order: 0; }
+body[data-device="setup"] .view-container.device-view.is-setup-pane {
+  min-width: 0; min-height: 0;
+  padding: var(--device-view-padding, 8px);
+  border-radius: 10px;
+  background: #101113;
+  outline: var(--setup-focus-outline, 2px) solid transparent;
+  outline-offset: calc(-1 * var(--setup-focus-outline, 2px));
+}
+body[data-device="setup"] .view-container.device-view.is-setup-pane.is-setup-focus {
+  outline-color: var(--setup-focus-color, #f0b429);
+}
+/* Handy hochkant: nur die fokussierte Fläche, Wechsel über die Tabs der Leiste. */
+body[data-device="setup"][data-layout="stacked"] .view-container.is-setup-pane:not(.is-setup-focus) { display: none !important; }
+body[data-device="setup"][data-layout="wide"] { --tutorial-panel-width: var(--device-chat-width); }
+body[data-device="setup"][data-layout="wide"] header { padding-top: var(--device-header-pad-y); padding-bottom: var(--device-header-pad-y); }
+
+/* ---------- Verbindungsleiste ---------- */
+.setup-bar {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 10px;
+  background: #151618; font-size: 0.85rem; min-width: 0;
+}
+.setup-bar__head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.setup-bar__tabs { display: flex; flex: 1; flex-wrap: wrap; gap: 0.3rem; min-width: 0; }
+.setup-bar__tab, .setup-bar__close, .setup-bar__link, .setup-bar__accessory {
+  min-height: var(--setup-bar-button-min-height, 36px); padding: 0 0.7rem;
+  border: 1px solid var(--border); border-radius: 999px; background: #0d0d0d; color: #ddd;
+  font: inherit; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.setup-bar__tab.is-active { border-color: var(--setup-focus-color, #f0b429); color: #fff; font-weight: 600; box-shadow: inset 0 0 0 1px var(--setup-focus-color, #f0b429); }
+.setup-bar__close { flex: 0 0 auto; color: #aaa; }
+.setup-bar__close:hover, .setup-bar__tab:hover, .setup-bar__link:hover, .setup-bar__accessory:hover { color: #fff; border-color: #666; }
+.setup-bar__chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.setup-bar__link { border-style: solid; color: #bbb; font-size: 0.8rem; }
+.setup-bar__link.is-wireless { border-style: dashed; }
+.setup-bar__label { color: #999; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; margin-left: 0.2rem; }
+.setup-bar__accessory { border-color: #7a5b16; color: #f3d27a; font-size: 0.8rem; }
+.setup-bar__accessory.is-marked {
+  border-color: var(--setup-accessory-color, #ff3b30); color: #fff;
+  animation: setup-accessory-pulse var(--setup-accessory-pulse, 1100ms) ease-in-out infinite;
+}
+@keyframes setup-accessory-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 59, 48, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .setup-bar__accessory.is-marked { animation: none; box-shadow: 0 0 0 3px var(--setup-accessory-color, #ff3b30); } }
+.setup-bar__info { color: #ccc; font-size: 0.8rem; line-height: 1.35; padding: 0.3rem 0.4rem; border-radius: 8px; background: #1e2024; }
+.setup-bar__info[hidden] { display: none; }
+.setup-bar__source { color: var(--accent); }
+body[data-layout="stacked"] .setup-bar__chain { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+body[data-layout="stacked"] .setup-bar__info { max-height: 5.5em; overflow: auto; }
+
+/* ---------- Setup bald verfügbar ---------- */
+#stage > .setup-unavailable { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow: auto; }
+.setup-unavailable__card { max-width: 34rem; padding: 1.2rem 1.4rem; border: 1px dashed #555; border-radius: 12px; background: #151618; color: #ddd; }
+.setup-unavailable__card h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+.setup-unavailable__label { font-weight: 600; color: #fff; }
+.setup-unavailable__back { display: inline-block; margin-top: 0.6rem; color: var(--accent); }
+
+/* ---------- Setups in der Geräteauswahl ---------- */
+.device-picker__group--setups .device-picker__device-label::before { content: '⧉ '; color: #888; }

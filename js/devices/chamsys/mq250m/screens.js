@@ -59,8 +59,11 @@ const INTENSITY_HEADS = 8;
 const btn = (control, label, extra = '') => `<button type="button" class="cs-win__btn ${extra}" data-control="${control}">${label}</button>`;
 const soft = (buttons) => `<div class="cs-win__soft">${buttons.map(([control, label, extra]) => (control ? btn(control, label, `is-soft ${extra ?? ''}`) : `<span class="cs-win__btn is-soft is-disabled">${label}</span>`)).join('')}</div>`;
 
+/** Bibliotheksliste; ein gewählter Eintrag, der nicht in der Liste steht (z. B. aus einem geräteübergreifenden Tutorial), wird angehängt. */
+const withSelected = (items, selected) => (selected && !items.includes(selected) ? [...items, selected] : items);
+
 function list(items, selected, control) {
-  return `<div class="cs-win__grid mq-choose">${items.map((item) => (
+  return `<div class="cs-win__grid mq-choose">${withSelected(items, selected).map((item) => (
     item === selected ? btn(control, item, 'is-selected is-tile') : `<span class="cs-win__item is-tile">${item}</span>`
   )).join('')}</div>`;
 }
@@ -164,14 +167,32 @@ export const SCREENS = {
 
   setup: {
     title: 'SETUP',
-    render: () => `${soft([[null, 'NEW SHOW'], ['mq-setup-save-show', 'SAVE SHOW'], [null, 'CAL TOUCH'], [null, 'QUIT']])}
+    render: () => `${soft([[null, 'NEW SHOW'], ['mq-setup-load-show', 'LOAD SHOW'], ['mq-setup-save-show', 'SAVE SHOW'], [null, 'CAL TOUCH'], [null, 'QUIT']])}
       <div class="cs-win__hint">Das Setup-Fenster zeigt an, wenn die Show länger als 10 Minuten nicht gespeichert (oder automatisch gesichert) wurde.</div>`
   },
 
   'save-show': {
     title: 'SAVE SHOW',
-    render: ({ fileName, saved = false }) => `${soft([[null, 'NEW SHOW'], [null, 'SAVE SHOW', 'is-active'], [null, 'CAL TOUCH'], [null, 'QUIT']])}
+    render: ({ fileName, saved = false }) => `${soft([[null, 'NEW SHOW'], [null, 'LOAD SHOW'], [null, 'SAVE SHOW', 'is-active'], [null, 'CAL TOUCH'], [null, 'QUIT']])}
       <div class="cs-win__prompt">Dateiname eingeben<br><span class="cs-win__input mq-filename" data-control="mq-save-name">${fileName}.shw</span></div>
       ${saved ? `<div class="cs-win__prompt">✓ Show gespeichert als <b>${fileName}.shw</b></div>` : '<div class="cs-win__hint">Die Endung .shw setzt MagicQ automatisch. Bestätigen mit ENTER.</div>'}`
+  },
+
+  // Handbuch system_management.html "Loading Shows": LOAD SHOW im Setup-Fenster,
+  // Rückfrage vor dem Laden (bestehende Programmierung wird ersetzt), .shw = gespeichert, .sbk = Auto-Backup.
+  // UNSICHER: Soft-Button USB DRIVE in diesem Fenster (im Handbuch für den File Manager beschrieben).
+  'load-show': {
+    title: 'LOAD SHOW',
+    render: ({ fileName = 'meine-show', usb = false, confirm = false, loaded = false }) => {
+      const files = usb ? [fileName + '.shw', fileName + '.xhw'] : ['demo.shw', 'demo.sbk', 'probe.shw'];
+      const rows = files.map((name) => (usb && name === fileName + '.shw'
+        ? btn('mq-load-file', name, 'is-selected is-tile')
+        : '<span class="cs-win__item is-tile">' + name + '</span>')).join('');
+      let prompt = '<div class="cs-win__hint">' + (usb ? 'USB-Stick: Showdatei wählen.' : 'Interne Festplatte (show/). Für den Stick oben USB DRIVE wählen.') + '</div>';
+      if (confirm && !loaded) prompt = '<div class="cs-win__prompt">Show laden? Die aktuelle Programmierung wird ersetzt. ENTER = Ja</div>';
+      if (loaded) prompt = '<div class="cs-win__prompt">✓ ' + fileName + '.shw geladen</div>';
+      return soft([[null, 'NEW SHOW'], [null, 'LOAD SHOW', 'is-active'], ['mq-load-usb', 'USB DRIVE', usb ? 'is-active' : ''], [null, 'SAVE SHOW']])
+        + prompt + '<div class="cs-win__grid mq-choose">' + rows + '</div>';
+    }
   }
 };

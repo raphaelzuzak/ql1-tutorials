@@ -14,6 +14,7 @@ import { DEVICES } from './config.js';
 import { CATEGORIES, PICKER } from './categories.js';
 import { countBySubcategory, deviceMetaLine, findCategory, groupDevices, hashForSelection, resolveDeviceMeta } from './catalog.js';
 import { el } from '../dom.js';
+import { renderSetupSection } from './setupPicker.js';
 
 const HOST_ID = 'device-picker-host';
 const ROOT_ID = 'device-switch';
@@ -127,6 +128,8 @@ export function createDevicePicker(header) {
   let query = '';
   let open = false;
   let itemNodes = [];
+  /** Beschriftung, wenn kein einzelnes Gerät aktiv ist (Setup-Ansicht mit mehreren Geräten). */
+  let activeLabel = null;
 
   function currentDevice() {
     return DEVICES.find((device) => device.id === activeId) ?? DEVICES[0];
@@ -134,8 +137,9 @@ export function createDevicePicker(header) {
 
   function updateTrigger() {
     const device = currentDevice();
-    triggerLabel.textContent = device?.label ?? PICKER.triggerKicker;
-    trigger.setAttribute('aria-label', `${PICKER.triggerKicker}: ${device?.label ?? ''}`);
+    const label = activeLabel ?? device?.label ?? PICKER.triggerKicker;
+    triggerLabel.textContent = label;
+    trigger.setAttribute('aria-label', `${PICKER.triggerKicker}: ${label}`);
   }
 
   /** Baut die Unterbereichs-Leiste des gewählten Bereichs neu (mit Zählern aus der aktuellen Suche). */
@@ -181,11 +185,18 @@ export function createDevicePicker(header) {
     results.replaceChildren();
     itemNodes = [];
 
+    // Setups (mehrere Geräte, js/devices/setupPicker.js) über den Einzelgeräten.
+    const setupSection = renderSetupSection({
+      query, categoryId, allId: PICKER.allId, activeId,
+      onOpen: (hash) => { close(); if (location.hash !== hash) location.hash = hash; }
+    });
+    if (setupSection) results.append(setupSection);
+
     const hasItems = groups.some((group) => group.items.length);
     const hasQuery = Boolean(String(query ?? '').trim());
     // "Keine Geräte gefunden" nur, wenn eine Suche nichts ergibt
     // (leere Bereiche zeigen weiterhin ihre Unterkategorien mit emptyText).
-    if (!hasItems && (hasQuery || groups.length === 0)) {
+    if (!hasItems && !setupSection && (hasQuery || groups.length === 0)) {
       const empty = el('div', 'device-picker__empty device-picker__empty--none', PICKER.noResultsText);
       results.append(empty);
       return;
@@ -367,8 +378,9 @@ export function createDevicePicker(header) {
     root,
     open: openPanel,
     close,
-    setActive(id) {
+    setActive(id, label = null) {
       activeId = id;
+      activeLabel = label;
       updateTrigger();
       if (open) renderResults();
     }

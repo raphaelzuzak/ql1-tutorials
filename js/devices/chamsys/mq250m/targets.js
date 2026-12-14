@@ -54,6 +54,9 @@ export const TARGETS = {
   'mq-group-cell': { control: 'mq-group-cell-{groupSlot}', label: 'Freier Gruppeneintrag {groupSlot} (Group-Fenster)' },
   'mq-int-fader': { control: 'mq-int-fader-{head}', label: 'Fader Kopf {head} (Intensity-Fenster)' },
   'mq-setup-save-show': { control: 'mq-setup-save-show', label: 'Soft-Button SAVE SHOW' },
+  'mq-setup-load-show': { control: 'mq-setup-load-show', label: 'Soft-Button LOAD SHOW' },
+  'mq-load-usb': { control: 'mq-load-usb', label: 'Soft-Button USB DRIVE (LOAD SHOW)' },
+  'mq-load-file': { control: 'mq-load-file', label: 'Showdatei {fileName}.shw' },
   'mq-save-name': { control: 'mq-save-name', label: 'Dateiname (SAVE SHOW)' },
   'mq-cuestack-current': { control: 'mq-cuestack-current', label: 'Aktueller Cue (Cue-Stack-Fenster)' }
 };

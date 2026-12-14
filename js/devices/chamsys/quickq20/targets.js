@@ -55,5 +55,6 @@ export const TARGETS = {
   'qq20-palette-saved': { control: 'qq20-palette-saved', label: 'Neue Palette (Colour-Fenster)' },
   'qq20-action-release-all': { control: 'qq20-action-release-all', label: '„Release All“ (Action-Menü)' },
   'qq20-menu-files': { control: 'qq20-menu-files', label: 'Files (Main Menu)' },
-  'qq20-files-save': { control: 'qq20-files-save', label: '„Save Show“ (Files)' }
+  'qq20-files-save': { control: 'qq20-files-save', label: '„Save Show“ (Files)' },
+  'qq20-files-backup': { control: 'qq20-files-backup', label: '„Backup Show to USB“ (Files)' }
 };

@@ -33,7 +33,7 @@ function registerTargets(targets) {
  * IDs im Panel eindeutig machen (das QL1-Panel nutzt dieselben IDs) und
  * aria-Verweise mitziehen.
  */
-function prefixIds(root, prefix) {
+export function prefixIds(root, prefix) {
   const ids = [...root.querySelectorAll('[id]')].map((node) => node.id);
   ids.forEach((id) => { root.querySelector(`#${CSS.escape(id)}`).id = `${prefix}-${id}`; });
   ['aria-controls', 'aria-labelledby'].forEach((attr) => {

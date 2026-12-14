@@ -617,3 +617,25 @@ Die Referenzbilder selbst sind nicht im Repository enthalten (Urheberrecht). All
 ## Öffentliche URL
 
 GitHub Pages: https://raphaelzuzak.github.io/ql1-tutorials/
+
+## Setups: mehrere Geräte gemeinsam (Verknüpfungen)
+
+Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Verbindungsarten, Zubehör wie Sender und Kabel, Setups mit Verbindungskette und Tutorials). Daraus entstehen:
+
+- **Setup-Ansicht** `#setup=<id>` (z. B. `#setup=quickq20-mq250m`) oder frei kombiniert `#setup=quickq20+gma3light` (2–3 Geräte): Die Geräteflächen stehen nebeneinander bzw. übereinander (Raster wählt automatisch die größte Darstellung); am Handy ist immer ein Gerät sichtbar, umgeschaltet wird über die Tabs. Die fokussierte Fläche (gelber Rahmen) bekommt Zoom, Pinch und „⤢ Gesamtansicht“; Antippen fokussiert eine Fläche. Erklärfenster funktionieren wie in der Einzelansicht.
+- **Verbindungsleiste** über den Flächen: Geräte-Tabs, Kette (z. B. „QuickQ 20 ⎓ DMX → AsteraBox“, kabellose Wege gestrichelt) und „Benötigt“-Chips (AsteraBox/CRMX-Sender, DMX-Kabel, USB-Stick, HDMI-Kabel) mit Infokarte.
+- **Geräteübergreifende Tutorials** (`js/tutorials/crossDevice/`): Jeder Schritt nennt sein Gerät; Fokus/Tab wechseln automatisch, die rote Markierung und die Zoom-Zone erscheinen auf der richtigen Fläche, Zubehör-Schritte lassen den Chip in der Leiste pulsieren. Pult-Schritte werden mit `segment()` aus den Geräte-Tutorials übernommen (eine Quelle für Texte und Handbuch-Belege).
+- **Geräteauswahl**: Abschnitt „Passt zu …“ bzw. „Setups (mehrere Geräte)“ über den Geräten; Suche findet Setups über Stichwörter (z. B. „crmx“, „usb“). Setups mit Geräten, die noch kein Modul haben, sind grau („bald“); ihre Adresse zeigt einen Hinweis mit Zubehör und dem fehlenden Gerät.
+
+| Setup | Geräte | Verbindung / Zubehör | Tutorials | Status |
+|---|---|---|---|---|
+| `quickq20-mq250m` | QuickQ 20, MQ250M | USB-Stick, DMX-Kabel | Show vom QuickQ 20 aufs MQ250M; Patch-Vergleich | live |
+| `mq250m-gma3` | MQ250M, grandMA3 light | DMX-Kabel | Patch-Vergleich MQ250M ↔ grandMA3 light | live |
+| `atem-beamer` | ATEM Mini Pro, Beamer | HDMI-Kabel | ATEM-Bild auf den Beamer | live |
+| `astera-chamsys`, `astera-mq250m` | QuickQ 20 / MQ250M, Astera App | DMX → AsteraBox ART7 → CRMX, App per Bluetooth (Sender nötig) | Astera-Leuchten am Pult | bald (wartet auf Astera App) |
+| `cameo-chamsys`, `cameo-mq250m`, `cameo-gma3` | Pult, Cameo Moving Head | DMX-Kabel + Terminator | Cameo Moving Heads am Pult | bald (wartet auf Cameo-Modul) |
+| `dante-ql1`, `roland-monitor` | – | Dante / HDMI | – | bald |
+
+Neues Setup: Eintrag in `CONNECTIONS` (`js/devices/connections.js`), Tutorial-Datei in `js/tutorials/crossDevice/tutorials/`, im Register `js/tutorials/crossDevice/index.js` eintragen. Sobald alle Geräte eines Setups ein Modul haben, ist es automatisch live. Für Astera/Cameo in `fixtureLinks.js` die Textschritte der Leuchte durch Ziele (`target`/`screen`) des neuen Moduls ersetzen.
+
+Dateien: `js/devices/connections.js` (Register + Abfragen), `js/devices/setupConfig.js` (Maße, Texte), `js/devices/setupView.js` (Ansicht, Fokus, Raster), `js/devices/setupPanel.js` (Verbindungsleiste), `js/devices/setupPicker.js` (Abschnitt in der Geräteauswahl), `js/tutorials/crossDevice/{index,segments,runner}.js` und `tutorials/`, `css/setup.css`.

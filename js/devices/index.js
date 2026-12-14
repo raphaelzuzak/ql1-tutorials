@@ -8,6 +8,10 @@ import { createScaler } from '../scaling.js';
 import { initDeviceTutorials } from './deviceTutorials.js';
 import { createDevicePicker } from './picker.js';
 import { registerExplanations } from '../explain/registry.js';
+import { parseSetupHash, validateConnections } from './connections.js';
+import { createSetupView } from './setupView.js';
+import { CROSS_DEVICE_TUTORIALS, validateCrossTutorials } from '../tutorials/crossDevice/index.js';
+import { SETUP_TEXT } from './setupConfig.js';
 
 const STYLESHEET = 'css/devices.css';
 const PANEL_ID = 'tutorial-panel';
@@ -78,7 +82,8 @@ function mountDevice(device, module, viewAnchor, panelAnchor, zoom) {
   panel.hidden = true;
   panelAnchor.after(panel);
 
-  const entry = { device, container, panel, scale, tutorials: null };
+  // root/screenWindows/design: von der Setup-Ansicht (setupView.js) genutzt.
+  const entry = { device, container, panel, scale, tutorials: null, root: content, screenWindows: built.screenWindows, design };
   entry.activate = () => {
     try {
       entry.tutorials ??= initDeviceTutorials({
@@ -107,20 +112,37 @@ export function createDeviceRouter({ ql1 }) {
   const baseDocumentTitle = document.title;
   const picker = createDevicePicker(header);
   validateCatalog(DEVICES).forEach((problem) => console.warn(`Gerätekatalog: ${problem}`));
+  [...validateConnections(CROSS_DEVICE_TUTORIALS.map((tutorial) => tutorial.id)), ...validateCrossTutorials()]
+    .forEach((problem) => console.warn('Verbindungen: ' + problem));
   const mounted = new Map();
   let activeId = DEFAULT_DEVICE;
+  let zoomApi;
+  let lastPanel = qlPanel;
+  const setupPanels = [];
 
   const activeEntry = () => mounted.get(activeId);
+  // Setup-Ansicht (mehrere Geräte, #setup=…): Zoom und Pinch wirken auf die fokussierte Fläche.
+  const setupView = createSetupView({
+    mounted,
+    stage: document.getElementById('stage'),
+    panelAnchor: () => lastPanel,
+    activatePanel: (panel) => {
+      if (!setupPanels.includes(panel)) setupPanels.push(panel);
+      lastPanel = panel;
+      activatePanel(panel);
+    },
+    zoom: () => zoomApi
+  });
 
   const views = {
-    rescale: () => (activeEntry() ? activeEntry().scale() : ql1.rescale()),
-    scaleInfo: () => (activeEntry() ? activeEntry().scale.info?.() ?? null : ql1.scaleInfo()),
-    activeContainer: () => (activeEntry() ? activeEntry().container : ql1.activeContainer()),
+    rescale: () => (setupView.isOpen() ? setupView.views.rescale() : activeEntry() ? activeEntry().scale() : ql1.rescale()),
+    scaleInfo: () => (setupView.isOpen() ? setupView.views.scaleInfo() : activeEntry() ? activeEntry().scale.info?.() ?? null : ql1.scaleInfo()),
+    activeContainer: () => (setupView.isOpen() ? setupView.views.activeContainer() : activeEntry() ? activeEntry().container : ql1.activeContainer()),
     show: () => show()
   };
 
   function activatePanel(panel) {
-    [qlPanel, ...[...mounted.values()].map((entry) => entry.panel)].forEach((node) => {
+    [qlPanel, ...[...mounted.values()].map((entry) => entry.panel), ...setupPanels].forEach((node) => {
       const active = node === panel;
       node.hidden = !active;
       if (active) node.id = PANEL_ID;
@@ -128,7 +150,29 @@ export function createDeviceRouter({ ql1 }) {
     });
   }
 
+  const shortName = (id) => {
+    const device = DEVICES.find((entry) => entry.id === id);
+    return device?.shortLabel ?? device?.label ?? id;
+  };
+
+  function showSetup(setup) {
+    activeEntry()?.tutorials?.engine.stop();
+    activeId = 'setup:' + setup.key;
+    picker.setActive(activeId, SETUP_TEXT.pickerLabel + ': ' + setup.devices.map(shortName).join(' + '));
+    picker.close();
+    const { title, subtitle } = setupView.show(setup);
+    if (titleEl) titleEl.textContent = title;
+    if (subtitleEl) subtitleEl.textContent = subtitle;
+    document.title = title + ' – Tutorials';
+  }
+
   function show() {
+    const setup = parseSetupHash(location.hash);
+    if (setup) {
+      showSetup(setup);
+      return;
+    }
+    if (setupView.isOpen()) setupView.close();
     const device = deviceForHash(location.hash.replace('#', ''));
     const changed = device.id !== activeId;
     const previous = activeEntry();
@@ -149,6 +193,7 @@ export function createDeviceRouter({ ql1 }) {
   }
 
   async function mount({ zoom } = {}) {
+    zoomApi = zoom;
     const withModules = DEVICES.filter((device) => isLive(device) && device.module);
     const modules = await Promise.all(withModules.map(async (device) => {
       try {
@@ -165,6 +210,7 @@ export function createDeviceRouter({ ql1 }) {
       const mod = modules[index]?.default;
       const entry = mountDevice(device, mod, viewAnchor, panelAnchor, zoom);
       panelAnchor = entry.panel;
+      lastPanel = entry.panel;
       viewAnchor = entry.container;
       mounted.set(device.id, entry);
     });

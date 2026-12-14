@@ -55,8 +55,11 @@ const DEMO_CUES = [
 
 const btn = (control, label, extra = '') => `<button type="button" class="cs-win__btn ${extra}" data-control="${control}">${label}</button>`;
 
+/** Bibliotheksliste; ein gewählter Eintrag, der nicht in der Liste steht (z. B. aus einem geräteübergreifenden Tutorial), wird angehängt. */
+const withSelected = (items, selected) => (selected && !items.includes(selected) ? [...items, selected] : items);
+
 function list(title, items, selected, controlFor) {
-  return `<div class="cs-win__list"><div class="cs-win__list-title">${title}</div>${items.map((item) => (
+  return `<div class="cs-win__list"><div class="cs-win__list-title">${title}</div>${withSelected(items, selected).map((item) => (
     item === selected
       ? btn(controlFor, item, 'is-selected')
       : `<span class="cs-win__item">${item}</span>`

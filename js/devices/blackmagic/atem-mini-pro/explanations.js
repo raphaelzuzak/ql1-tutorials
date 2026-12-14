@@ -18,6 +18,10 @@ export default {
   'atem-still': { title: 'STILL', text: 'Wählt ein gespeichertes Standbild (z. B. Logo) aus dem Medienspeicher als Quelle.' },
   'atem-pip-on': { title: 'PICTURE IN PICTURE: ON', text: 'Blendet ein kleines Bild im großen Bild ein, z. B. den Sprecher neben der Präsentation.' },
   'atem-pip-off': { title: 'PICTURE IN PICTURE: OFF', text: 'Schaltet das eingeblendete Bild im Bild wieder aus.' },
+  'atem-pip-pos-tl': { title: 'PIP: oben links', text: 'Setzt das eingeblendete Bild in die obere linke Ecke des Programmbildes.' },
+  'atem-pip-pos-tr': { title: 'PIP: oben rechts', text: 'Setzt das eingeblendete Bild in die obere rechte Ecke des Programmbildes.' },
+  'atem-pip-pos-bl': { title: 'PIP: unten links', text: 'Setzt das eingeblendete Bild in die untere linke Ecke des Programmbildes.' },
+  'atem-pip-pos-br': { title: 'PIP: unten rechts', text: 'Setzt das eingeblendete Bild in die untere rechte Ecke des Programmbildes.' },
   'atem-key-on': { title: 'KEY: ON', text: 'Schaltet den Key ein, z. B. ein Logo oder eine Grafik, die über das Bild gelegt wird.' },
   'atem-key-off': { title: 'KEY: OFF', text: 'Schaltet den Key wieder aus.' },
 

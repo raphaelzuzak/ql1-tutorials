@@ -467,7 +467,7 @@ Drei Video-Geräte als eigene Module nach dem Muster „Neues Gerät hinzufügen
 
 | Gerät | Adresse | Vorbild | Tutorials |
 |---|---|---|---|
-| Videoregie | `#atem-mini-pro` (auch `#atem`, `#videoregie`) | Blackmagic Design ATEM Mini Pro + Multiview-Monitor am HDMI-Ausgang | `atem-preview-cut` Kamera auf Program schalten (Preview + CUT), `atem-auto` Übergang wählen & AUTO (inkl. FTB), `atem-record` Aufnahme auf USB-Disk, `atem-audio` Mikrofon & Ton (ON, Pegel, AFV) |
+| Videoregie | `#atem-mini-pro` (auch `#atem`, `#videoregie`) | Blackmagic Design ATEM Mini Pro + Multiview-Monitor am HDMI-Ausgang | `atem-preview-cut` Kamera auf Program schalten (Preview + CUT), `atem-auto` Übergang wählen & AUTO (inkl. FTB), `atem-record` Aufnahme auf USB-Disk, `atem-audio` Mikrofon & Ton (ON, Pegel, AFV), `atem-pip` Bild-in-Bild mit Position (neue Tasten ◤ ◥ ◣ ◢), `atem-key` Upstream Key, `atem-ftb` Fade to Black, `atem-stream` Streaming (ON AIR), `atem-output` Ausgang & Multiview (VIDEO OUT), `atem-mic-level` Mikrofon-Pegel |
 | Beamer | `#beamer` (auch `#epson-eb`, `#projektor`) | typischer Epson-Projektor der EB-Serie mit Leinwand und Fernbedienung | `eb-setup` Beamer einrichten (Einschalten, Source Search, V-/H-Keystone, Zoom, Fokus), `eb-source` Quelle wählen, `eb-av-mute` A/V Mute & Freeze, `eb-aspect` Seitenverhältnis, `eb-power-off` Ausschalten |
 | Screen | `#monitor` (auch `#screen`) | **Monitor mit OSD (generisch)** – kein bestimmtes Modell | `mon-calibrate` Screen kalibrieren (Eingang, Bildmodus, Helligkeit/Kontrast mit Testbild, Farbtemperatur 6500 K, Gamma), `mon-input` Eingang wählen, `mon-scaling` Auflösung & Skalierung (Overscan) |
 
@@ -540,7 +540,7 @@ Video-Geräte (alle bedienbaren Elemente haben einen Text; Muster mit `*` decken
 
 | Gerät | Datei | Texte (Schlüssel) |
 |---|---|---|
-| ATEM Mini Pro | `js/devices/blackmagic/atem-mini-pro/explanations.js` | 43 |
+| ATEM Mini Pro | `js/devices/blackmagic/atem-mini-pro/explanations.js` | 47 |
 | Epson EB Beamer | `js/devices/epson/eb-projector/explanations.js` | 31 |
 | Monitor mit OSD | `js/devices/generic/osd-monitor/explanations.js` | 9 |
 

@@ -31,6 +31,7 @@ export function createSwitcherState() {
     duration: MIDDLE.duration.defaultValue,
     ftb: false,
     pip: false,
+    pipPosition: MIDDLE.pip.defaultPosition,
     key: false,
     still: false,
     disk: OUTPUTS.disk.keys[0].key,
@@ -38,6 +39,8 @@ export function createSwitcherState() {
     recordSeconds: 0,
     streaming: false,
     videoOut: OUTPUTS.videoOut.defaultKey,
+    /** Zuletzt bedienter Audiokanal (für die dB-Anzeige im Multiview). */
+    lastAudio: null,
     audio
   };
   let transitionTimer = null;
@@ -49,6 +52,7 @@ export function createSwitcherState() {
   function finishTransition() {
     if (!state.transition) return;
     const { from, to } = state.transition;
+    state.still = false;
     state.program = to;
     state.preview = from;
     state.transition = null;
@@ -64,6 +68,7 @@ export function createSwitcherState() {
     },
     cut() {
       if (state.transition) finishTransition();
+      state.still = false;
       [state.program, state.preview] = [state.preview, state.program];
       emit();
     },
@@ -79,6 +84,8 @@ export function createSwitcherState() {
     setDuration(value) { state.duration = value; emit(); },
     toggleFtb() { state.ftb = !state.ftb; emit(); },
     setPip(on) { state.pip = on; emit(); },
+    /** Positionstaste: schaltet das Bild-in-Bild ein und setzt die Ecke (Handbuch: Positionstaste). */
+    setPipPosition(position) { state.pip = true; state.pipPosition = position; emit(); },
     setKey(on) { state.key = on; emit(); },
     toggleStill() { state.still = !state.still; emit(); },
     setDisk(key) { state.disk = key; emit(); },
@@ -100,6 +107,7 @@ export function createSwitcherState() {
     /** Audio-Taste einer Spalte: up/down ändern den Pegel, on/off/afv den Modus. */
     audio(channel, row) {
       const entry = state.audio[channel];
+      state.lastAudio = channel;
       if (row === 'up' || row === 'down') {
         const step = row === 'up' ? AUDIO.level.stepDb : -AUDIO.level.stepDb;
         entry.levelDb = clamp(entry.levelDb + step, AUDIO.level.minDb, AUDIO.level.maxDb);

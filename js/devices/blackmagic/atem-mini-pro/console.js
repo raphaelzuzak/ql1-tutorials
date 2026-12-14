@@ -112,6 +112,14 @@ export function buildAtemMiniPro(content) {
   // --- Mitte: PIP, KEY, DURATION, CUT, AUTO -----------------------------------
   caption(body, { x: MIDDLE.x, y: MIDDLE.pip.captionY, width: SMALL_KEY.width * 3, text: MIDDLE.pip.caption });
   const pipKeys = keyRow(body, { x: MIDDLE.x, y: MIDDLE.pip.keyY, keys: MIDDLE.pip.keys, prefix: 'atem-pip', ariaPrefix: 'Picture in Picture', onPress: (key) => actions.setPip(key === 'on') });
+  const pipPositionKeys = MIDDLE.pip.positions.map((item, index) => smallKey(body, {
+    x: MIDDLE.x + index * (SMALL_KEY.width + SMALL_KEY.gapX),
+    y: MIDDLE.pip.positionsY,
+    label: item.label,
+    control: `atem-pip-pos-${item.key}`,
+    ariaLabel: `Picture in Picture Position ${item.name}`,
+    onPress: () => actions.setPipPosition(item.key)
+  }));
   caption(body, { x: MIDDLE.x, y: MIDDLE.key.captionY, width: SMALL_KEY.width * 2, text: MIDDLE.key.caption });
   const keyKeys = keyRow(body, { x: MIDDLE.x, y: MIDDLE.key.keyY, keys: MIDDLE.key.keys, prefix: 'atem-key', ariaPrefix: 'Key', onPress: (key) => actions.setKey(key === 'on') });
   caption(body, { x: MIDDLE.x, y: MIDDLE.duration.captionY, width: SMALL_KEY.width * 2, text: MIDDLE.duration.caption });
@@ -173,6 +181,7 @@ export function buildAtemMiniPro(content) {
     effectKeys.forEach((key, index) => key.classList.toggle('is-on', EFFECTS.items[index].key === state.effect));
     durationKeys.forEach((key, index) => key.classList.toggle('is-on', MIDDLE.duration.values[index] === state.duration));
     pipKeys.forEach((key, index) => key.classList.toggle('is-on', (MIDDLE.pip.keys[index].key === 'on') === state.pip));
+    pipPositionKeys.forEach((key, index) => key.classList.toggle('is-on', state.pip && MIDDLE.pip.positions[index].key === state.pipPosition));
     keyKeys.forEach((key, index) => key.classList.toggle('is-on', (MIDDLE.key.keys[index].key === 'on') === state.key));
     stillKey.classList.toggle('is-on', state.still);
     diskKeys.forEach((key, index) => key.classList.toggle('is-on', disk.keys[index].key === state.disk));

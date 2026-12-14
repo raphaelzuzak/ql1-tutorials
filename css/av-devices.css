@@ -103,6 +103,15 @@
 @keyframes atem-wipe-v { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes atem-push { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes atem-squeeze { from { transform: scaleX(0); transform-origin: right; } to { transform: scaleX(1); transform-origin: right; } }
+.atem-pip { inset: auto; width: var(--atem-pip-width); aspect-ratio: 16 / 9; box-sizing: border-box; border: var(--atem-pip-border) solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.atem-pip--tl { top: var(--atem-pip-margin); left: var(--atem-pip-margin); }
+.atem-pip--tr { top: var(--atem-pip-margin); right: var(--atem-pip-margin); }
+.atem-pip--bl { bottom: var(--atem-pip-margin); left: var(--atem-pip-margin); }
+.atem-pip--br { bottom: var(--atem-pip-margin); right: var(--atem-pip-margin); }
+.atem-still, .atem-keylayer { position: absolute; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+.atem-still { inset: 0; background: linear-gradient(135deg, #1d2a44, #0c1220); }
+.atem-keylayer { left: 8%; right: 8%; bottom: 14%; padding: 4px 8px; background: rgba(255, 255, 255, 0.88); color: #111; border-left: 6px solid #e03030; justify-content: flex-start; }
+.atem-audio-readout { position: absolute; top: 4px; left: 6px; color: #fff; font-weight: 700; }
 .atem-black { position: absolute; inset: 0; background: #000; }
 .atem-full { position: absolute; background: #000; }
 .atem-full[hidden] { display: none; }

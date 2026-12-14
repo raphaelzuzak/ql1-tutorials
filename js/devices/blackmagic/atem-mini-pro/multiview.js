@@ -8,17 +8,27 @@
  * Die Kacheln werden einmal gebaut und danach nur aktualisiert (stabile
  * data-control-Ziele für Tutorials). Maße: MONITOR in config.js.
  */
-import { MONITOR, INPUTS, EFFECTS, AUDIO, SOFTWARE_WINDOW } from './config.js';
+import { MONITOR, INPUTS, EFFECTS, AUDIO, SOFTWARE_WINDOW, OVERLAY } from './config.js';
 import { AUDIO_CHANNELS } from './state.js';
 import { el, place } from '../../../dom.js';
 import { createPanel, createLabel } from '../../av/components.js';
 
+/** Beschriftete Überlagerung (Standbild, Key-Grafik). */
+function overlay(className, text, fontSize) {
+  const node = el('div', className, text);
+  node.style.fontSize = `${fontSize}px`;
+  return node;
+}
+
+/** Name eines Audiokanals für die Anzeige („MIC 1“, „Eingang 2“). */
+const channelName = (id) => AUDIO.mics.find((mic) => mic.id === id)?.label ?? `Eingang ${id.replace('in', '')}`;
+
 /** Platzhalterbild einer Quelle (Farbfläche mit Name). */
-function picture(number) {
+function picture(number, fontSize = MONITOR.sourceFontSize) {
   const node = el('div', 'atem-pic');
   node.style.setProperty('--atem-src', INPUTS.colors[number - 1]);
   const text = el('span', 'atem-pic__name', `${number} · ${INPUTS.names[number - 1]}`);
-  text.style.fontSize = `${MONITOR.sourceFontSize}px`;
+  text.style.fontSize = `${fontSize}px`;
   node.append(text);
   return node;
 }
@@ -87,6 +97,9 @@ export function createMultiview(parent) {
   const stream = status(1, 'STREAM', 'atem-mv-stream', 'Multiview: Streaming');
   const disk = status(2, 'DISK', 'atem-mv-disk', 'Multiview: Disk / Aufnahme');
   const audio = status(3, 'AUDIO', 'atem-mv-audio', 'Multiview: Audio');
+  const readout = el('span', 'atem-audio-readout');
+  readout.style.fontSize = `${MONITOR.tileLabelFontSize}px`;
+  audio.content.append(readout);
   const meters = AUDIO_CHANNELS.map((id) => {
     const bar = el('span', 'atem-meter');
     bar.title = id;
@@ -122,6 +135,16 @@ export function createMultiview(parent) {
     } else {
       target.append(picture(state.program));
     }
+    if (state.still) target.append(overlay('atem-still', OVERLAY.stillLabel, OVERLAY.stillFontSize));
+    if (state.key) target.append(overlay('atem-keylayer', OVERLAY.keyLabel, OVERLAY.keyFontSize));
+    if (state.pip) {
+      const box = picture(INPUTS.pipSource, OVERLAY.pipFontSize);
+      box.classList.add('atem-pip', `atem-pip--${state.pipPosition}`);
+      box.style.setProperty('--atem-pip-width', `${OVERLAY.pipWidthFraction * 100}%`);
+      box.style.setProperty('--atem-pip-margin', `${OVERLAY.pipMargin}px`);
+      box.style.setProperty('--atem-pip-border', `${OVERLAY.pipBorder}px`);
+      target.append(box);
+    }
     if (state.ftb) target.append(el('div', 'atem-black'));
   }
 
@@ -150,6 +173,9 @@ export function createMultiview(parent) {
     stream.content.textContent = state.streaming ? '● ON AIR' : 'OFF';
     stream.node.classList.toggle('is-recording', state.streaming);
     updateRecord(state);
+    readout.textContent = state.lastAudio
+      ? `${channelName(state.lastAudio)}: ${state.audio[state.lastAudio].levelDb > 0 ? '+' : ''}${state.audio[state.lastAudio].levelDb} dB`
+      : '';
     meters.forEach((bar, index) => {
       const entry = state.audio[AUDIO_CHANNELS[index]];
       const range = AUDIO.level.maxDb - AUDIO.level.minDb;

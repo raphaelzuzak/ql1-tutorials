@@ -95,6 +95,8 @@ export const INPUTS = {
   names: ['Kamera 1', 'Kamera 2', 'Kamera 3', 'Laptop'],
   /** Bildfarbe je Quelle im Multiview (Platzhalterbild). */
   colors: ['#2c6fbf', '#3c9a52', '#b0692a', '#7d4cb3'],
+  /** Eingang, der im Bild-in-Bild erscheint (Handbuch: „Input 1 is the default picture in picture source“). */
+  pipSource: 1,
   /** Startzustand (Program/Preview). */
   program: 1,
   preview: 2
@@ -103,11 +105,31 @@ export const INPUTS = {
 /** Mitte: PICTURE IN PICTURE, KEY, DURATION, CUT, AUTO. */
 export const MIDDLE = {
   x: 650,
-  pip: { captionY: 46, keyY: 68, keys: [{ key: 'on', label: 'ON' }, { key: 'off', label: 'OFF' }], caption: 'PICTURE IN PICTURE' },
-  key: { captionY: 110, keyY: 132, keys: [{ key: 'on', label: 'ON' }, { key: 'off', label: 'OFF' }], caption: 'KEY' },
+  /**
+   * PICTURE IN PICTURE: ON/OFF und vier Positionstasten (Handbuch „Using Picture in
+   * Picture“: „press ‚on‘ … to select a different position, press any of the position
+   * buttons“). Quelle im Bild ist Eingang 1 (INPUTS.pipSource).
+   */
+  pip: {
+    captionY: 46,
+    keyY: 68,
+    keys: [{ key: 'on', label: 'ON' }, { key: 'off', label: 'OFF' }],
+    caption: 'PICTURE IN PICTURE',
+    /** Zweite Reihe: Position des Bildes (Ecken). */
+    // UNSICHER: Beschriftung/Anordnung der Positionstasten am echten Gerät ist nachempfunden.
+    positionsY: 100,
+    positions: [
+      { key: 'tl', label: '◤', name: 'oben links' },
+      { key: 'tr', label: '◥', name: 'oben rechts' },
+      { key: 'bl', label: '◣', name: 'unten links' },
+      { key: 'br', label: '◢', name: 'unten rechts' }
+    ],
+    defaultPosition: 'br'
+  },
+  key: { captionY: 142, keyY: 164, keys: [{ key: 'on', label: 'ON' }, { key: 'off', label: 'OFF' }], caption: 'KEY' },
   duration: {
-    captionY: 174,
-    keyY: 196,
+    captionY: 206,
+    keyY: 228,
     caption: 'DURATION',
     /** Übergangsdauer in Sekunden (Handbuch: „Now press a duration you want for the mix“). */
     // UNSICHER: Werte 0.5/1.0/1.5/2.0 s; im Handbuch sind 1.5 und 2.0 lesbar.
@@ -180,6 +202,20 @@ export const MONITOR = {
   sourceFontSize: 18,
   /** Rahmenbreite (Tally) in Designpixeln. */
   tallyWidth: 3
+};
+
+/** Überlagerungen im Programmbild (Multiview/PGM): Bild-in-Bild, Key-Grafik, Standbild. */
+export const OVERLAY = {
+  /** Breite des PIP-Fensters als Anteil der Bildbreite und Abstand zum Rand (Designpixel). */
+  pipWidthFraction: 0.3,
+  pipMargin: 8,
+  pipBorder: 2,
+  pipFontSize: 10,
+  /** Key-Grafik (Lower Third) unten im Bild. */
+  keyLabel: 'KEY · Titel',
+  keyFontSize: 12,
+  stillLabel: 'STILL · Standbild',
+  stillFontSize: 18
 };
 
 /** Erklärung neben dem Monitor (Tally-Farben, Modus). */

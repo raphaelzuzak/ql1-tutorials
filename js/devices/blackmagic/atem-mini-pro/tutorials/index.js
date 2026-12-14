@@ -6,5 +6,11 @@ import previewCut from './previewCut.js';
 import autoTransition from './autoTransition.js';
 import record from './record.js';
 import audio from './audio.js';
+import pip from './pip.js';
+import ftb from './ftb.js';
+import key from './key.js';
+import output from './output.js';
+import micLevel from './micLevel.js';
+import stream from './stream.js';
 
-export const TUTORIALS = [previewCut, autoTransition, record, audio];
+export const TUTORIALS = [previewCut, autoTransition, pip, key, ftb, record, stream, output, audio, micLevel];

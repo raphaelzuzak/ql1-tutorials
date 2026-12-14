@@ -15,6 +15,7 @@ import { createHighlighter } from '../highlighter.js';
 import { createTutorialEngine } from '../tutorialEngine.js';
 import { createChatPanel } from '../chatPanel.js';
 import { prefixIds } from '../../devices/deviceTutorials.js';
+import { resolveTarget } from '../targets.js';
 
 /** Fenster eines Schritts: eigener Wert oder der des letzten Schritts davor auf DEMSELBEN Gerät. */
 function screenForStep(steps, index) {
@@ -43,7 +44,7 @@ const intentsFor = (tutorials) => tutorials.map((tutorial) => ({
  * @param {string} options.key                       Setup-Schlüssel (für eindeutige IDs)
  * @param {Object[]} options.tutorials               geräteübergreifende Tutorials dieses Setups
  * @param {(id: string) => { root: HTMLElement, screenWindows?: { show: Function, hide: Function } }|null} options.pane
- * @param {(id: string) => void} options.focusPane   Fläche fokussieren (Tab am Handy)
+ * @param {(id: string, view?: string|null) => void} options.focusPane   Fläche fokussieren (Tab am Handy); view = Ansicht bei Flächen mit mehreren (QL1)
  * @param {(id: string|null) => void} options.markAccessory  Infokarte markieren (null = keine)
  * @param {{ focus: Function, overview: Function }} [options.zoom]
  * @param {() => void} options.rescale
@@ -96,7 +97,8 @@ export function initCrossDeviceRunner({ panel, key, tutorials, pane, focusPane, 
       if (snap.active) {
         const step = snap.tutorial.steps[snap.index];
         current = { tutorial: snap.tutorial, index: snap.index, device: step.device ?? null, params: activeParams };
-        if (step.device) focusPane(step.device);
+        // Fläche mit mehreren Ansichten (QL1): Ansicht des Schritts, sonst die des Ziels (Register).
+        if (step.device) focusPane(step.device, step.view ?? (step.target ? resolveTarget(step.target, activeParams)?.view : null));
         markAccessory(step.accessory ?? null);
       }
       chat.renderStep(snap);

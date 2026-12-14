@@ -79,3 +79,34 @@ body[data-layout="stacked"] .setup-bar__info { max-height: 5.5em; overflow: auto
 
 /* ---------- Setups in der Geräteauswahl ---------- */
 .device-picker__group--setups .device-picker__device-label::before { content: '⧉ '; color: #888; }
+
+/* ---------- QL1 als Fläche (js/devices/ql1Pane.js) ----------
+   Die Hülle nimmt Vorderseite/Rückseite/StageMix auf; nur die gewählte Ansicht ist sichtbar.
+   (devices.css blendet .view-container[data-view-id] bei fremdem Gerät aus – hier wieder ein.) */
+body[data-device="setup"] .setup-ql1-pane > .view-container[data-view-id]:not([hidden]) {
+  display: flex !important; flex: 1; min-width: 0; min-height: 0; padding: 0;
+}
+.setup-ql1-pane { padding: var(--device-view-padding, 8px); }
+.setup-bar__views { display: flex; gap: 0.25rem; flex: 0 0 auto; }
+.setup-bar__view {
+  min-height: var(--setup-bar-button-min-height, 36px); padding: 0 0.6rem; border: 1px solid var(--border); border-radius: 8px;
+  background: #0d0d0d; color: #bbb; font: inherit; font-size: 0.8rem; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+}
+.setup-bar__view.is-active { border-color: var(--accent); color: #fff; background: rgba(0, 160, 233, 0.18); }
+.setup-bar__head { flex-wrap: wrap; }
+.setup-bar__tabs { flex: 1 1 8rem; }
+.setup-bar__tab { flex: 0 0 auto; }
+body[data-layout="stacked"] .setup-bar__views { order: 3; flex: 1 1 100%; overflow-x: auto; }
+body[data-layout="stacked"] .setup-bar__view { flex: 1 1 auto; }
+
+/* Eigenes Setup (js/devices/setupCustom.js) */
+.device-picker__group--custom > summary { cursor: pointer; }
+.device-picker__custom-hint { color: #999; font-size: 0.8rem; margin: 0.3rem 0; }
+.device-picker__custom-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.5rem; }
+.device-picker__custom-chip, .device-picker__custom-open {
+  min-height: var(--setup-bar-button-min-height, 36px); padding: 0 0.7rem; border: 1px solid var(--border); border-radius: 8px;
+  background: #0d0d0d; color: #ddd; font: inherit; font-size: 0.85rem; cursor: pointer; touch-action: manipulation;
+}
+.device-picker__custom-chip.is-picked { border-color: var(--accent); background: rgba(0, 160, 233, 0.18); color: #fff; }
+.device-picker__custom-chip:disabled, .device-picker__custom-open:disabled { opacity: 0.4; cursor: default; }
+.device-picker__custom-open:not(:disabled) { border-color: var(--accent); }

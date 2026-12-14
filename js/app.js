@@ -64,14 +64,33 @@ async function init() {
     setProgress(APP.progress.tutorialsLoaded, 'Lade Tutorials...');
     const zoom = initZoom({ stage: document.getElementById('stage'), views: devices.views });
 
-    initTutorials({
+    // Fragen zu Setups über mehrere Geräte („Dante Patch QL1 Rio“) beantwortet zuerst
+    // js/tutorials/crossDevice/bridge.js, sonst der lokale QL1-Provider.
+    const [{ createLocalAnswerProvider }, { TUTORIALS, getTutorial }, { withCrossDevice }] = await Promise.all([
+      import('./tutorials/answerProvider.js'),
+      import('./tutorials/data/index.js'),
+      import('./tutorials/crossDevice/bridge.js')
+    ]);
+    const ql1Tutorials = initTutorials({
       panel: document.getElementById('tutorial-panel'),
       windowLayer: frontContainer.querySelector('.ql1-screen__window-layer'),
+      answerProvider: withCrossDevice(createLocalAnswerProvider({ getTutorial, tutorials: TUTORIALS }), 'ql1'),
       state,
       // Panel ein-/ausklappen ändert die Größe der Ansicht → neu skalieren.
       rescale: () => views.rescale(),
       zoom
     });
+
+    // QL1 als Fläche der Setup-Ansicht (#setup=dante-ql1): Ansichten wie oben, ohne neu zu bauen.
+    const { createQl1Pane } = await import('./devices/ql1Pane.js');
+    devices.attachQl1Pane(createQl1Pane({
+      views: [
+        { id: 'front', container: frontContainer, scale },
+        { id: 'rear', container: rearContainer, scale: rear.scale },
+        { id: 'stagemix', container: stageMixContainer, scale: stageMix.scale }
+      ],
+      screenWindows: ql1Tutorials.screenWindows
+    }));
 
     // Weitere Geräte (Chamsys QuickQ 20, MagicQ MQ250M), siehe js/devices/.
     await devices.mount({ zoom });

@@ -8,10 +8,12 @@ import { createScaler } from '../scaling.js';
 import { initDeviceTutorials } from './deviceTutorials.js';
 import { createDevicePicker } from './picker.js';
 import { registerExplanations } from '../explain/registry.js';
-import { parseSetupHash, validateConnections, endpointLabel } from './connections.js';
+import { parseSetupHash, validateConnections, endpointLabel, setupHash } from './connections.js';
 import { createSetupView } from './setupView.js';
 import { CROSS_DEVICE_TUTORIALS, validateCrossTutorials } from '../tutorials/crossDevice/index.js';
 import { SETUP_TEXT } from './setupConfig.js';
+import { setCrossStarter } from '../tutorials/crossDevice/bridge.js';
+import { getCrossTutorial } from '../tutorials/crossDevice/index.js';
 
 const STYLESHEET = 'css/devices.css';
 const PANEL_ID = 'tutorial-panel';
@@ -119,11 +121,16 @@ export function createDeviceRouter({ ql1 }) {
   let zoomApi;
   let lastPanel = qlPanel;
   const setupPanels = [];
+  /** Flächen ohne Gerätemodul (QL1, ql1Pane.js) für die Setup-Ansicht. */
+  const extras = new Map();
+  /** Tutorial, das nach dem Öffnen der Setup-Ansicht starten soll (Chat-Frage zu einem Setup). */
+  let pendingTutorial = null;
 
   const activeEntry = () => mounted.get(activeId);
   // Setup-Ansicht (mehrere Geräte, #setup=…): Zoom und Pinch wirken auf die fokussierte Fläche.
   const setupView = createSetupView({
     mounted,
+    extras,
     stage: document.getElementById('stage'),
     panelAnchor: () => lastPanel,
     activatePanel: (panel) => {
@@ -164,7 +171,23 @@ export function createDeviceRouter({ ql1 }) {
     if (titleEl) titleEl.textContent = title;
     if (subtitleEl) subtitleEl.textContent = subtitle;
     document.title = title + ' – Tutorials';
+    if (pendingTutorial) {
+      const id = pendingTutorial;
+      pendingTutorial = null;
+      setupView.startTutorial(id);
+    }
   }
+
+  /** Geräteübergreifendes Tutorial starten: öffnet bei Bedarf das passende Setup (#setup=<id>). */
+  function openSetupTutorial(tutorialId) {
+    const tutorial = getCrossTutorial(tutorialId);
+    if (!tutorial?.connection) return;
+    pendingTutorial = tutorialId;
+    const hash = '#' + setupHash(tutorial.connection);
+    if (location.hash === hash) show();
+    else location.hash = hash;
+  }
+  setCrossStarter(openSetupTutorial);
 
   function show() {
     const setup = parseSetupHash(location.hash);
@@ -217,5 +240,10 @@ export function createDeviceRouter({ ql1 }) {
     window.addEventListener('hashchange', show);
   }
 
-  return { views, mount, show, active: () => activeId };
+  return {
+    views, mount, show, active: () => activeId,
+    /** QL1 als Fläche für Setups anmelden (js/devices/ql1Pane.js). */
+    attachQl1Pane: (entry) => { extras.set('ql1', entry); },
+    openSetupTutorial
+  };
 }

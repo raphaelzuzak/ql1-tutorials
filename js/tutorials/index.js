@@ -81,5 +81,5 @@ export function initTutorials({ panel, windowLayer, state, rescale, zoom, answer
   });
   chat.greet('Hallo! Frag mich etwas zur QL1 – ich zeige dir die Schritte direkt auf der Konsole. Zum Beispiel:');
 
-  return { engine, ask, startTutorial };
+  return { engine, ask, startTutorial, screenWindows };
 }

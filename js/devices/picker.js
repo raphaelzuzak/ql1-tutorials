@@ -15,6 +15,7 @@ import { CATEGORIES, PICKER } from './categories.js';
 import { countBySubcategory, deviceMetaLine, findCategory, groupDevices, hashForSelection, resolveDeviceMeta } from './catalog.js';
 import { el } from '../dom.js';
 import { renderSetupSection } from './setupPicker.js';
+import { renderCustomSetupSection } from './setupCustom.js';
 
 const HOST_ID = 'device-picker-host';
 const ROOT_ID = 'device-switch';
@@ -191,6 +192,8 @@ export function createDevicePicker(header) {
       onOpen: (hash) => { close(); if (location.hash !== hash) location.hash = hash; }
     });
     if (setupSection) results.append(setupSection);
+    const customSection = renderCustomSetupSection({ query, activeId, onOpen: (hash) => { close(); if (location.hash !== hash) location.hash = hash; } });
+    if (customSection) results.append(customSection);
 
     const hasItems = groups.some((group) => group.items.length);
     const hasQuery = Boolean(String(query ?? '').trim());

@@ -7,6 +7,8 @@ export const DEFAULT_DEVICE = 'ql1';
 export const DEVICES = [
   {
     id: 'ql1',
+    /** Kein eigenes Modul, aber als Fläche in Setups nutzbar (js/devices/ql1Pane.js). */
+    setupPane: true,
     label: 'QL1',
     title: 'Yamaha QL1 – Interactive Tutorials',
     subtitle: 'Modulare Lernoberfläche',

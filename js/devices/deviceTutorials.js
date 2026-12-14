@@ -17,6 +17,7 @@ import { createLocalAnswerProvider } from '../tutorials/answerProvider.js';
 import { createHighlighter } from '../tutorials/highlighter.js';
 import { createTutorialEngine } from '../tutorials/tutorialEngine.js';
 import { createChatPanel } from '../tutorials/chatPanel.js';
+import { crossAnswer } from '../tutorials/crossDevice/bridge.js';
 
 /** Trägt Geräteziele ins zentrale Register ein (ohne vorhandene zu überschreiben). */
 function registerTargets(targets) {
@@ -99,7 +100,8 @@ export function initDeviceTutorials({ device, root, panel, screenWindows, rescal
     };
     let answer;
     try {
-      answer = await provider.answer(question, context);
+      // Fragen zu Setups über mehrere Geräte („QL1 mit Dante Controller verbinden“) öffnen die Setup-Ansicht.
+      answer = crossAnswer(question, device.id) ?? await provider.answer(question, context);
     } catch (error) {
       console.error(error);
       answer = { text: 'Da ist etwas schiefgelaufen. Bitte nochmal versuchen.' };

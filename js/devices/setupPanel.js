@@ -110,8 +110,36 @@ export function createConnectionBar({ setup, onFocus, onClose }) {
   if (chain.childElementCount) root.append(chain);
   root.append(info);
 
+  /** Ansichts-Umschalter für Flächen mit mehreren Ansichten (QL1: Vorderseite, Rückseite, StageMix). */
+  const viewButtons = new Map();
+  function attachViews(entries, onPick) {
+    entries.forEach((entry) => {
+      const group = el('div', 'setup-bar__views');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', 'Ansicht ' + endpointLabel(entry.device.id));
+      entry.views.forEach((view) => {
+        const button = el('button', 'setup-bar__view', SETUP_TEXT.viewLabels[view] ?? view);
+        button.type = 'button';
+        button.dataset.control = 'setup-' + entry.device.id + '-view-' + view;
+        button.dataset.paneView = view;
+        button.addEventListener('click', () => onPick(entry.device.id, view));
+        group.append(button);
+        viewButtons.set(entry.device.id + ':' + view, button);
+      });
+      head.append(group);
+      entry.views.forEach((view) => viewButtons.get(entry.device.id + ':' + view).classList.toggle('is-active', entry.view() === view));
+    });
+    root.dataset.hasViews = String(entries.length > 0);
+  }
+
   return {
     root,
+    attachViews,
+    setView(id, view) {
+      viewButtons.forEach((button, key) => {
+        if (key.startsWith(id + ':')) button.classList.toggle('is-active', key === id + ':' + view);
+      });
+    },
     setFocused(id) {
       tabButtons.forEach((tab, tabId) => {
         const selected = tabId === id;

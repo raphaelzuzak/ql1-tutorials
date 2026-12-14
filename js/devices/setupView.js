@@ -41,9 +41,12 @@ function applyVariables() {
 
 /** Gesamtansicht einer nicht fokussierten Fläche (wie scaling.js, aber ohne Zoom). */
 function fitPane(entry) {
-  const { container, design } = entry;
-  const viewport = container.querySelector('.device-viewport');
-  const content = entry.root;
+  const { design } = entry;
+  // QL1-Fläche (ql1Pane.js): Hülle mit wechselnder Ansicht; sonst ein Gerätecontainer.
+  const container = entry.scrollContainer?.() ?? entry.container;
+  const viewport = container.querySelector('.device-viewport, .ql1-viewport');
+  const content = entry.frame?.() ?? entry.root;
+  if (!viewport || !content) return;
   const style = getComputedStyle(container);
   const width = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const height = container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
@@ -57,13 +60,14 @@ function fitPane(entry) {
 /**
  * @param {Object} options
  * @param {Map<string, Object>} options.mounted          Geräte-Einträge aus js/devices/index.js
+ * @param {Map<string, Object>} [options.extras]         weitere Flächen ohne Gerätemodul (QL1, js/devices/ql1Pane.js)
  * @param {HTMLElement} options.stage
  * @param {() => HTMLElement} options.panelAnchor        letztes Chat-Panel (neue Panels kommen dahinter)
  * @param {(panel: HTMLElement) => void} options.activatePanel
  * @param {() => ({ focus: Function, overview: Function }|undefined)} options.zoom
  * @param {() => void} options.rescaleActive             aktive Fläche neu skalieren (Layout-Wechsel des Chats)
  */
-export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zoom }) {
+export function createSetupView({ mounted, extras = new Map(), stage, panelAnchor, activatePanel, zoom }) {
   ensureStylesheet();
   applyVariables();
   const cache = new Map();
@@ -72,7 +76,7 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
   let notice = null;
 
   const stacked = () => document.body.dataset.layout === 'stacked';
-  const entryOf = (id) => mounted.get(id) ?? null;
+  const entryOf = (id) => mounted.get(id) ?? extras.get(id) ?? null;
   const focusedEntry = () => (open ? entryOf(open.focused) : null);
 
   /**
@@ -120,8 +124,20 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
 
   const observer = new ResizeObserver(() => requestAnimationFrame(rescaleAll));
 
-  function focus(id, { force = false } = {}) {
-    if (!open || (!force && open.focused === id) || !open.devices.includes(id)) return;
+  function focus(id, { force = false, view = null } = {}) {
+    if (!open || !open.devices.includes(id)) return;
+    // Fläche mit mehreren Ansichten (QL1): gewünschte Ansicht zeigen.
+    const target = entryOf(id);
+    let viewChanged = false;
+    if (view && target?.setView && target.views?.includes(view) && target.view() !== view) {
+      target.setView(view);
+      open.bar.setView?.(id, view);
+      viewChanged = true;
+    }
+    if (!force && open.focused === id) {
+      if (viewChanged) { zoom()?.overview(); target.scale(); }
+      return;
+    }
     const previous = focusedEntry();
     open.focused = id;
     open.devices.forEach((deviceId) => {
@@ -149,7 +165,7 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
         key: 'setup-' + setup.key.replace(/[^a-z0-9-]/gi, '-'),
         tutorials,
         pane: (id) => (open?.devices.includes(id) ? entryOf(id) : null),
-        focusPane: (id) => focus(id),
+        focusPane: (id, view) => focus(id, { view }),
         markAccessory: (id) => record.markAccessory(id),
         zoom: zoom(),
         rescale: () => focusedEntry()?.scale(),
@@ -203,6 +219,7 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
       entry.container.classList.remove('is-setup-pane', 'is-setup-focus');
       entry.container.style.order = '';
       entry.container.hidden = true;
+      entry.leave?.();
     });
     stage.classList.remove('is-setup');
     stage.style.removeProperty('--setup-columns');
@@ -221,6 +238,7 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
       entry.container.hidden = true;
     });
     document.body.dataset.device = SETUP_BODY_DEVICE;
+    setup.devices.forEach((id) => extras.get(id)?.enter?.());
     const record = panelFor(setup);
     activatePanel(record.panel);
     if (setup.status !== 'live') {
@@ -256,22 +274,34 @@ export function createSetupView({ mounted, stage, panelAnchor, activatePanel, zo
       }
     });
     updateColumns();
-    const primary = layoutFor(setup.connection ?? { devices: setup.devices }).primary;
-    focus(setup.devices.includes(primary) ? primary : setup.devices[0], { force: true });
+    const layout = layoutFor(setup.connection ?? { devices: setup.devices });
+    setup.devices.forEach((id) => { if (layout.views?.[id]) entryOf(id)?.setView?.(layout.views[id]); });
+    bar.attachViews(setup.devices.map((id) => entryOf(id)).filter((entry) => entry?.views), (id, view) => focus(id, { view, force: true }));
+    focus(setup.devices.includes(layout.primary) ? layout.primary : setup.devices[0], { force: true });
     observer.observe(stage);
     requestAnimationFrame(rescaleAll);
     return { title: SETUP_TEXT.titlePrefix + ': ' + setup.label, subtitle: SETUP_TEXT.subtitle };
+  }
+
+  /** Tutorial der offenen Setup-Ansicht starten (z. B. aus einem Geräte-Chat). */
+  function startTutorial(id) {
+    if (!open) return false;
+    const record = cache.get(open.key);
+    if (!record?.runner) return false;
+    requestAnimationFrame(() => record.runner.startTutorial(id));
+    return true;
   }
 
   return {
     show,
     close,
     focus,
+    startTutorial,
     isOpen: () => Boolean(open) || Boolean(notice),
     views: {
       rescale: () => { focusedEntry()?.scale(); },
       scaleInfo: () => focusedEntry()?.scale.info?.() ?? null,
-      activeContainer: () => focusedEntry()?.container ?? notice ?? stage
+      activeContainer: () => focusedEntry()?.scrollContainer?.() ?? focusedEntry()?.container ?? notice ?? stage
     }
   };
 }

@@ -84,6 +84,14 @@ export const ACCESSORIES = {
     label: 'USB-Stick (FAT32, bis 32 GB)', short: 'USB-Stick', role: 'Datenträger',
     description: 'QuickQ und MagicQ lesen FAT32-formatierte Sticks (bis 32 GB). Die .shw-Dateien des QuickQ sind mit der MagicQ-Software kompatibel; beim Laden auf ein anderes Pult ggf. Universes prüfen.'
   },
+  'rio1608-d2': {
+    label: 'Stagebox Rio1608-D2 (Dante)', short: 'Rio1608-D2', role: 'Stagebox',
+    description: 'Yamaha-Stagebox mit 16 Mikrofoneingängen und 8 Ausgängen im Dante-Netz. Im Dante Controller erscheint sie als „Rio1608-D2“; ihre Eingänge werden dort auf Dante-Eingänge des QL1 geroutet. Die Vorverstärkung (Gain) der Rio stellst du am QL1 ein.'
+  },
+  'dante-switch': {
+    label: 'Gigabit-Switch (oder direktes Cat-Kabel)', short: 'Switch', role: 'Netzwerk',
+    description: 'QL1 (Dante PRIMARY), Rio und der Computer mit Dante Controller müssen im selben Netz hängen: Cat5e oder besser, ein Gigabit-Switch. Für zwei Geräte reicht ein direktes Kabel. Dante-Geräte nicht über WLAN und möglichst nicht im Büronetz betreiben.'
+  },
   'hdmi-cable': {
     label: 'HDMI-Kabel', short: 'HDMI', role: 'Kabel',
     description: 'ATEM HDMI OUT → HDMI-Eingang des Beamers. Bei langen Wegen aktives Kabel oder Extender.'
@@ -214,12 +222,29 @@ export const CONNECTIONS = [
     label: 'Dante Controller ↔ Yamaha QL1',
     description: 'Routing und Patching zwischen Dante Controller und QL1.',
     devices: ['ql1', 'dante-controller'],
-    links: [{ from: 'dante-controller', to: 'ql1', type: 'dante' }],
-    layout: { primary: 'ql1', secondary: 'dante-controller' },
-    tutorials: [],
-    tutorialId: 'dante-patch-ql1',
-    status: 'soon',
-    waitingFor: 'QL1 als Fläche im Setup (noch nicht umgesetzt)'
+    links: [
+      { from: 'rio1608-d2', to: 'dante-switch', type: 'dante', note: 'Cat5e/Cat6 von der Rio zum Switch' },
+      { from: 'dante-switch', to: 'ql1', type: 'dante', note: 'Switch → QL1 Dante PRIMARY (Rückseite)' },
+      { from: 'dante-controller', to: 'ql1', type: 'dante', note: 'Computer am selben Switch: Routing und Clock im Dante Controller' }
+    ],
+    requires: ['rio1608-d2', 'dante-switch'],
+    // views: Ansicht der QL1-Fläche beim Öffnen (front | rear | stagemix).
+    layout: { primary: 'ql1', secondary: 'dante-controller', views: { ql1: 'rear' } },
+    tutorials: ['xd-dante-patch-rio', 'xd-clock-master'],
+    tutorialId: 'xd-dante-patch-rio',
+    keywords: ['dante', 'rio', 'stagebox', 'routing', 'patch', 'clock', 'wordclock', 'ql1', 'yamaha']
+  },
+  {
+    id: 'atem-monitor',
+    label: 'ATEM ↔ Monitor',
+    description: 'Multiview des ATEM Mini Pro auf einem Monitor anzeigen.',
+    devices: ['atem-mini-pro', 'monitor'],
+    links: [{ from: 'atem-mini-pro', to: 'monitor', type: 'hdmi', note: 'ATEM HDMI OUT → HDMI-Eingang des Monitors' }],
+    requires: ['hdmi-cable'],
+    layout: { primary: 'atem-mini-pro', secondary: 'monitor' },
+    tutorials: ['xd-atem-monitor'],
+    tutorialId: 'xd-atem-monitor',
+    keywords: ['atem', 'monitor', 'multiview', 'hdmi', 'bildschirm']
   },
   {
     id: 'roland-monitor',
@@ -246,7 +271,7 @@ const PLANNED_LABELS = {
 /** Gerät ist als Fläche im Setup nutzbar (live und mit Gerätemodul). */
 export function isPaneDevice(id) {
   const device = deviceById(id);
-  return Boolean(device && device.status !== 'soon' && device.module);
+  return Boolean(device && device.status !== 'soon' && (device.module || device.setupPane));
 }
 
 /** 'live' nur, wenn alle Geräte als Fläche verfügbar sind und das Setup nicht gesperrt ist. */

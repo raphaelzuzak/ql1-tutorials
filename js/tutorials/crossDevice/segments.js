@@ -24,14 +24,15 @@ function screenAt(steps, index) {
  * Schritte eines Geräte-Tutorials für eine Gerätefläche übernehmen.
  * @param {string} device             Geräte-ID der Fläche
  * @param {{ steps: Object[] }} tutorial  Geräte-Tutorial (default export einer tutorials/*.js)
- * @param {{ from?: number, to?: number, replace?: Record<number, Object> }} [options]
- *   from/to: Ausschnitt (wie Array.slice), replace: Schritt-Index → Felder, die ersetzt werden
+ * @param {{ from?: number, to?: number, replace?: Record<number, Object>, params?: Object }} [options]
+ *   from/to: Ausschnitt (wie Array.slice), replace: Schritt-Index → Felder, die ersetzt werden,
+ *   params: Parameter nur für diese Schritte (z. B. Fixture-Nummer statt Gerätename)
  */
-export function segment(device, tutorial, { from = 0, to, replace = {} } = {}) {
+export function segment(device, tutorial, { from = 0, to, replace = {}, params } = {}) {
   const end = to ?? tutorial.steps.length;
   return tutorial.steps.slice(from, end).map((step, offset) => {
     const index = from + offset;
-    const copy = { ...step, ...(replace[index] ?? {}), device };
+    const copy = { ...step, ...(replace[index] ?? {}), device, ...(params ? { params: { ...(step.params ?? {}), ...params } } : {}) };
     // Erster Schritt des Ausschnitts: geerbtes Fenster ausdrücklich setzen.
     if (offset === 0 && !('screen' in copy)) Object.assign(copy, screenAt(tutorial.steps, index));
     return copy;

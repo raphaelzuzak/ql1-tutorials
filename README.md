@@ -764,10 +764,10 @@ Welche Geräte zusammenpassen, steht zentral in `js/devices/connections.js` (Ver
 | `quickq20-mq250m` | QuickQ 20, MQ250M | USB-Stick, DMX-Kabel | Show vom QuickQ 20 aufs MQ250M; Patch-Vergleich | live |
 | `mq250m-gma3` | MQ250M, grandMA3 light | DMX-Kabel | Patch-Vergleich MQ250M ↔ grandMA3 light | live |
 | `atem-beamer` | ATEM Mini Pro, Beamer | HDMI-Kabel, VIDEO OUT auf PGM | ATEM-Bild auf den Beamer | live |
-| `astera-chamsys`, `astera-mq250m` | QuickQ 20 / MQ250M, Astera App | DMX → AsteraBox ART7 → CRMX, App per Bluetooth (Sender nötig) | Astera-Leuchten am Pult | bald (wartet auf Astera App) |
+| `astera-chamsys`, `astera-mq250m` | QuickQ 20 / MQ250M, Astera App | DMX → AsteraBox ART7 → CRMX, App per Bluetooth (Sender nötig) | Astera-Leuchten am Pult (Bridge koppeln, DMX Configuration in der App, Patch + Farbe am Pult) | live |
 | `cameo-chamsys`, `cameo-mq250m`, `cameo-gma3` | Pult, Cameo Moving Head | DMX-Kabel + Terminator | Cameo Moving Heads am Pult | bald (wartet auf Cameo-Modul) |
 | `dante-ql1`, `roland-monitor` | – | Dante / HDMI | – | bald |
 
-Neues Setup: Eintrag in `CONNECTIONS` (`js/devices/connections.js`), Tutorial-Datei in `js/tutorials/crossDevice/tutorials/`, im Register `js/tutorials/crossDevice/index.js` eintragen. Sobald alle Geräte eines Setups ein Modul haben, ist es automatisch live. Für Astera/Cameo in `fixtureLinks.js` die Textschritte der Leuchte durch Ziele (`target`/`screen`) des neuen Moduls ersetzen.
+Neues Setup: Eintrag in `CONNECTIONS` (`js/devices/connections.js`), Tutorial-Datei in `js/tutorials/crossDevice/tutorials/`, im Register `js/tutorials/crossDevice/index.js` eintragen. Sobald alle Geräte eines Setups ein Modul haben, ist es automatisch live. Für Cameo in `fixtureLinks.js` die Textschritte der Leuchte durch Ziele (`target`/`screen`) des neuen Moduls ersetzen (Astera nutzt bereits die Tutorials der Astera App).
 
 Dateien: `js/devices/connections.js` (Register + Abfragen), `js/devices/setupConfig.js` (Maße, Texte), `js/devices/setupView.js` (Ansicht, Fokus, Raster), `js/devices/setupPanel.js` (Verbindungsleiste), `js/devices/setupPicker.js` (Abschnitt in der Geräteauswahl), `js/tutorials/crossDevice/{index,segments,runner}.js` und `tutorials/`, `css/setup.css`.

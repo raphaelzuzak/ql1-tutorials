@@ -117,8 +117,7 @@ export const CONNECTIONS = [
     layout: { primary: 'quickq20', secondary: 'astera-app', note: 'Sender nötig' },
     tutorials: ['astera-via-chamsys'],
     tutorialId: 'astera-via-chamsys',
-    keywords: ['astera', 'titan', 'tube', 'ax3', 'ax5', 'ax9', 'ax10', 'crmx', 'asterabox', 'kabellos', 'wireless', 'quickq'],
-    waitingFor: 'Astera App (Gerätemodul in Arbeit)'
+    keywords: ['astera', 'titan', 'tube', 'ax3', 'ax5', 'ax9', 'ax10', 'crmx', 'asterabox', 'kabellos', 'wireless', 'quickq']
   },
   {
     id: 'astera-mq250m',
@@ -133,8 +132,7 @@ export const CONNECTIONS = [
     requires: ['asterabox-art7'],
     layout: { primary: 'mq250m', secondary: 'astera-app', note: 'Sender nötig' },
     tutorials: ['astera-via-mq250m'],
-    keywords: ['astera', 'titan', 'tube', 'crmx', 'asterabox', 'magicq', 'mq250m'],
-    waitingFor: 'Astera App (Gerätemodul in Arbeit)'
+    keywords: ['astera', 'titan', 'tube', 'crmx', 'asterabox', 'magicq', 'mq250m']
   },
   {
     id: 'cameo-chamsys',

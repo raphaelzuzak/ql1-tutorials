@@ -42,6 +42,8 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
   let token = 0;
 
   const step = () => tutorial?.steps[index];
+  /** Parameter eines Schritts: Tutorial-Parameter, optional überschrieben durch step.params (geräteübergreifende Tutorials). */
+  const paramsOf = (current) => (current?.params ? { ...params, ...current.params } : params);
 
   /** Fenster des Schritts: eigener Wert oder der des letzten Schritts davor, der eines setzt. */
   function screenFor(stepIndex) {
@@ -54,14 +56,14 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
   function snapshot(reason = 'step') {
     if (!tutorial) return { active: false, reason };
     const current = step();
-    const target = current.target ? resolveTarget(current.target, params) : null;
+    const target = current.target ? resolveTarget(current.target, paramsOf(current)) : null;
     return {
       active: true,
       reason,
       tutorial,
       index,
       total: tutorial.steps.length,
-      text: fillTemplate(current.text, params),
+      text: fillTemplate(current.text, paramsOf(current)),
       targetLabel: target?.label,
       advance: current.advance ?? (target ? 'click' : 'next')
     };
@@ -78,13 +80,13 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
   async function render() {
     const myToken = ++token;
     const current = step();
-    const target = current.target ? resolveTarget(current.target, params) : null;
+    const target = current.target ? resolveTarget(current.target, paramsOf(current)) : null;
     if (current.target && !target) console.warn(`Unbekanntes Ziel im Register: ${current.target}`);
     onChange(snapshot());
     if (target) await ensureView(target.view);
     if (myToken !== token) return;
     const screen = screenFor(index);
-    screenWindows.show(screen.id, { ...params, ...screen.params });
+    screenWindows.show(screen.id, { ...paramsOf(current), ...screen.params });
     const node = highlighter.highlight(target);
     // Auch ohne Ziel melden: die Zoom-Führung setzt pro Schritt auf die Gesamtansicht zurück.
     onTarget?.(node ?? null);
@@ -148,7 +150,7 @@ export function createTutorialEngine({ state, screenWindows, highlighter, getTut
     if (!tutorial) return;
     const current = step();
     if (!current.target || (current.advance ?? 'click') !== 'click') return;
-    const target = resolveTarget(current.target, params);
+    const target = resolveTarget(current.target, paramsOf(current));
     if (!target || !event.target.closest?.(`[data-control="${CSS.escape(target.control)}"]`)) return;
     const myToken = token;
     setTimeout(() => { if (myToken === token) next(); }, FLOW.advanceDelayMs);

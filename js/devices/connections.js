@@ -136,40 +136,37 @@ export const CONNECTIONS = [
   },
   {
     id: 'cameo-chamsys',
-    label: 'Cameo Moving Head ↔ Chamsys QuickQ 20',
+    label: 'Cameo Moving Head (Cameo 300) ↔ Chamsys QuickQ 20',
     description: 'Cameo Moving Heads per DMX-Kabel am QuickQ 20: Adresse und Modus am Kopf, im Pult patchen, dann Farbe und Intensität vom Pult.',
-    devices: ['quickq20', 'cameo-moving-head'],
-    links: [{ from: 'quickq20', to: 'cameo-moving-head', type: 'dmx-cable', note: 'DMX OUT → DMX IN des ersten Kopfes, weiter per Daisy Chain' }],
+    devices: ['quickq20', 'cameo-300'],
+    links: [{ from: 'quickq20', to: 'cameo-300', type: 'dmx-cable', note: 'DMX OUT → DMX IN des ersten Kopfes, weiter per Daisy Chain' }],
     requires: ['dmx-cable-5pin'],
-    layout: { primary: 'quickq20', secondary: 'cameo-moving-head' },
+    layout: { primary: 'quickq20', secondary: 'cameo-300' },
     tutorials: ['cameo-via-chamsys'],
     tutorialId: 'cameo-via-chamsys',
-    keywords: ['cameo', 'moving head', 'movinghead', 'dmx', 'quickq'],
-    waitingFor: 'Cameo Moving Heads (Gerätemodul in Arbeit)'
+    keywords: ['cameo', 'cameo 300', 'cameo 600', 'auro', 'opus', 'moving head', 'movinghead', 'dmx', 'quickq']
   },
   {
     id: 'cameo-mq250m',
-    label: 'Cameo Moving Head ↔ Chamsys MQ250M',
+    label: 'Cameo Moving Head (Cameo 300) ↔ Chamsys MQ250M',
     description: 'Cameo Moving Heads per DMX-Kabel am MQ250M patchen und steuern.',
-    devices: ['mq250m', 'cameo-moving-head'],
-    links: [{ from: 'mq250m', to: 'cameo-moving-head', type: 'dmx-cable', note: 'DMX OUT (Universe 1) → DMX IN des ersten Kopfes' }],
+    devices: ['mq250m', 'cameo-300'],
+    links: [{ from: 'mq250m', to: 'cameo-300', type: 'dmx-cable', note: 'DMX OUT (Universe 1) → DMX IN des ersten Kopfes' }],
     requires: ['dmx-cable-5pin'],
-    layout: { primary: 'mq250m', secondary: 'cameo-moving-head' },
+    layout: { primary: 'mq250m', secondary: 'cameo-300' },
     tutorials: ['cameo-via-mq250m'],
-    keywords: ['cameo', 'moving head', 'dmx', 'magicq', 'mq250m'],
-    waitingFor: 'Cameo Moving Heads (Gerätemodul in Arbeit)'
+    keywords: ['cameo', 'cameo 300', 'cameo 600', 'auro', 'opus', 'moving head', 'dmx', 'magicq', 'mq250m']
   },
   {
     id: 'cameo-gma3',
-    label: 'Cameo Moving Head ↔ grandMA3 light',
+    label: 'Cameo Moving Head (Cameo 300) ↔ grandMA3 light',
     description: 'Cameo Moving Heads per DMX-Kabel am grandMA3 light patchen.',
-    devices: ['gma3light', 'cameo-moving-head'],
-    links: [{ from: 'gma3light', to: 'cameo-moving-head', type: 'dmx-cable' }],
+    devices: ['gma3light', 'cameo-300'],
+    links: [{ from: 'gma3light', to: 'cameo-300', type: 'dmx-cable' }],
     requires: ['dmx-cable-5pin'],
-    layout: { primary: 'gma3light', secondary: 'cameo-moving-head' },
+    layout: { primary: 'gma3light', secondary: 'cameo-300' },
     tutorials: ['cameo-via-gma3'],
-    keywords: ['cameo', 'moving head', 'dmx', 'grandma', 'ma3'],
-    waitingFor: 'Cameo Moving Heads (Gerätemodul in Arbeit)'
+    keywords: ['cameo', 'cameo 300', 'cameo 600', 'auro', 'opus', 'moving head', 'dmx', 'grandma', 'ma3']
   },
   {
     id: 'quickq20-mq250m',

@@ -7,11 +7,9 @@
  * dem Geräte-Tutorial) → optional Farbe/Intensität vom Pult.
  *
  * Astera: Schritte aus den Tutorials der Astera App (astera-pair, astera-dmx).
- * Cameo: vorerst Textschritte ohne Ziel (deviceNote), bis das Gerätemodul Cameo
- * Moving Head live ist; dann hier dessen Ziele (target/screen) eintragen. Die
- * Setups in js/devices/connections.js schalten automatisch auf „live“.
+ * Cameo: Schritte aus dem Gerätemodul Cameo 300 (cameo-300: Modus und Adresse am Display).
  */
-// UNSICHER: Cameo-Displaymenüs sinngemäß, bis das Gerätemodul mit Handbuch-Quellen vorliegt.
+// UNSICHER: Cameo 300 = AURO SPOT 300 (Modellwahl), Menü nach Handbuch nachgezeichnet; Chamsys-Modusname „DMX 15CH“ sinngemäß.
 // UNSICHER: Modusname „Dim RGB“ in den Pult-Bibliotheken (gleiche Kanalzahl wählen).
 import { accessoryStep, deviceNote, segment } from '../segments.js';
 import qq20Patch from '../../../devices/chamsys/quickq20/tutorials/patch.js';
@@ -20,6 +18,7 @@ import mqPatch from '../../../devices/chamsys/mq250m/tutorials/patch.js';
 import ma3Patch from '../../../devices/ma/grandma3light/tutorials/patch.js';
 import asteraPair from '../../../devices/astera/app/tutorials/pair.js';
 import asteraDmx from '../../../devices/astera/app/tutorials/dmx.js';
+import cameo300 from '../../../devices/cameo/auro-spot-300/device.js';
 
 const CONSOLES = {
   quickq20: { label: 'QuickQ 20', patch: qq20Patch, control: qq20Intensity },
@@ -39,14 +38,18 @@ const ASTERA = {
   ]
 };
 
+// Cameo 300 (AURO SPOT 300): Schritte stammen aus dem Gerätemodul (Modus, Adresse) – echte Ziele.
+// Adresse und Modus der Setup-Schritte = Ziele der Geräte-Tutorials (config.js: tutorial.address.goal, tutorial.mode.goal).
+const cameoTutorial = (suffix) => cameo300.tutorials.find((t) => t.id === 'cameo-300-' + suffix);
 const CAMEO = {
-  device: 'cameo-moving-head',
+  device: 'cameo-300',
   accessory: 'dmx-cable-5pin',
-  params: { search: 'Cameo Auro', manufacturer: 'Cameo', fixture: 'Auro Spot 300', mode: 'Standard', channels: 16, universe: 1, address: 1, quantity: 2, fid: 101 },
+  params: { search: 'Cameo Auro', manufacturer: 'Cameo', fixture: 'Auro Spot 300', mode: 'DMX 15CH', channels: 15, universe: 1, address: 5, address2: 20, quantity: 2, fid: 101 },
   hint: 'DMX-Kabel: Pult DMX OUT → DMX IN des ersten Kopfes, DMX OUT → zweiter Kopf, am letzten Kopf ein Terminator.',
   steps: [
-    deviceNote('cameo-moving-head', 'Cameo Moving Head: Öffne am Display das Menü und stelle den DMX-Modus {mode} ein.'),
-    deviceNote('cameo-moving-head', 'Stelle die DMX-Startadresse {address} ein. Der zweite Kopf beginnt nach den Kanälen des ersten (hier {address} + {channels}).')
+    ...segment('cameo-300', cameoTutorial('mode')),
+    ...segment('cameo-300', cameoTutorial('address')),
+    deviceNote('cameo-300', 'Der zweite Kopf beginnt nach den Kanälen des ersten: Startadresse {address} + {channels} Kanäle = {address2}. Stelle ihn genauso ein.', { target: 'cameo-300-info-current' })
   ]
 };
 

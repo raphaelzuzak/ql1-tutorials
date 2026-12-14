@@ -16,6 +16,7 @@ Interaktive Web-App für Yamaha-QL1-Tutorials. Die Oberfläche bildet das echte 
 - **Weitere Geräte: Chamsys QuickQ 20, MagicQ MQ250M und MA Lighting grandMA3 light** (Geräteauswahl im Header mit Suche und Kategorien Audio/Licht/Video, Adresse `#quickq20`, `#mq250m` bzw. `#gma3light`; ohne Hash oder mit den QL1-Hashes `#front`, `#rear`, `#stagemix` bleibt das QL1 aktiv): eigene Pult-Oberfläche, eigener Chat und eigene Tutorials, siehe [Weitere Geräte](#weitere-geräte-chamsys-quickq-20-magicq-mq250m-und-grandma3-light) und [Geräteauswahl](#geräteauswahl-suche-und-kategorien)
 - **Setups (mehrere Geräte gemeinsam)**: z. B. `#setup=quickq20-mq250m` – Geräte nebeneinander, Verbindungsleiste mit Zubehör (Sender, Kabel), geräteübergreifende Tutorials, siehe [Setups](#setups-mehrere-geräte-gemeinsam-verknüpfungen)
 - **Licht-App: Astera App** (Adresse `#astera-app`): eigene Tablet-Oberfläche mit Lights, Targets, Programs, Edit, Brightness, Farbdialog und DMX-Konfiguration, 6 Tutorials, Erklärfenster, siehe [Astera App](#astera-app-licht--software)
+- **Leuchten: Cameo 300/600 (Moving Heads) und Astera AX3, AX5, AX9, AX10, Titan Tube** (Adressen `#cameo-300`, `#cameo-600`, `#astera-ax3` … `#astera-titan-tube`): je Display-/Formular-Oberfläche, 3 Tutorials (Adresse, DMX-Modus, Farbe/Intensität), Erklärfenster; Cameo-Setups mit Chamsys/grandMA3 live, siehe [Leuchten](#leuchten-cameo-moving-heads-und-astera-ax--titan-tube-licht--lampen-moving-heads)
 - **Video: Videoregie ATEM Mini Pro, Beamer (Epson EB-Serie) und Monitor mit OSD** (Adresse `#atem-mini-pro`, `#beamer`, `#monitor`): gleiches Tutorial-System (Chat, Schritte, rote Markierung, Zoom-Zone, Pinch, „⤢ Gesamtansicht“), siehe [Video-Geräte](#video-geräte-atem-mini-pro-beamer-monitor)
 
 ## Architektur
@@ -569,6 +570,44 @@ js/devices/astera/app/
 **Erklärfenster:** Texte zu allen Elementen in `js/devices/astera/app/explanations.js` (Muster wie `aa-program-*`). **Responsive:** wie alle Geräte über den gemeinsamen Skalierer (Design 1072 × 816, Zoom-Zone, Pinch); Tutorials, Zoom und Chat sind bei 1920 × 1080, 1280 × 800, 1024 × 768 und 390 × 844 geprüft.
 
 **Unsicherheiten (`UNSICHER` im Code):** Eigene, nachempfundene Oberfläche nach Handbuchtext und Beschreibungen (Getting started with the AsteraApp, Handbuch-Kapitel „Changing the effect“ und „DMX Settings“, Markey's/Big-Tick-Anleitungen), kein Abbild der echten App; Farben, Symbole, Anordnung, Menüpunkte, Effektnamen, Gel-Auswahl, DMX-Tabellennamen und Leuchtenliste sind angenähert. Die Reiterleiste links ist eine Entscheidung für die Bedienbarkeit (Zoom-Leiste), die echte App hat sie vermutlich unten. Keine Herstellerlogos.
+
+## Leuchten: Cameo Moving Heads und Astera AX / Titan Tube (Licht / Lampen, Moving Heads)
+
+Sieben eigene Gerätemodule mit Menü-Display bzw. Formular, je drei einfachen Tutorials (**DMX-Adresse einstellen**, **DMX-Modus/Profil wählen**, **Farbe & Intensität**), Chat-Intents, Highlight-Zielen und Erklärfenstern (`js/explain/`). Die Astera **App** ist ein eigenes Gerät (`astera-app`) und wird hier nicht doppelt gebaut.
+
+| Gerät | id / Hash | Modell (Annahme) | DMX-Modi (`dmxModes`) |
+|---|---|---|---|
+| Cameo 300 | `cameo-300` (`#auro-spot-300`) | **UNSICHER:** AURO SPOT 300 | 5CH, 15CH, 24CH |
+| Cameo 600 | `cameo-600` (`#opus-sp6-ip`) | **UNSICHER:** OPUS SP6 IP (Alternativen: OPUS H6 IP, OPUS SP5 FC, OPUS S5, AURO BEAM 300) | 34CH, 39CH, 56CH |
+| Astera AX3 / AX5 / AX9 / AX10 | `astera-ax3` … `astera-ax10` | LightDrop, TriplePAR, PowerPAR, SpotMax | Profile RGB, Dim RGB, Dim CCT GM, RGBW, Dim RGBW (3–5 Kanäle) |
+| Astera Titan Tube | `astera-titan-tube` (`#titan`) | FP1 Titan Tube | wie AX, Kanäle × Pixel (+ Strobe) |
+
+```
+css/fixtures.css                       Optik (Maße nur als --fx-* aus config)
+js/devices/fixtures/                   gemeinsame Bausteine: config.js (Design, Maße, DMX-Tabelle), menu.js (Menü-Maschine),
+                                       display.js, body.js, info.js, menuPanel.js, formPanel.js, glow.js,
+                                       buildFixture.js, tutorialKit.js (Adresse/Modus), deviceKit.js (Ziele, Erklärtexte, Intents)
+js/devices/cameo/moving-head/          tutorials.js (Farbe im Static-Modus) für beide Cameo-Modelle
+js/devices/cameo/auro-spot-300/        config.js (Menübaum, Tasten, Texte, dmxModes), wheel.js, device.js  → id cameo-300
+js/devices/cameo/opus-sp6-ip/          config.js, device.js                                              → id cameo-600
+js/devices/astera/fixture/             config.js (Profile, Tasten, Menü), tutorials.js (Farbe über Display-Menü)
+js/devices/astera/{ax3,ax5,ax9,ax10,titan-tube}/   config.js + device.js je Modell
+```
+
+Alle Positionen, Größen, Menüpunkte, DMX-Modi (Kanalzahlen), Texte und Tutorial-Ziele stehen in den `config.js`-Dateien. Jedes Modul exportiert `id`, `design`, `build`, `targets`, `tutorials`, `intents`, `fallback`, `examples`, `explanations` sowie `dmxModes`, `dmx`, `manufacturer`, `modelName`, `unsure` für Verknüpfungen. Skalierung wie bei allen Geräten über `createScaler` (Desktop 1280×800 und Telefon 390×844 geprüft).
+
+**Stabile IDs für Setups:** `data-control` = `<id>-key-<taste>`, `<id>-display`, `<id>-lens`, `<id>-overview`, `<id>-panel`, `<id>-info`, `<id>-info-current`, `<id>-info-mode-<modus>`. Tutorial-IDs: `<id>-address`, `<id>-mode`, `<id>-colour`. Die Setups `#setup=cameo-chamsys`, `cameo-mq250m`, `cameo-gma3` (Cameo 300 ↔ QuickQ 20 / MQ250M / grandMA3 light) nutzen Modus- und Adress-Schritte direkt aus `cameo-300` (`js/tutorials/crossDevice/tutorials/fixtureLinks.js`). Cameo 600 lässt sich frei kombinieren (`#setup=quickq20+cameo-600`).
+
+### Unsicherheiten (mit `UNSICHER` im Code und im Gerät markiert)
+
+- Modellzuordnung „Cameo 300“ = AURO SPOT 300 und „Cameo 600“ = OPUS SP6 IP.
+- SP6 IP: Menü und Tasten vom OPUS SP5 FC übernommen (kein SP6-Handbuch gefunden, echtes Gerät hat Touch-Display); Modi aus GDTF. AURO-Kanaltabelle (15/24 CH) aus der Open Fixture Library; Settings-Untermenü vereinfacht.
+- Astera: Profilliste = Namen aus der Astera App; Titan-Tube-Kanäle = Profilkanäle × Pixel (+ Strobe); AX9-Menü/Tasten wie AX5/AX10 angenommen; AX3 wird über ein nachgezeichnetes App-Formular eingestellt (nicht die echte App); Titan-Tasten-Folie und Gel-Seite vereinfacht; Helligkeit an den AX nur indirekt (RUNTIME/DMX/App).
+- Chamsys-Modusname „DMX 15CH“ in den Setup-Tutorials sinngemäß.
+
+### Prüfen
+
+Headless (Puppeteer) bei 1280×800 und 390×844: alle sieben Geräte rendern, Tutorials laufen vollständig durch (per Klick auf das Ziel und per „Weiter“), Erklärfenster öffnen sich, jedes `data-control` hat einen Erklärtext, keine Konsolenfehler; Gerätesuche findet alle Modelle; `node tests/matcher.test.mjs` und `node tests/zoomCamera.test.mjs` laufen.
 
 ## Software: Dante Controller, Logic Pro, SoundBase (Audio › Software)
 

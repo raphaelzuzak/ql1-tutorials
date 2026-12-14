@@ -13,6 +13,7 @@ export const TARGETS = {
   'eb-h-keystone': { control: 'eb-h-keystone', label: 'H-Keystone-Schieber' },
   'eb-focus-ring': { control: 'eb-focus-ring', label: 'Fokusring' },
   'eb-zoom-ring': { control: 'eb-zoom-ring', label: 'Zoomring' },
+  'eb-hdmi-in': { control: 'eb-hdmi-in', label: 'Anschluss HDMI IN' },
   'eb-screen': { control: 'eb-screen', label: 'Leinwand' },
 
   // --- Fernbedienung -------------------------------------------------------------

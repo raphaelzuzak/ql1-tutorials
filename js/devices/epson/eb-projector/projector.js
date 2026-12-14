@@ -6,11 +6,11 @@
  * Seitenverhältnis. Alle Maße aus ./config.js.
  */
 import {
-  SCREEN, PROJECTION, BODY, LENS, H_KEYSTONE, CONTROL_PANEL, REMOTE, SIMULATION, INFO
+  SCREEN, PROJECTION, BODY, LENS, H_KEYSTONE, CONTROL_PANEL, REMOTE, SIMULATION, INFO, PORT_HDMI_IN
 } from './config.js';
 import { renderProjection } from './projection.js';
 import { el, place, clamp } from '../../../dom.js';
-import { createPanel, createLabel, createButton, createLed, createRing, createSlider } from '../../av/components.js';
+import { createPanel, createLabel, createButton, createLed, createRing, createSlider, createPort } from '../../av/components.js';
 
 /**
  * @param {HTMLElement} content  Zeichenfläche (DESIGN-Größe)
@@ -72,6 +72,7 @@ export function buildProjector(content) {
   const barrel = createPanel({ ...LENS.barrel, className: 'eb-barrel' });
   body.append(barrel);
   body.append(createPanel({ ...BODY.vents, className: 'eb-vents' }));
+  body.append(createPort({ ...PORT_HDMI_IN, control: 'eb-hdmi-in', ariaLabel: 'Anschluss HDMI IN (vom ATEM oder Laptop)' }));
   body.append(createLabel({ ...BODY.model, className: 'eb-model', align: 'left' }));
 
   const ringCaption = (ring, text) => createLabel({ x: ring.x - LENS.captionWidth - LENS.captionGap, y: ring.y, width: LENS.captionWidth, height: ring.height, text, fontSize: LENS.ringCaptionFontSize, className: 'atem-caption', align: 'right' });

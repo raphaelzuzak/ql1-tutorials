@@ -518,6 +518,17 @@ Puppeteer-Skript `verify-video.js` (außerhalb des Repos, `/workspace/video-tool
 - Monitor: generisches Modell, Menübaum und Tasten repräsentativ. Die Kalibrierung ist eine Einstellung nach Augenmaß; für exakte Werte braucht es ein Messgerät.
 - Logos werden nicht reproduziert, Herstellernamen nur als Text.
 
+### Anschlüsse für Verbindungs-Tutorials (ATEM ↔ Beamer)
+
+Für geräteübergreifende Tutorials (`js/devices/connections.js`, `js/devices/setupPanel.js`) gibt es zwei klar benannte Anschluss-Ziele. Beide sind sichtbare Buchsen mit Beschriftung (`createPort` in `js/devices/av/components.js`), haben ein Erklärfenster und sind in `targets.js` des Geräts eingetragen:
+
+| Gerät | Ziel-Schlüssel (Tutorial `target:`) | `data-control` | Bedeutung |
+|---|---|---|---|
+| ATEM Mini Pro (Geräte-ID `atem-mini-pro`) | `atem-hdmi-out` | `atem-hdmi-out` | Anschluss HDMI OUT (zum Beamer/Monitor) |
+| Epson EB Beamer (Geräte-ID in `DEVICES`: `beamer`) | `eb-hdmi-in` | `eb-hdmi-in` | Anschluss HDMI IN (vom ATEM/Laptop) |
+
+Dazu passende Bedienelemente: `atem-out-pgm` (VIDEO OUT PGM = Programmbild auf den Ausgang), `atem-out-mv` (Multiview), `eb-remote-hdmi` / `eb-remote-source-search` (Quelle am Beamer). **Hinweis:** `connections.js` führt den Beamer bisher als `eb-projector`; die registrierte Geräte-ID ist `beamer`.
+
 ## Erklärfenster beim Antippen (`js/explain/`)
 
 Tippt man auf ein Bedienelement (Taste, Fader, Regler, Anschluss …), erscheint ein kleines Fenster mit 1–2 Sätzen, was es macht. Gilt für alle Geräte und Ansichten. Elemente ohne Text zeigen nichts. Ein Schalter „ⓘ Erklärungen“ im Header schaltet das Fenster aus/ein (Standard: an, wird im Browser gemerkt).
@@ -540,8 +551,8 @@ Video-Geräte (alle bedienbaren Elemente haben einen Text; Muster mit `*` decken
 
 | Gerät | Datei | Texte (Schlüssel) |
 |---|---|---|
-| ATEM Mini Pro | `js/devices/blackmagic/atem-mini-pro/explanations.js` | 47 |
-| Epson EB Beamer | `js/devices/epson/eb-projector/explanations.js` | 31 |
+| ATEM Mini Pro | `js/devices/blackmagic/atem-mini-pro/explanations.js` | 48 |
+| Epson EB Beamer | `js/devices/epson/eb-projector/explanations.js` | 32 |
 | Monitor mit OSD | `js/devices/generic/osd-monitor/explanations.js` | 9 |
 
 ### Texte hinzufügen (neues Gerät oder neue Elemente)

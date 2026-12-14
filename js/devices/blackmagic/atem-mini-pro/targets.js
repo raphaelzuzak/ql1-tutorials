@@ -37,6 +37,9 @@ export const TARGETS = {
   'atem-audio-mic-up': { control: 'atem-audio-{mic}-up', label: '{micLabel} Pegel ▲' },
   'atem-audio-input-afv': { control: 'atem-audio-in{input}-afv', label: 'AFV von Eingang {input}' },
 
+  // --- Anschluss (Verbindungs-Tutorials, siehe README) -----------------------------
+  'atem-hdmi-out': { control: 'atem-hdmi-out', label: 'Anschluss HDMI OUT' },
+
   // --- Multiview ---------------------------------------------------------------
   'atem-mv-preview': { control: 'atem-mv-preview', label: 'PREVIEW im Multiview' },
   'atem-mv-program': { control: 'atem-mv-program', label: 'PROGRAM im Multiview' },

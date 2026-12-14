@@ -189,3 +189,10 @@ export const INFO = {
     'Trapezkorrektur.'
   ]
 };
+
+/**
+ * Anschluss HDMI IN (Projektor-Koordinaten, links oben neben den Lüftungsschlitzen).
+ * Ziel für Verbindungs-Tutorials (data-control `eb-hdmi-in`, Ziel-Schlüssel `eb-hdmi-in`).
+ * UNSICHER: Am echten Gerät sitzt das Anschlussfeld je nach Modell an Rück- oder Seitenwand.
+ */
+export const PORT_HDMI_IN = { x: 34, y: 20, width: 110, height: 24, radius: 4, fontSize: 11, label: 'HDMI IN' };

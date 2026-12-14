@@ -4,12 +4,11 @@
  * ./config.js, die Logik steckt in ./state.js.
  */
 import {
-  BODY, SMALL_KEY, BIG_KEY, AUDIO, INPUTS, MIDDLE, EFFECTS, OUTPUTS, LEGEND, INFO
-} from './config.js';
+  BODY, SMALL_KEY, BIG_KEY, AUDIO, INPUTS, MIDDLE, EFFECTS, OUTPUTS, LEGEND, INFO, PORT_HDMI_OUT } from './config.js';
 import { createSwitcherState } from './state.js';
 import { createMultiview } from './multiview.js';
 import { el, place } from '../../../dom.js';
-import { createPanel, createLabel, createButton } from '../../av/components.js';
+import { createPanel, createLabel, createButton, createPort } from '../../av/components.js';
 
 /** Wandelt eine Dauer (Sekunden) in einen ID-Teil: 1.5 → "1-5". */
 export const durationId = (value) => value.toFixed(1).replace('.', '-');
@@ -82,6 +81,7 @@ export function buildAtemMiniPro(content) {
   const body = createPanel({ x: BODY.x, y: BODY.y, width: BODY.width, height: BODY.height, radius: BODY.radius, className: 'atem-body' });
   content.append(body);
   body.append(createLabel({ ...BODY.model, className: 'atem-model', align: 'left' }));
+  body.append(createPort({ ...PORT_HDMI_OUT, control: 'atem-hdmi-out', ariaLabel: 'Anschluss HDMI OUT (zum Beamer oder Monitor)' }));
 
   // --- Audio: MIC 1, MIC 2, Eingänge 1–4 -----------------------------------
   const audioKeys = {};

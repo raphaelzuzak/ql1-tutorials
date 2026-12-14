@@ -48,6 +48,19 @@ export function createPanel({ x, y, width, height, radius = 0, className = '', c
 }
 
 /**
+ * Anschluss (Buchse mit Beschriftung), z. B. „HDMI OUT“. Nicht bedienbar, aber
+ * Tutorial-Ziel und Erklärfenster über data-control (Verbindungs-Tutorials).
+ * @param {{ x: number, y: number, width: number, height: number, label: string, fontSize: number,
+ *           radius?: number, control: string, ariaLabel: string }} options
+ */
+export function createPort({ x, y, width, height, label, fontSize, radius = 0, control, ariaLabel }) {
+  const port = createPanel({ x, y, width, height, radius, className: 'av-port', control, ariaLabel });
+  port.append(el('span', 'av-port__label', label));
+  port.querySelector('.av-port__label').style.fontSize = `${fontSize}px`;
+  return port;
+}
+
+/**
  * Taste. variant steuert die Optik (css/av-devices.css: .av-btn--<variant>).
  * @param {{ x: number, y: number, width: number, height: number, label?: string,
  *           fontSize?: number, control: string, ariaLabel?: string, variant?: string,

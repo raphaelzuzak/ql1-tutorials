@@ -9,6 +9,8 @@ export default {
   'eb-focus-ring': { title: 'Fokusring', text: 'Stellt die Bildschärfe ein. Drehe, bis die Schrift am Bildrand klar lesbar ist.' },
   'eb-h-keystone': { title: 'H-Keystone-Schieber', text: 'Gleicht ein Trapez aus, wenn der Beamer seitlich zur Leinwand steht. Schieben, bis die Bildkanten senkrecht sind.' },
 
+  'eb-hdmi-in': { title: 'HDMI IN', text: 'Eingang für das HDMI-Kabel, z. B. vom HDMI OUT des ATEM oder von einem Laptop.', tip: 'Danach mit der HDMI-Taste oder Source Search die Quelle wählen.' },
+
   // --- Anzeigen -------------------------------------------------------------------------
   'eb-led-power': { title: 'POWER-Anzeige', text: 'Leuchtet bei Betrieb. Blinkt, solange der Beamer aufwärmt oder abkühlt – dann nicht ausstecken.' },
   'eb-led-status': { title: 'STATUS-Anzeige', text: 'Zeigt den Zustand des Beamers. Blinkt sie orange oder rot, liegt eine Störung vor.' },

@@ -35,6 +35,8 @@ export default {
   'atem-out-mv': { title: 'VIDEO OUT: M/V (Multiview)', text: 'Legt die Multiview-Ansicht (alle Quellen auf einem Bild) auf den Ausgang – das Bild für den Regieplatz.' },
   'atem-out-*': { title: 'VIDEO OUT {1}', text: 'Legt den Eingang {1} direkt auf den HDMI-Ausgang, z. B. für ein Rückbild auf der Bühne.' },
 
+  'atem-hdmi-out': { title: 'HDMI OUT', text: 'Ausgang für Multiview oder Programmbild. Hier kommt das Kabel zum Beamer oder Monitor an.', tip: 'Was auf dem Ausgang liegt, wählst du mit VIDEO OUT (PGM für den Beamer).' },
+
   // --- Audio ---------------------------------------------------------------------------
   'atem-audio-mic*-up': { title: 'MIC {1}: Pegel ▲', text: 'Stellt den Pegel des Mikrofons {1} lauter.' },
   'atem-audio-mic*-down': { title: 'MIC {1}: Pegel ▼', text: 'Stellt den Pegel des Mikrofons {1} leiser.' },

@@ -262,3 +262,10 @@ export const SIMULATION = {
   /** Millisekunden pro Sekunde (Übergangsdauer in s → ms). */
   msPerSecond: 1000
 };
+
+/**
+ * Anschluss HDMI OUT (Gehäuse-Koordinaten, oberer Rand, frei von Tasten).
+ * Ziel für Verbindungs-Tutorials (data-control `atem-hdmi-out`, Ziel-Schlüssel `atem-hdmi-out`).
+ * UNSICHER: Am echten Gerät sitzt die Buchse an der Rückseite; hier vereinfacht auf der Draufsicht.
+ */
+export const PORT_HDMI_OUT = { x: 560, y: 8, width: 110, height: 22, radius: 4, fontSize: 11, label: 'HDMI OUT' };

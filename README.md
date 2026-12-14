@@ -532,7 +532,6 @@ Für geräteübergreifende Tutorials (`js/devices/connections.js`, `js/devices/s
 
 Dazu passende Bedienelemente: `atem-out-pgm` (VIDEO OUT PGM = Programmbild auf den Ausgang), `atem-out-mv` (Multiview), `eb-remote-hdmi` / `eb-remote-source-search` (Quelle am Beamer). **Hinweis:** `connections.js` führt den Beamer bisher als `eb-projector`; die registrierte Geräte-ID ist `beamer`.
 
-<<<<<<< HEAD
 ## Astera App (Licht / Software)
 
 Eigene Oberfläche der **Astera App** (Steuerung von Astera-Leuchten wie Titan Tube und AX3/AX5/AX9/AX10 per Bluetooth-Bridge, auch DMX-Konfiguration) auf einem generischen Tablet (quer). Gerät `astera-app`, Adresse `#astera-app` (auch `#astera`), Einordnung Licht / Software. Gerätemodul nach dem Muster „neues Gerät“ (default export mit `design`, `build`, `targets`, `tutorials`, `intents`, `explanations`); QL1 und alle anderen Geräte bleiben unverändert.
@@ -570,7 +569,7 @@ js/devices/astera/app/
 **Erklärfenster:** Texte zu allen Elementen in `js/devices/astera/app/explanations.js` (Muster wie `aa-program-*`). **Responsive:** wie alle Geräte über den gemeinsamen Skalierer (Design 1072 × 816, Zoom-Zone, Pinch); Tutorials, Zoom und Chat sind bei 1920 × 1080, 1280 × 800, 1024 × 768 und 390 × 844 geprüft.
 
 **Unsicherheiten (`UNSICHER` im Code):** Eigene, nachempfundene Oberfläche nach Handbuchtext und Beschreibungen (Getting started with the AsteraApp, Handbuch-Kapitel „Changing the effect“ und „DMX Settings“, Markey's/Big-Tick-Anleitungen), kein Abbild der echten App; Farben, Symbole, Anordnung, Menüpunkte, Effektnamen, Gel-Auswahl, DMX-Tabellennamen und Leuchtenliste sind angenähert. Die Reiterleiste links ist eine Entscheidung für die Bedienbarkeit (Zoom-Leiste), die echte App hat sie vermutlich unten. Keine Herstellerlogos.
-=======
+
 ## Software: Dante Controller, Logic Pro, SoundBase (Audio › Software)
 
 Drei schematische Programmoberflächen im gleichen Gerätesystem (Modulformat, Tutorials, Highlights, Erklärfenster, Zoom wie bei den anderen Geräten). Designfläche jeweils 1440 × 900, skaliert auf jede Bildschirmgröße.
@@ -659,7 +658,6 @@ Recherche: „Soundbase“ ist mehrdeutig; eindeutigster Treffer im Audiobereich
 - Dante Controller: Device View wird über die Werkzeugleiste geöffnet (Original auch per Doppelklick), Kanalnamen per Antippen statt Doppelklick, Auswahllisten als eigene Dropdowns. Kreuzungen eines Geräts mit sich selbst sind ausgegraut. Ob bei Yamaha-Geräten die Sample Rate im Dante Controller änderbar ist, hängt von Gerät/Firmware ab. Latenz-Histogramm und Bandbreiten sind Demo-Werte.
 - Logic Pro: lineare dB-Skala der Fader, Startpegel neuer Sends (0 dB) nicht geprüft, Plugin-Fenster nur schematisch, gekürzte Plugin-Liste.
 - SoundBase: Bezeichnungen der Schaltflächen, Ablauf und Frequenzen sind angenommen; keine echte Intermodulationsberechnung.
->>>>>>> ad4223d (Software: Dante Controller verfeinert (Routing, Device View, Clock, 6 Tutorials), Logic Pro Oberfläche (Transport, Spuren, Inspector, Mixer, 3 Tutorials), SoundBase Coord schematisch)
 
 ## Erklärfenster beim Antippen (`js/explain/`)
 

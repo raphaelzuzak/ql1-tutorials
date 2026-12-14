@@ -244,6 +244,19 @@ export const DEVICES = [
     keywords: ['atem', 'atem mini', 'blackmagic', 'videoregie', 'bildmischer', 'video switcher', 'mischer', 'program', 'preview', 'stream', 'livestream']
   },
   {
+    id: 'roland-vr120hd',
+    label: 'VR-120HD',
+    title: 'Roland VR-120HD – Interactive Tutorials',
+    subtitle: 'Videoregie · Streaming-Mixer, 8 Kanäle, PinP & KEY, Audio-Mixer, Touchscreen',
+    hashes: ['vr-120hd', 'vr120hd', 'roland-vr120hd'],
+    linkHash: 'vr-120hd',
+    module: './roland/vr-120hd/device.js',
+    category: 'video',
+    subcategory: 'regien',
+    manufacturer: 'Roland',
+    keywords: ['roland', 'vr-120hd', 'vr120hd', 'vr120', 'streaming', 'stream', 'videomischer', 'bildmischer', 'videoregie', 'av mixer', 'youtube']
+  },
+  {
     id: 'roland-v1hd',
     label: 'V-1HD',
     title: 'Roland V-1HD – Interactive Tutorials',

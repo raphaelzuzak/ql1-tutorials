@@ -79,3 +79,7 @@
 .rl-menu__row.is-selected { background: #ffd23f; color: #121a28; font-weight: 800; }
 .rl-menu__hint { padding: 4px 12px; font-size: 11px; color: #9fb0c8; border-top: 1px solid #3a4558; }
 .rl-touch .rl-menu { inset: 4%; font-size: 15px; }
+
+/* VR-120HD: Pegelanzeige MAIN (--rl-meter 0..1) */
+.rl-meter { background: #0b0c0e; border: 1px solid #3a3d42; overflow: hidden; }
+.rl-meter::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 4px; height: calc((100% - 8px) * var(--rl-meter, 0.7)); background: linear-gradient(to top, #2fd15a 0%, #2fd15a 65%, #ffd23f 82%, #ff3b30 100%); background-size: 100% calc((100% - 8px)); background-position: bottom; border-radius: 2px; transition: height 0.15s ease; }

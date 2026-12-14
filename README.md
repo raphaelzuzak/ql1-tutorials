@@ -729,6 +729,16 @@ Anschlussziele für Setups / geräteübergreifende Tutorials (data-control bzw. 
 
 Grenzen: eigene, vereinfachte Nachzeichnung (nicht maßstabsgetreu); Menüs schematisch; lange Tastendrücke (Speichern) werden durch Antippen ersetzt.
 
+**VR-120HD** (`roland-vr120hd`, `#vr-120hd`): Streaming-AV-Mixer mit 8 Kanälen (VIDEO SWITCHER), Audio-Mixer (GAIN/SOLO/MUTE/Fader, MAIN), PinP & KEY 1–4, DSK 1–2, MODE (SCENE MEMORY …) und Touchscreen (Multiview + Bildschirme `home`, `stream`, `stream-live`, `pinp-setup`, `audio-setup`, `scene`). Tutorials: `vr120-switch`, `vr120-stream`, `vr120-record`, `vr120-audio`, `vr120-pinp`, `vr120-scene`, `vr120-output-fade`.
+
+| Ziel-ID (targets) | data-control | Bedeutung |
+|---|---|---|
+| `vr120-hdmi-out` | `vr120-hdmi-out-{output}` | HDMI OUT 1–3 |
+| `vr120-hdmi-in` | `vr120-hdmi-in-{input}` | HDMI IN 1–6 |
+| `vr120-direct-stream` | `vr120-direct-stream` | LAN für Direct Streaming |
+| `vr120-usb-stream` | `vr120-usb-stream` | USB-C zum Computer (Webcam/Mikro) |
+| `vr120-touchscreen` | `vr120-touchscreen` | Touchscreen/Multiview |
+
 ## Erklärfenster beim Antippen (`js/explain/`)
 
 Tippt man auf ein Bedienelement (Taste, Fader, Regler, Anschluss …), erscheint ein kleines Fenster mit 1–2 Sätzen, was es macht. Gilt für alle Geräte und Ansichten. Elemente ohne Text zeigen nichts. Ein Schalter „ⓘ Erklärungen“ im Header schaltet das Fenster aus/ein (Standard: an, wird im Browser gemerkt).

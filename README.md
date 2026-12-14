@@ -659,6 +659,35 @@ Recherche: „Soundbase“ ist mehrdeutig; eindeutigster Treffer im Audiobereich
 - Logic Pro: lineare dB-Skala der Fader, Startpegel neuer Sends (0 dB) nicht geprüft, Plugin-Fenster nur schematisch, gekürzte Plugin-Liste.
 - SoundBase: Bezeichnungen der Schaltflächen, Ablauf und Frequenzen sind angenommen; keine echte Intermodulationsberechnung.
 
+## Roland-Videoregien (V-8HD, V-1HD, VR-120HD)
+
+Adresse `#v-8hd` (bzw. `#v-1hd`, `#vr-120hd`), Geräteauswahl **Video → Regien**. Gleiches Tutorial-System wie die übrigen Geräte (Chat, Schritte, rote Markierung, Zoom-Zone, Pinch, Erklärfenster).
+
+```
+css/roland-devices.css                 Optik aller Roland-Mischer (Präfix rl-)
+js/devices/roland/common/config.js     Bedienverhalten Drehregler/Fader, Stylesheet
+js/devices/roland/common/components.js Drehregler (Poti/Endlos) und Fader
+js/devices/roland/common/builder.js    baut eine Oberfläche aus einer Elementliste (ITEMS in config.js)
+js/devices/roland/common/switcher.js   gemeinsamer Zustand: Busse A/B, PGM/PST, CUT/AUTO/Fader, Fade, PinP, DSK …
+js/devices/roland/common/multiview.js  Multiview-Monitor (PVW, PGM, Eingänge) + Fensterebene für Menüs
+js/devices/roland/common/menu.js       HTML-Bausteine der Bildschirmmenüs
+js/devices/roland/<gerät>/             config, console, screens, targets, intents, explanations, tutorials/, device
+```
+
+**V-8HD** (`js/devices/roland/v-8hd/`, ID `roland-v8hd`): Draufsicht nach Reference Manual („Panel Descriptions“), eingebauter Monitor mit Multiview und Menü, Rückseiten-Streifen mit HDMI IN 1–8 / OUTPUT 1–3. Tutorials: Quelle live schalten (PST + CUT), Übergang & AUTO, Bild-im-Bild (PinP), Titel (DSK), Ausgang zuweisen (OUTPUT ASSIGN), Preset-Memory, OUTPUT FADE.
+
+Anschlussziele für Setups / geräteübergreifende Tutorials (data-control bzw. Schlüssel in `targets.js`; auch als `connectors` im Gerätemodul exportiert):
+
+| Ziel (targets.js) | data-control | Bedeutung |
+|---|---|---|
+| `v8hd-hdmi-out` | `v8hd-hdmi-out-{output}` | HDMI OUTPUT 1–3 (ab Werk 1 = PROGRAM, 2 = PREVIEW, 3 = MULTI-VIEW) |
+| `v8hd-hdmi-out-pgm` | `v8hd-hdmi-out-1` | Programm-Ausgang (Beamer, Stream, Recorder) |
+| `v8hd-hdmi-out-mv` | `v8hd-hdmi-out-3` | Multiview-Ausgang (Regiemonitor) |
+| `v8hd-hdmi-in` | `v8hd-hdmi-in-{input}` | HDMI INPUT 1–8 |
+| `v8hd-multiview` | `v8hd-multiview` | eingebauter Monitor |
+
+Grenzen: eigene, vereinfachte Nachzeichnung (nicht maßstabsgetreu); Menüs schematisch; lange Tastendrücke (Speichern) werden durch Antippen ersetzt.
+
 ## Erklärfenster beim Antippen (`js/explain/`)
 
 Tippt man auf ein Bedienelement (Taste, Fader, Regler, Anschluss …), erscheint ein kleines Fenster mit 1–2 Sätzen, was es macht. Gilt für alle Geräte und Ansichten. Elemente ohne Text zeigen nichts. Ein Schalter „ⓘ Erklärungen“ im Header schaltet das Fenster aus/ein (Standard: an, wird im Browser gemerkt).

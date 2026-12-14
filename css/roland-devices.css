@@ -1,0 +1,80 @@
+/*
+ * roland-devices.css – Optik der Roland-Videomischer (V-1HD, V-8HD, VR-120HD).
+ * Ergänzt css/av-devices.css (wird von js/devices/roland/common/components.js
+ * nachgeladen). Positionen/Größen kommen aus den config.js der Geräte.
+ * Präfix: rl-.
+ */
+.rl-device { --rl-body: #c9ccd1; --rl-body-dark: #2b2e33; --rl-text-dark: #2a2d32; }
+.rl-body { background: linear-gradient(180deg, #34383e, #24272b 40%, #1b1d20); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.rl-body--light { background: linear-gradient(180deg, #dfe1e5, var(--rl-body) 45%, #b4b8be); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 #fff; }
+.rl-body--light .av-label { color: var(--rl-text-dark); }
+.rl-rear { background: linear-gradient(180deg, #2c2f34, #1d1f23); border: 1px solid #3c4047; }
+.rl-group { border: 1px solid rgba(0, 0, 0, 0.35); background: rgba(255, 255, 255, 0.05); }
+.rl-body--light .rl-group { border-color: #7d838b; background: rgba(255, 255, 255, 0.25); }
+.rl-caption { color: var(--av-text-dim); font-weight: 700; letter-spacing: 0.05em; }
+.rl-body--light .rl-caption { color: #3b4047; }
+.rl-brand { font-weight: 900; letter-spacing: 0.02em; color: #e8eaed; }
+.rl-body--light .rl-brand { color: #23262b; }
+.rl-model { font-weight: 800; }
+.rl-bus { font-weight: 900; }
+.rl-assign { color: #ffd23f; font-weight: 700; }
+.rl-fader-well { background: linear-gradient(90deg, #23262a, #3a3e44 50%, #23262a); border: 1px solid #111; }
+
+/* Tasten */
+.av-btn--rl-key, .av-btn--rl-key-small, .av-btn--rl-xpt {
+  background: linear-gradient(180deg, #fbfbfc, #d8dbdf); color: #23262b; border: 1px solid #7f858c;
+  box-shadow: 0 2px 0 #6b7077, inset 0 1px 0 #fff;
+}
+.rl-body:not(.rl-body--light) .av-btn--rl-key, .rl-body:not(.rl-body--light) .av-btn--rl-key-small { background: linear-gradient(180deg, #3a3e44, #24272b); color: #e1e4e8; border-color: #0b0c0e; box-shadow: 0 2px 0 #000; }
+.av-btn--rl-xpt { font-weight: 800; }
+.av-btn.is-red { color: #fff; background: linear-gradient(180deg, #ff5a5a, #c41a1a); box-shadow: 0 0 12px #ff2b2b, inset 0 0 0 2px #ffb3b3; }
+.av-btn.is-green { color: #052811; background: linear-gradient(180deg, #5af08f, #1aa64d); box-shadow: 0 0 12px #23d160, inset 0 0 0 2px #b4ffd0; }
+.av-btn.is-on { color: #111; background: linear-gradient(180deg, #fff6c9, #ffd23f); box-shadow: 0 0 10px #ffd23f; }
+.av-btn--rl-key-small.is-on[data-mode="memory"] { background: linear-gradient(180deg, #cfe3ff, #3c8cff); color: #fff; box-shadow: 0 0 10px #3c8cff; }
+
+/* Drehregler und Fader (roland/common/components.js) */
+.rl-knob { position: absolute; border-radius: 50%; cursor: grab; touch-action: none; background: radial-gradient(circle at 35% 30%, #5d636b, #26292d 60%, #141518); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.25); }
+.rl-knob__pointer { position: absolute; left: 50%; top: 8%; width: 3px; height: 34%; margin-left: -1.5px; background: #f2f4f6; border-radius: 2px; transform-origin: 50% 123%; transform: rotate(var(--rl-knob-angle, 0deg)); pointer-events: none; }
+.rl-knob:focus-visible, .rl-fader:focus-visible, .rl-jack:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rl-fader { position: absolute; cursor: ns-resize; touch-action: none; }
+.rl-fader__slot { position: absolute; left: 50%; top: 4%; bottom: 4%; width: 8px; margin-left: -4px; background: #050607; border-radius: 4px; box-shadow: inset 0 1px 3px #000; }
+.rl-fader__cap { position: absolute; border-radius: 5px; background: linear-gradient(180deg, #f4f5f7, #a9aeb5 45%, #e5e7ea 55%, #8d939a); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.rl-fader--red .rl-fader__cap { background: linear-gradient(180deg, #ff8a8a, #c62828 50%, #8e1515); }
+.rl-fader--audio .rl-fader__cap { background: linear-gradient(180deg, #e9ebee, #8c9299 50%, #d7dade); }
+
+/* Anschlüsse */
+.rl-jack { cursor: pointer; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #121316, #262a2f); border: 1px solid #5b6068; color: #cfd4da; font-weight: 700; }
+.rl-jack .av-port__label { pointer-events: none; }
+.rl-jack--sdi, .rl-jack--audio { border-radius: 999px !important; }
+.rl-jack--usb { border-color: #4f7fd1; }
+
+/* Monitor / Multiview */
+.rl-monitor { background: #08090b; border: 1px solid #3a3d42; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); }
+.rl-screen { position: absolute; overflow: hidden; background: #000; }
+.rl-tile { position: absolute; box-sizing: border-box; border: 1px solid #2c2f34; overflow: hidden; background: #050506; }
+.rl-tile.is-program { border: 3px solid #ff2b2b; }
+.rl-tile.is-preview { border: 3px solid #23d160; }
+.rl-tile__content { position: absolute; inset: 0; }
+.rl-tile__label { position: absolute; left: 0; bottom: 0; padding: 1px 6px; background: rgba(0, 0, 0, 0.7); color: #fff; font-weight: 700; white-space: nowrap; z-index: 3; pointer-events: none; }
+.rl-pic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--rl-src) 70%, #fff), var(--rl-src) 55%, color-mix(in srgb, var(--rl-src) 50%, #000)); }
+.rl-pic__name { color: #fff; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); white-space: nowrap; }
+.rl-pic--inset { inset: auto; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); z-index: 1; }
+.rl-pic--incoming { z-index: 1; }
+.rl-dsk { position: absolute; left: 6%; right: 30%; bottom: 14%; padding: 3px 8px; background: rgba(10, 40, 110, 0.85); color: #fff; font-weight: 800; border-left: 4px solid #ffd23f; z-index: 2; white-space: nowrap; overflow: hidden; }
+.rl-veil { position: absolute; inset: 0; z-index: 4; }
+.rl-veil.is-black { background: #000; }
+.rl-veil.is-white { background: #fff; }
+.rl-freeze { position: absolute; right: 4px; top: 4px; padding: 1px 6px; background: #1f6fe0; color: #fff; font-size: 11px; font-weight: 800; z-index: 5; }
+.rl-badges { position: absolute; right: 6px; top: 6px; display: flex; gap: 6px; z-index: 6; pointer-events: none; }
+.rl-badge { padding: 2px 8px; border-radius: 3px; background: rgba(0, 0, 0, 0.75); color: #fff; font-weight: 800; }
+.rl-badge.is-red { background: #d01d1d; }
+.rl-window-layer { z-index: 10; }
+
+/* Menü (screens.js) */
+.rl-menu { position: absolute; inset: 6% 8%; display: flex; flex-direction: column; background: rgba(12, 18, 30, 0.94); color: #e9edf3; border: 1px solid #5d6b82; border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); font-size: 14px; overflow: hidden; }
+.rl-menu__title { padding: 6px 12px; background: #23324d; font-weight: 800; letter-spacing: 0.04em; }
+.rl-menu__rows { flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.rl-menu__row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 10px; border: 0; border-radius: 3px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.rl-menu__row.is-selected { background: #ffd23f; color: #121a28; font-weight: 800; }
+.rl-menu__hint { padding: 4px 12px; font-size: 11px; color: #9fb0c8; border-top: 1px solid #3a4558; }
+.rl-touch .rl-menu { inset: 4%; font-size: 15px; }

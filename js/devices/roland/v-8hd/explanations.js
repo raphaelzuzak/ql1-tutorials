@@ -1,0 +1,48 @@
+/**
+ * v-8hd/explanations.js – Erklärtexte des Roland V-8HD (Format: js/explain/registry.js).
+ * Schlüssel = data-control-ID; * = beliebiger Teil, als {1} im Text.
+ * Inhalte nach „V-8HD Reference Manual“, Panel Descriptions.
+ */
+export default {
+  'v8hd-a-*': { title: 'A/PGM {1}', text: 'Wählt Eingang {1} für Bus A. Im PGM/PST-Betrieb geht die Quelle damit sofort auf Sendung (Program).', tip: 'Sicherer: Quelle unten auf B/PST vorbereiten und mit CUT oder AUTO schalten.' },
+  'v8hd-b-*': { title: 'B/PST {1}', text: 'Legt Eingang {1} auf Preset (PVW): Das Bild ist vorbereitet, aber noch nicht live. Während eines Übergangs leuchtet die Taste rot.' },
+  'v8hd-cut': { title: 'CUT', text: 'Schaltet das Preset-Bild sofort ohne Effekt auf Program (harter Schnitt).' },
+  'v8hd-auto': { title: 'AUTO', text: 'Schaltet das Preset-Bild mit dem gewählten Übergang (MIX oder WIPE) und der eingestellten Übergangszeit auf Program.' },
+  'v8hd-fader': { title: 'Video-Fader', text: 'Überblendet von Hand zwischen Bus A und B. Ganz durchgezogen ist der Übergang fertig.', tip: 'Antippen startet hier im Simulator einen AUTO-Übergang.' },
+  'v8hd-fader-led-*': { title: 'Übergangsanzeige', text: 'Die LED am Fader-Ende zeigt, welcher Bus gerade als Endausgang (Program) aktiv ist.' },
+  'v8hd-transition': { title: 'TRANSITION', text: 'Wählt den Übergangseffekt: MIX blendet weich über, WIPE schiebt das neue Bild mit einer Kante herein.' },
+  'v8hd-trans-led-*': { title: 'TRANSITION-Anzeige', text: 'Leuchtet, wenn dieser Übergangseffekt ({1}) für AUTO und den Video-Fader gewählt ist.' },
+  'v8hd-output-fade': { title: 'OUTPUT FADE', text: 'Blendet das Endbild nach links zu Schwarz oder nach rechts zu Weiß aus. In der Mitte ist das Bild normal.', tip: 'Praktisch für Pausen und den Showbeginn aus Schwarz.' },
+  'v8hd-capture': { title: 'CAPTURE IMAGE', text: 'Nimmt das aktuelle Bild als Standbild auf, z. B. für ein Pausenbild. Leuchtet, wenn der Ausgang ausgeblendet ist.' },
+  'v8hd-user-1': { title: 'USER 1 (FREEZE)', text: 'Frei belegbare Taste, ab Werk FREEZE: friert das Ausgangsbild ein, solange sie leuchtet.' },
+  'v8hd-user-2': { title: 'USER 2 (AUTO SWITCHING)', text: 'Frei belegbare Taste, ab Werk AUTO SWITCHING: schaltet die Quellen automatisch nacheinander durch.' },
+  'v8hd-dsk-level': { title: 'DSK LEVEL', text: 'Stellt ein, ab welcher Helligkeit der Hintergrund des Titels ausgestanzt wird (Key-Level).' },
+  'v8hd-dsk-gain': { title: 'DSK GAIN', text: 'Stellt die Weichheit der Stanzkante ein. Höhere Werte machen den Rand des Titels weicher.' },
+  'v8hd-dsk-pvw': { title: 'DSK PVW', text: 'Zeigt den Titel (Downstream Key) zuerst nur im PVW-Bild zur Kontrolle.' },
+  'v8hd-dsk-on': { title: 'DSK ON', text: 'Blendet den Titel (Downstream Key) live über das Program-Bild. Erneut drücken blendet ihn aus.' },
+  'v8hd-pinp*-h': { title: 'PinP {1} POSITION H (SIZE)', text: 'Verschiebt das Bildfenster von PinP {1} waagrecht. Mit gedrückter Taste PVW ändert der Regler die Größe.' },
+  'v8hd-pinp*-v': { title: 'PinP {1} POSITION V (ZOOM)', text: 'Verschiebt das Bildfenster von PinP {1} senkrecht. Mit gedrückter Taste PVW zoomt der Regler ins Bild.' },
+  'v8hd-pinp*-pvw': { title: 'PinP {1} PVW', text: 'Zeigt das Bildfenster von PinP {1} nur im PVW-Bild, um Position und Quelle zu prüfen.' },
+  'v8hd-pinp*-on': { title: 'PinP {1} ON', text: 'Blendet das Bildfenster von PinP {1} live ins Program-Bild ein bzw. wieder aus.' },
+  'v8hd-mode': { title: 'MODE', text: 'Legt fest, was die Tasten 1–8 darüber tun: AUX-Quelle, Quelle für PinP 1 oder PinP 2 oder Preset-Memory.' },
+  'v8hd-mode-led-*': { title: 'MODE-Anzeige', text: 'Die leuchtende LED zeigt die aktuelle Funktion der Tasten 1–8 (AUX, PinP1 SOURCE, PinP2 SOURCE, MEMORY).' },
+  'v8hd-src-*': { title: 'Taste {1} (AUX / PinP SOURCE / MEMORY)', text: 'Wählt je nach MODE Eingang {1} für AUX oder ein PinP-Fenster bzw. Speicher {1}. MEMORY: kurz drücken ruft auf, lange drücken speichert.' },
+  'v8hd-vfx-*-knob': { title: 'SPLIT/VFX {1} Regler', text: 'Stellt die Stärke des Split- bzw. Videoeffekts auf Bus {1} ein. Mit gedrückter Taste wählt er die Effektart.' },
+  'v8hd-vfx-*': { title: 'SPLIT/VFX {1}', text: 'Schaltet den Split- oder Videoeffekt auf das Bild dieses Busses ein oder aus.' },
+  'v8hd-menu': { title: 'MENU', text: 'Öffnet bzw. schließt das Menü. Es erscheint auf dem eingebauten Monitor und am Multiview-Ausgang (OUTPUT 3).' },
+  'v8hd-exit': { title: 'EXIT', text: 'Geht im Menü eine Ebene zurück.' },
+  'v8hd-value': { title: 'VALUE (PUSH ENTER)', text: 'Drehen wählt einen Menüpunkt oder ändert einen Wert, Drücken bestätigt.' },
+  'v8hd-menu-*': { title: 'Menüpunkt', text: 'Eintrag im V-8HD-Menü. Am Gerät mit VALUE anwählen und durch Drücken bestätigen; hier genügt Antippen.' },
+  'v8hd-multiview': { title: 'Eingebauter Monitor', text: 'Zeigt das Multiview mit PVW, PGM und allen acht Eingängen sowie das Menü.' },
+  'v8hd-mv-pvw': { title: 'PVW (Preview)', text: 'Das vorbereitete Bild: Es geht mit dem nächsten CUT oder AUTO auf Sendung.' },
+  'v8hd-mv-pgm': { title: 'PGM (Program)', text: 'Das Endbild, das gerade gesendet bzw. projiziert wird, inklusive PinP, Titel und Ausblendung.' },
+  'v8hd-mv-in-*': { title: 'Eingang {1}', text: 'Livebild von HDMI INPUT {1}. Roter Rahmen = auf Sendung, grüner Rahmen = auf Preset.' },
+  'v8hd-rear': { title: 'Rückseite', text: 'Schematische Ansicht der Anschlüsse: acht HDMI-Eingänge, drei HDMI-Ausgänge, Audio und USB.' },
+  'v8hd-hdmi-in-*': { title: 'HDMI INPUT {1}', text: 'Eingang für Kamera, Laptop oder Player. Das Bild liegt auf den Kreuzschienen-Tasten {1}.' },
+  'v8hd-hdmi-out-1': { title: 'HDMI OUTPUT 1', text: 'Ausgang, ab Werk mit dem Program-Bild. Hier kommen Beamer, Stream-Encoder oder Recorder an.', tip: 'Ändern: MENU › VIDEO OUTPUT › OUTPUT 1 › OUTPUT ASSIGN.' },
+  'v8hd-hdmi-out-2': { title: 'HDMI OUTPUT 2', text: 'Ausgang, ab Werk mit dem Preview-Bild. Wählbar sind PROGRAM, PREVIEW, AUX oder MULTI-VIEW.' },
+  'v8hd-hdmi-out-3': { title: 'HDMI OUTPUT 3', text: 'Ausgang, ab Werk mit dem Multiview für einen Regie-Monitor. Auch das Menü erscheint hier.' },
+  'v8hd-audio-in': { title: 'AUDIO IN', text: 'Analoger Audioeingang, z. B. für die Summe eines Mischpults.' },
+  'v8hd-usb': { title: 'USB', text: 'Für einen USB-Stick: Standbilder laden und Einstellungen sichern.' },
+  'v8hd-phones': { title: 'PHONES', text: 'Kopfhörerausgang zum Abhören des Tons; die Lautstärke regelt der PHONES-Regler an der Seite.' }
+};

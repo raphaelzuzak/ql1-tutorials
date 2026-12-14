@@ -144,6 +144,19 @@ export const DEVICES = [
     keywords: ['atem', 'atem mini', 'blackmagic', 'videoregie', 'bildmischer', 'video switcher', 'mischer', 'program', 'preview', 'stream', 'livestream']
   },
   {
+    id: 'roland-v8hd',
+    label: 'V-8HD',
+    title: 'Roland V-8HD – Interactive Tutorials',
+    subtitle: 'Videoregie · 8 HDMI-Eingänge, PGM/PST, PinP, DSK, Multiview',
+    hashes: ['v-8hd', 'v8hd', 'roland-v8hd'],
+    linkHash: 'v-8hd',
+    module: './roland/v-8hd/device.js',
+    category: 'video',
+    subcategory: 'regien',
+    manufacturer: 'Roland',
+    keywords: ['roland', 'v-8hd', 'v8hd', 'v8', 'videomischer', 'bildmischer', 'videoregie', 'switcher', 'pinp', 'dsk', 'multiview']
+  },
+  {
     id: 'pixelhue',
     label: 'PixelHue',
     title: 'PixelHue – Interactive Tutorials',

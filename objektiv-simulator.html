@@ -152,6 +152,8 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
 #ap{cursor:zoom-in;touch-action:none}
 .lupe{position:absolute;width:260px;height:260px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:20;
   border:2px solid var(--ink);background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.28)}
+/* Touch: Lupe als Overlay direkt unter <body>, damit kein Panel und kein Scrollbereich den Kreis abschneidet */
+.lupe.lupe-fixed{position:fixed;z-index:1000}
 .lupe svg{position:absolute!important;right:auto!important;bottom:auto!important;max-width:none}
 .lupe .lz{position:absolute;right:50%;bottom:10px;transform:translateX(50%);font-size:11px;font-weight:600;color:var(--muted);background:var(--panel);padding:1px 6px;border-radius:8px}
 .sub{font-size:13.5px;font-weight:600;color:var(--ink);margin:2px 0 2px}
@@ -640,12 +642,11 @@ function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$('ap'),box=$('apbox'),
   L.setAttribute('width',900*sc);L.setAttribute('height',310*sc);L.style.width=900*sc+'px';L.style.height=310*sc+'px';L.style.left=(D/2-v.x*sc)+'px';L.style.top=(D/2-v.y*sc)+'px';
   const br=box.getBoundingClientRect();
   if(lupeTouch){
-    // Touch: Lupe links oberhalb des Fingers, damit der Finger sie nicht verdeckt; im sichtbaren Bereich halten.
-    const gap=LUPE_TOUCH_GAP,ar=ap.getBoundingClientRect();
-    // Begrenzung auf den sichtbaren Teil der Zeichenfläche, sonst (Lupe grösser als die Fläche) auf den sichtbaren Bereich.
-    const vL=Math.max(0,ar.left),vR=Math.min(innerWidth,ar.right),vT=Math.max(0,ar.top),vB=Math.min(innerHeight,ar.bottom);
-    const fitX=vR-vL>=D,fitY=vB-vT>=D;
-    const minX=fitX?vL:0,maxX=(fitX?vR:innerWidth)-D,minY=fitY?vT:0,maxY=(fitY?vB:innerHeight)-D;
+    // Touch: Lupe links oberhalb des Fingers, damit der Finger sie nicht verdeckt; nur auf den sichtbaren Bereich (Viewport) begrenzen,
+    // sie darf über benachbarte Panels ragen. Overlay unter <body> mit position:fixed, damit nichts den Kreis abschneidet.
+    if(lu.parentElement!==document.body)document.body.appendChild(lu);lu.classList.add('lupe-fixed');
+    const gap=LUPE_TOUCH_GAP;
+    const minX=0,maxX=innerWidth-D,minY=0,maxY=innerHeight-D;
     const fx=lupePos[0],fy=lupePos[1],cl=(v,a,b)=>b>=a?Math.min(Math.max(v,a),b):a;
     // Kandidaten in Vorzugsreihenfolge: links oberhalb, oberhalb, links, rechts oberhalb, unterhalb, rechts, links unterhalb, rechts unterhalb.
     const cand=[[fx-gap-D,fy-gap-D],[fx-D/2,fy-gap-D],[fx-gap-D,fy-D/2],[fx+gap,fy-gap-D],[fx-D/2,fy+gap],[fx+gap,fy-D/2],[fx-gap-D,fy+gap],[fx+gap,fy+gap]];
@@ -656,16 +657,16 @@ function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$('ap'),box=$('apbox'),
         if(d>=gap-0.5)return {p:[x,y],d,ok:true};
         if(d>bestD){bestD=d;best=[x,y]}}
       return {p:best,d:bestD,ok:false}};
-    // Zuerst innerhalb der sichtbaren Zeichenfläche (wo die Lupe dort Platz hat), sonst bzw. wenn der Finger die Lupe dort verdecken würde, im sichtbaren Bereich.
-    let res=pick(minX,maxX,minY,maxY);
-    if(!res.ok){const alt=pick(0,innerWidth-D,0,innerHeight-D);if(alt.d>res.d)res=alt}
-    const [lx,ly]=res.p;
-    lu.style.left=(lx-br.left)+'px';lu.style.top=(ly-br.top)+'px';return}
+    const [lx,ly]=pick(minX,maxX,minY,maxY).p;
+    lu.style.left=lx+'px';lu.style.top=ly+'px';return}
+  // Maus: unverändert, Lupe zentriert am Zeiger innerhalb der Zeichenfläche.
+  if(lu.parentElement!==box){box.appendChild(lu);lu.classList.remove('lupe-fixed')}
   lu.style.left=(lupePos[0]-br.left-D/2)+'px';lu.style.top=(lupePos[1]-br.top-D/2)+'px'}
 (()=>{const ap=$('ap'),lu=$('lupe');
   const show=e=>{lupePos=[e.clientX,e.clientY];lupeTouch=e.pointerType==='touch';if(!lupeOn){lupeOn=true;lu.hidden=false;lupeRefresh()}else lupeMove()};
   ap.addEventListener('pointermove',show);ap.addEventListener('pointerdown',show);
-  const hide=()=>{lupeOn=false;lu.hidden=true};ap.addEventListener('pointerleave',hide);ap.addEventListener('pointercancel',hide);ap.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hide()})})();
+  const hide=()=>{lupeOn=false;lu.hidden=true;if(lu.parentElement!==$('apbox')){$('apbox').appendChild(lu);lu.classList.remove('lupe-fixed')}};
+  addEventListener('scroll',()=>{if(lupeOn&&lupeTouch)lupeMove()},{passive:true,capture:true});ap.addEventListener('pointerleave',hide);ap.addEventListener('pointercancel',hide);ap.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hide()})})();
 
 /* ---------- Blende und Schärfentiefe (schematisch) ---------- */
 function drawAp(S,f,k,s){

@@ -1,0 +1,37 @@
+/*
+ * objektiv-simulator/embed.css – Einbettung der Seite objektiv-simulator.html.
+ * Gilt nur für Container mit der Klasse .device-embed (gesetzt von device.js).
+ * Die Seite füllt den Gerätebereich ohne Skalierung durch den App-Zoom,
+ * damit sie nicht doppelt gezoomt wird; Zoomen übernimmt die Seite selbst.
+ */
+
+.view-container.device-view.device-embed { padding: 0; }
+
+.device-embed .device-viewport {
+  flex: 1 1 auto;
+  align-self: stretch;
+  margin: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.device-embed .device-console {
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+}
+
+.device-embed__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  touch-action: auto;
+}
+
+/* Kein Tutorial-Chat und keine App-Zoom-Leiste für die eingebettete Seite. */
+body:has(.device-embed:not([hidden])) .device-panel,
+body:has(.device-embed:not([hidden])) .zoom-bar,
+body:has(.device-embed:not([hidden])) .zoom-overview {
+  display: none !important;
+}

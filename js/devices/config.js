@@ -320,6 +320,18 @@ export const DEVICES = [
     subcategory: 'screens',
     manufacturer: 'generisch',
     keywords: ['monitor', 'screen', 'bildschirm', 'display', 'osd', 'kalibrieren', 'farbtemperatur', 'gamma']
+  },
+  {
+    id: 'objektiv-simulator',
+    label: 'Objektiv-Simulator',
+    title: 'Objektiv-Simulator – Kameratechnik',
+    subtitle: 'Software · Brennweite, Blende, Fokus, Schärfentiefe und Belichtung',
+    hashes: ['objektiv-simulator'],
+    linkHash: 'objektiv-simulator',
+    module: './software/objektiv-simulator/device.js',
+    category: 'video',
+    subcategory: 'software',
+    keywords: ['objektiv', 'objektiv-simulator', 'kamera', 'kameratechnik', 'blende', 'brennweite', 'fokus', 'schärfentiefe', 'schaerfentiefe', 'camera', 'lens', 'simulator', 'belichtung', 'iso']
   }
 ];
 

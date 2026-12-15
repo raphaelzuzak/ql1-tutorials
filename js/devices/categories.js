@@ -30,7 +30,8 @@ export const CATEGORIES = [
     subcategories: [
       { id: 'regien', label: 'Regien' },
       { id: 'beamer', label: 'Beamer' },
-      { id: 'screens', label: 'Screens' }
+      { id: 'screens', label: 'Screens' },
+      { id: 'software', label: 'Software' }
     ]
   }
 ];

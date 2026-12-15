@@ -149,7 +149,7 @@ figure{margin:0;min-width:0}
 figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
 .svgbox svg{width:100%;height:auto;display:block}
 .svgbox{position:relative}
-#ap{cursor:zoom-in;touch-action:none}
+#ap,#ray,#dof{cursor:zoom-in;touch-action:none}
 .lupe{position:absolute;width:260px;height:260px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:20;
   border:2px solid var(--ink);background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.28)}
 /* Touch: Lupe als Overlay direkt unter <body>, damit kein Panel und kein Scrollbereich den Kreis abschneidet */
@@ -184,6 +184,33 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
 .mid>.rayp,.mid>.dofp{width:100%}
 .mid>.rayp .svgbox svg,.mid>.dofp .svgbox svg{width:100%;height:auto}
 .right>:only-child{grid-column:1/-1}
+
+/* Teilansichten und Vergleich (Ergänzung) */
+.cmp-toggle{min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);font:600 14px var(--font-body);cursor:pointer;touch-action:manipulation;margin-left:auto}
+.cmp-toggle[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.cmp-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cmp-picks{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.cmp-picks[hidden],.compare[hidden],.cmp-slot[hidden]{display:none!important}
+.cmp-pick{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.cmp-pick select{min-height:40px;max-width:60vw;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px var(--font-body)}
+.compare{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.cmp-slot{display:flex;flex-direction:column;gap:12px;min-width:0}
+.cmp-slot>*{width:100%;min-width:0}
+.cmp-slot .readouts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rayp>.raypart,.rayp>.blpart{display:flex;flex-direction:column}
+@media (max-width:639px) and (orientation:portrait){.compare{grid-template-columns:minmax(0,1fr)}.cmp-toggle{margin-left:0}}
+/* Vergleich: Regler 1/3, die zwei Ansichten 2/3 (Querformat Handy und Desktop) */
+@media (orientation:landscape), (min-width:880px){
+  .app[data-compare="on"]{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .app[data-compare="on"] .right{grid-column:auto;grid-template-columns:minmax(0,1fr)}
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1199px){
+  .cmp-toggle{min-height:38px}
+}
+@media (min-width:1200px) and (min-height:860px){
+  .app[data-compare="on"] .views{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+  .app[data-compare="on"] .right{display:grid}
+}
 
 /* Regler-Panel: die 3 Regler zusammen, scrollbar wenn der Platz nicht reicht */
 .slider-panel{display:flex;flex-direction:column;gap:10px;flex:none}
@@ -225,11 +252,20 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
           <span class="vs-label" id="viewswitch-label">Ansicht</span>
           <div class="view-tabs" role="group" aria-labelledby="viewswitch-label">
             <button type="button" data-view-btn="cam" aria-pressed="true">Kamerabild</button>
+            <button type="button" data-view-btn="bild" aria-pressed="false">Kamerabild ohne Messwerte</button>
+            <button type="button" data-view-btn="messwerte" aria-pressed="false">Messwerte</button>
             <button type="button" data-view-btn="brennweite" aria-pressed="false">Brennweiten-Simulation</button>
             <button type="button" data-view-btn="uebersicht" aria-pressed="false">Übersicht</button>
             <button type="button" data-view-btn="strahlengang" aria-pressed="false">Strahlengang</button>
+            <button type="button" data-view-btn="bildwinkel" aria-pressed="false">Bildwinkel</button>
+            <button type="button" data-view-btn="blende" aria-pressed="false">Blende &amp; Schärfentiefe</button>
             <button type="button" data-view-btn="schaerfentiefe" aria-pressed="false">Schärfentiefe</button>
           </div>
+          <button type="button" class="cmp-toggle" id="cmp-toggle" aria-pressed="false">Vergleich</button>
+        </div>
+        <div class="cmp-picks" id="cmp-picks" hidden>
+          <label class="cmp-pick">A <select id="cmp-a" aria-label="Ansicht A im Vergleich"></select></label>
+          <label class="cmp-pick">B <select id="cmp-b" aria-label="Ansicht B im Vergleich"></select></label>
         </div>
 
   <main class="app" data-sim-view="cam">
@@ -286,6 +322,7 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
     </section>
 
     <div class="views">
+    <div class="compare" id="compare" hidden><div class="cmp-slot" id="cmp-slot-a" aria-label="Ansicht A"></div><div class="cmp-slot" id="cmp-slot-b" aria-label="Ansicht B"></div></div>
     <section class="mid">
       <div class="cam" data-view="cam"><canvas id="cam" aria-label="Kamerabild mit Bildausschnitt und Schärfentiefe"></canvas></div>
       <div class="readouts" data-view="cam">
@@ -315,14 +352,18 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
     <section class="right">
       <figure class="panel rayp">
         <h2>Strahlengang (Draufsicht)</h2>
-        <div class="sub">Bildwinkel <span>massstäblich, Motiv weit entfernt</span></div>
-        <div class="svgbox"><svg id="ray" viewBox="0 0 900 315" role="img" aria-label="Strahlengang mit Linse, Brennweite, Sensor und Bildwinkel"></svg></div>
+        <div class="raypart" id="raypart">
+        <div class="sub">Bildwinkel <span>massstäblich, Motiv weit entfernt · Lupe: mit der Maus darüberfahren</span></div>
+        <div class="svgbox" id="raybox"><div class="lupe" id="lupe-ray" hidden><svg id="lupesvg-ray" viewBox="0 0 900 315" aria-hidden="true"></svg><span class="lz">Lupe 3×</span></div><svg id="ray" viewBox="0 0 900 315" role="img" aria-label="Strahlengang mit Linse, Brennweite, Sensor und Bildwinkel"></svg></div>
+        </div>
+        <div class="blpart" id="blpart">
         <div class="sub">Blende und Schärfentiefe <span>schematisch, Distanzen relativ zur Fokusdistanz, Bildseite vergrössert · Lupe: mit der Maus darüberfahren</span></div>
         <div class="svgbox" id="apbox"><div class="lupe" id="lupe" hidden><svg id="lupesvg" viewBox="0 0 900 310" aria-hidden="true"></svg><span class="lz">Lupe 3×</span></div><svg id="ap" viewBox="0 0 900 310" role="img" aria-label="Lichtkegel von vorderer Grenze, Fokuspunkt und hinterer Grenze durch die Blende auf den Sensor"></svg></div>
+        </div>
       </figure>
       <figure class="panel dofp">
         <h2>Schärfentiefe</h2>
-        <div class="svgbox"><svg id="dof" viewBox="0 0 900 310" role="img" aria-label="Unschärfe in Abhängigkeit der Distanz mit markierter Schärfentiefe"></svg></div>
+        <div class="svgbox" id="dofbox"><div class="lupe" id="lupe-dof" hidden><svg id="lupesvg-dof" viewBox="0 0 900 310" aria-hidden="true"></svg><span class="lz">Lupe 3×</span></div><svg id="dof" viewBox="0 0 900 310" role="img" aria-label="Unschärfe in Abhängigkeit der Distanz mit markierter Schärfentiefe"></svg></div>
         <figcaption>Kurve: Unschärfe eines Objekts je nach Distanz. Unter der gestrichelten Linie wirkt es scharf. Der grüne Bereich ist die Schärfentiefe. Distanzachse logarithmisch.</figcaption>
       </figure>
     </section>
@@ -631,15 +672,17 @@ function drawRay(S,f,k){
   let L=1;for(const n of[1,2,5,10,20,50,100])if(n*ks<=130)L=n;
   o+=`<line x1="12" y1="${H-14}" x2="${12+L*ks}" y2="${H-14}" stroke="var(--ink)" stroke-width="2.5"/><line x1="12" y1="${H-20}" x2="12" y2="${H-8}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${12+L*ks}" y1="${H-20}" x2="${12+L*ks}" y2="${H-8}" stroke="var(--ink)" stroke-width="1.5"/>`;
   o+=`<text x="${18+L*ks}" y="${H-9}" font-size="14" fill="var(--muted)" font-family="var(--font-mono)">${L} mm</text>`;
-  $('ray').innerHTML=o;
+  $('ray').innerHTML=o;lupeRefresh();
 }
 
-/* ---------- Lupe für «Blende und Schärfentiefe» ---------- */
-const LZ=3;let lupeOn=false,lupePos=null,lupeTouch=false;const LUPE_TOUCH_GAP=24;
-function lupeRefresh(){if(!lupeOn)return;const L=$('lupesvg');L.innerHTML=$('ap').innerHTML.replace(/id="([^"]+)"/g,'id="L-$1"').replace(/url\(#([^)]+)\)/g,'url(#L-$1)');lupeMove()}
-function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$('ap'),box=$('apbox'),lu=$('lupe'),L=$('lupesvg');const m=ap.getScreenCTM();if(!m)return;
+/* ---------- Lupen für «Blende und Schärfentiefe», «Bildwinkel» und die Schärfentiefe-Kurve (gleiche Bedienung) ---------- */
+const LZ=3,LUPE_TOUCH_GAP=24;const LUPES=[];
+function lupeRefresh(){LUPES.forEach(l=>l.refresh())}
+function makeLupe(svgId,boxId,lupeId,lensId){const $=id=>document.getElementById(id);let lupeOn=false,lupePos=null,lupeTouch=false;
+function lupeRefresh(){if(!lupeOn)return;const L=$(lensId);L.innerHTML=$(svgId).innerHTML.replace(/id="([^"]+)"/g,'id="'+lensId+'-$1"').replace(/url\(#([^)]+)\)/g,'url(#'+lensId+'-$1)');lupeMove()}
+function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$(svgId),box=$(boxId),lu=$(lupeId),L=$(lensId);const m=ap.getScreenCTM();if(!m)return;
   const pt=ap.createSVGPoint();pt.x=lupePos[0];pt.y=lupePos[1];const v=pt.matrixTransform(m.inverse());const sc=m.a*LZ,D=lu.offsetWidth||260;
-  L.setAttribute('width',900*sc);L.setAttribute('height',310*sc);L.style.width=900*sc+'px';L.style.height=310*sc+'px';L.style.left=(D/2-v.x*sc)+'px';L.style.top=(D/2-v.y*sc)+'px';
+  const vb=ap.viewBox.baseVal;L.setAttribute('width',vb.width*sc);L.setAttribute('height',vb.height*sc);L.style.width=vb.width*sc+'px';L.style.height=vb.height*sc+'px';L.style.left=(D/2-v.x*sc)+'px';L.style.top=(D/2-v.y*sc)+'px';
   const br=box.getBoundingClientRect();
   if(lupeTouch){
     // Touch: Lupe links oberhalb des Fingers, damit der Finger sie nicht verdeckt; nur auf den sichtbaren Bereich (Viewport) begrenzen,
@@ -662,11 +705,15 @@ function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$('ap'),box=$('apbox'),
   // Maus: unverändert, Lupe zentriert am Zeiger innerhalb der Zeichenfläche.
   if(lu.parentElement!==box){box.appendChild(lu);lu.classList.remove('lupe-fixed')}
   lu.style.left=(lupePos[0]-br.left-D/2)+'px';lu.style.top=(lupePos[1]-br.top-D/2)+'px'}
-(()=>{const ap=$('ap'),lu=$('lupe');
+(()=>{const ap=$(svgId),lu=$(lupeId);
   const show=e=>{lupePos=[e.clientX,e.clientY];lupeTouch=e.pointerType==='touch';if(!lupeOn){lupeOn=true;lu.hidden=false;lupeRefresh()}else lupeMove()};
   ap.addEventListener('pointermove',show);ap.addEventListener('pointerdown',show);
-  const hide=()=>{lupeOn=false;lu.hidden=true;if(lu.parentElement!==$('apbox')){$('apbox').appendChild(lu);lu.classList.remove('lupe-fixed')}};
+  const hide=()=>{lupeOn=false;lu.hidden=true;if(lu.parentElement!==$(boxId)){$(boxId).appendChild(lu);lu.classList.remove('lupe-fixed')}};
   addEventListener('scroll',()=>{if(lupeOn&&lupeTouch)lupeMove()},{passive:true,capture:true});ap.addEventListener('pointerleave',hide);ap.addEventListener('pointercancel',hide);ap.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hide()})})();
+LUPES.push({refresh:lupeRefresh});}
+makeLupe('ap','apbox','lupe','lupesvg');
+makeLupe('ray','raybox','lupe-ray','lupesvg-ray');
+makeLupe('dof','dofbox','lupe-dof','lupesvg-dof');
 
 /* ---------- Blende und Schärfentiefe (schematisch) ---------- */
 function drawAp(S,f,k,s){
@@ -772,7 +819,7 @@ function drawDof(S,f,k,s){
   for(const ob of (st.fb&&st.star?[...OBJ,{t:'Siemensstern',a:4000,row:1}]:OBJ)){const y=B+52+ob.row*24;
     if(ob.b){const a=X(ob.a),b=X(ob.b);o+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="var(--lens)" stroke-width="3"/><text x="${(a+b)/2}" y="${y+16}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ob.t}</text>`}
     else{const x=X(ob.a);o+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--lens)"/><text x="${Math.min(x,Xi-22)}" y="${y+16}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ob.t}</text>`}}
-  $('dof').innerHTML=o;
+  $('dof').innerHTML=o;lupeRefresh();
 }
 
 /* ---------- Canvas ---------- */
@@ -921,26 +968,87 @@ new ResizeObserver(()=>sizeCanvases()).observe(ovC);
 update();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildOv();draw()});
 
-/* ---------- Ansichtswahl oben (Ergänzung): wählt die Hauptansicht, Standard Kamerabild; Strahlengang/Schärfentiefe werden dafür in die Mitte verschoben ---------- */
+/* ---------- Ansichtswahl oben (Ergänzung): wählt die Hauptansicht, Standard Kamerabild; Strahlengang/Schärfentiefe werden dafür in die Mitte verschoben.
+   Teilansichten: «Kamerabild ohne Messwerte», «Messwerte», «Bildwinkel», «Blende & Schärfentiefe». Modus «Vergleich»: zwei Ansichten nebeneinander. ---------- */
 (function(){
   const appEl=document.querySelector('.app'),btns=[...document.querySelectorAll('[data-view-btn]')],panels=[...document.querySelectorAll('[data-view]')];
   const midrow=document.querySelector('.midrow');
   const mid=document.querySelector('.mid'),right=document.querySelector('.right'),rayp=document.querySelector('.rayp'),dofp=document.querySelector('.dofp');
+  const cam=document.querySelector('.cam'),readouts=document.querySelector('.readouts'),cat=document.querySelector('.cat'),ovp=document.querySelector('.ovp');
+  const raypart=$('raypart'),blpart=$('blpart'),rayTitle=rayp.querySelector('h2');
+  const cmp=$('compare'),slotA=$('cmp-slot-a'),slotB=$('cmp-slot-b'),toggle=$('cmp-toggle'),picks=$('cmp-picks'),selA=$('cmp-a'),selB=$('cmp-b'),tabs=document.querySelector('.view-tabs');
+  // Welche Bausteine eine Ansicht zeigt
+  const VIEWS={
+    cam:['cam','readouts'],bild:['cam'],messwerte:['readouts'],brennweite:['brennweite'],uebersicht:['uebersicht'],
+    strahlengang:['bildwinkel','blende'],bildwinkel:['bildwinkel'],blende:['blende'],schaerfentiefe:['schaerfentiefe']};
+  const LABEL={cam:'Kamerabild + Messwerte',bild:'Kamerabild',messwerte:'Messwerte',brennweite:'Brennweiten-Simulation',uebersicht:'Übersicht',strahlengang:'Strahlengang',bildwinkel:'Bildwinkel',blende:'Blende & Schärfentiefe',schaerfentiefe:'Schärfentiefe'};
+  const CMP_ORDER=['cam','bild','messwerte','brennweite','uebersicht','strahlengang','bildwinkel','blende','schaerfentiefe'];
+  let single='cam',compareOn=false,cmpA='cam',cmpB='brennweite';
+  for(const sel of [selA,selB])for(const k of CMP_ORDER){const o=document.createElement('option');o.value=k;o.textContent=LABEL[k];sel.append(o)}
+  const overlaps=(x,y)=>VIEWS[x].some(c=>VIEWS[y].includes(c));
+  function restore(){
+    // Alles zurück an den ursprünglichen Platz
+    mid.append(cam,readouts,midrow);midrow.append(cat,ovp);rayp.append(rayTitle,raypart,blpart);right.append(rayp,dofp);
+    [cam,readouts,cat,ovp,rayp,dofp,raypart,blpart,rayTitle,mid,right,midrow].forEach(e=>{e.hidden=false});
+  }
   function setView(v){
+    single=v;restore();
     appEl.dataset.simView=v;
-    panels.forEach(p=>{p.hidden=p.dataset.view!==v});
-    // Beide Diagramme zurück in die untere Reihe (Reihenfolge Strahlengang, Schärfentiefe), das gewählte dann als Hauptansicht in die Mitte.
-    right.append(rayp,dofp);
-    if(v==='strahlengang')mid.append(rayp);else if(v==='schaerfentiefe')mid.append(dofp);
-    midrow.hidden=![...midrow.querySelectorAll('[data-view]')].some(p=>!p.hidden);
+    const has=c=>VIEWS[v].includes(c);
+    panels.forEach(p=>{p.hidden=!has(p.classList.contains('readouts')?'readouts':p.dataset.view)});
+    // Teilansichten des Strahlengangs
+    // Unterhalb bleibt der Strahlengang immer ganz sichtbar; nur als Hauptansicht wird ggf. ein Teil ausgeblendet.
+    const promoted=has('bildwinkel')||has('blende');
+    raypart.hidden=promoted&&!has('bildwinkel');blpart.hidden=promoted&&!has('blende');rayTitle.hidden=v==='blende';
+    // Strahlengang/Teile bzw. Schärfentiefe als Hauptansicht in die Mitte.
+    if(has('bildwinkel')||has('blende'))mid.append(rayp);else if(v==='schaerfentiefe')mid.append(dofp);
+    midrow.hidden=![...midrow.children].some(p=>!p.hidden);
     btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewBtn===v)));
-    // Eingeblendete Canvas hatten versteckt die Grösse 0: neu vermessen und zeichnen.
     requestAnimationFrame(()=>{sizeCanvases()});
+  }
+  function fillSlot(slot,v){
+    const has=c=>VIEWS[v].includes(c);
+    if(has('cam'))slot.append(cam);if(has('readouts'))slot.append(readouts);
+    if(has('brennweite'))slot.append(cat);if(has('uebersicht'))slot.append(ovp);
+    if(v==='strahlengang')slot.append(rayp);
+    else if(v==='bildwinkel'||v==='blende'){const w=document.createElement('div');w.className='panel rayp cmp-part';slot.append(w);if(v==='bildwinkel')w.append(raypart);else w.append(blpart)}
+    if(has('schaerfentiefe'))slot.append(dofp);
+  }
+  function renderCompare(){
+    restore();
+    [...slotA.children,...slotB.children].forEach(e=>{if(e.classList.contains('cmp-part'))e.remove()});
+    appEl.dataset.simView='vergleich';
+    selA.value=cmpA;selB.value=cmpB;
+    // Gleiche bzw. überschneidende Ansichten nicht doppelt anbieten
+    for(const [sel,own,other] of [[selA,cmpA,cmpB],[selB,cmpB,cmpA]])[...sel.options].forEach(o=>{o.disabled=o.value!==own&&overlaps(o.value,other)});
+    fillSlot(slotA,cmpA);fillSlot(slotB,cmpB);
+    // Übrige Bausteine ausblenden, damit nichts doppelt erscheint
+    const shown=new Set([...VIEWS[cmpA],...VIEWS[cmpB]]);
+    [cam,readouts,cat,ovp,dofp,raypart,blpart].forEach(e=>{e.hidden=false});
+    cam.hidden=!shown.has('cam');readouts.hidden=!shown.has('readouts');cat.hidden=!shown.has('brennweite');ovp.hidden=!shown.has('uebersicht');
+    // Unten bleiben nur Diagramme, die nicht im Vergleich gezeigt werden.
+    dofp.hidden=false;
+    raypart.hidden=false;blpart.hidden=false;if(raypart.parentElement===rayp&&rayp.parentElement===right)raypart.hidden=shown.has('bildwinkel');
+    if(blpart.parentElement===rayp&&rayp.parentElement===right)blpart.hidden=shown.has('blende');
+    if(dofp.parentElement===right)dofp.hidden=shown.has('schaerfentiefe');
+    rayp.hidden=(raypart.parentElement!==rayp||raypart.hidden)&&(blpart.parentElement!==rayp||blpart.hidden);rayTitle.hidden=raypart.parentElement===rayp&&raypart.hidden;
+    midrow.hidden=cat.hidden&&ovp.hidden;
+    mid.hidden=[...mid.children].every(e=>e.hidden||e===midrow&&midrow.hidden)||([...mid.querySelectorAll('.cam,.readouts,.cat,.ovp')].every(e=>e.hidden));
+    right.hidden=rayp.hidden&&dofp.hidden;
+    requestAnimationFrame(()=>{sizeCanvases()});
+  }
+  function setCompare(on){
+    compareOn=on;toggle.setAttribute('aria-pressed',String(on));appEl.dataset.compare=on?'on':'off';
+    picks.hidden=!on;cmp.hidden=!on;tabs.hidden=on;
+    if(on)renderCompare();else setView(single);
   }
   btns.forEach((b,i)=>{
     b.addEventListener('click',()=>setView(b.dataset.viewBtn));
     b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const n=btns[(i+d+btns.length)%btns.length];n.focus();setView(n.dataset.viewBtn)});
   });
+  toggle.addEventListener('click',()=>setCompare(!compareOn));
+  selA.addEventListener('change',()=>{if(!overlaps(selA.value,cmpB))cmpA=selA.value;renderCompare()});
+  selB.addEventListener('change',()=>{if(!overlaps(selB.value,cmpA))cmpB=selB.value;renderCompare()});
   setView('cam');
 })();
 

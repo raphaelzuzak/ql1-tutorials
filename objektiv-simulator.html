@@ -178,6 +178,10 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
 .view-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .view-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-view][hidden]{display:none!important}
+/* Strahlengang/Schärfentiefe als Hauptansicht: in der Mitte, gross; bleibt nur ein Diagramm unten, nimmt es die ganze Breite ein */
+.mid>.rayp,.mid>.dofp{width:100%}
+.mid>.rayp .svgbox svg,.mid>.dofp .svgbox svg{width:100%;height:auto}
+.right>:only-child{grid-column:1/-1}
 
 /* Regler-Panel: die 3 Regler zusammen, scrollbar wenn der Platz nicht reicht */
 .slider-panel{display:flex;flex-direction:column;gap:10px;flex:none}
@@ -221,6 +225,8 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
             <button type="button" data-view-btn="cam" aria-pressed="true">Kamerabild</button>
             <button type="button" data-view-btn="brennweite" aria-pressed="false">Brennweiten-Simulation</button>
             <button type="button" data-view-btn="uebersicht" aria-pressed="false">Übersicht</button>
+            <button type="button" data-view-btn="strahlengang" aria-pressed="false">Strahlengang</button>
+            <button type="button" data-view-btn="schaerfentiefe" aria-pressed="false">Schärfentiefe</button>
           </div>
         </div>
 
@@ -914,13 +920,17 @@ new ResizeObserver(()=>sizeCanvases()).observe(ovC);
 update();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildOv();draw()});
 
-/* ---------- Ansichtswahl oben (Ergänzung): wählt die Hauptansicht, Standard Kamerabild ---------- */
+/* ---------- Ansichtswahl oben (Ergänzung): wählt die Hauptansicht, Standard Kamerabild; Strahlengang/Schärfentiefe werden dafür in die Mitte verschoben ---------- */
 (function(){
   const appEl=document.querySelector('.app'),btns=[...document.querySelectorAll('[data-view-btn]')],panels=[...document.querySelectorAll('[data-view]')];
   const midrow=document.querySelector('.midrow');
+  const mid=document.querySelector('.mid'),right=document.querySelector('.right'),rayp=document.querySelector('.rayp'),dofp=document.querySelector('.dofp');
   function setView(v){
     appEl.dataset.simView=v;
     panels.forEach(p=>{p.hidden=p.dataset.view!==v});
+    // Beide Diagramme zurück in die untere Reihe (Reihenfolge Strahlengang, Schärfentiefe), das gewählte dann als Hauptansicht in die Mitte.
+    right.append(rayp,dofp);
+    if(v==='strahlengang')mid.append(rayp);else if(v==='schaerfentiefe')mid.append(dofp);
     midrow.hidden=![...midrow.querySelectorAll('[data-view]')].some(p=>!p.hidden);
     btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewBtn===v)));
     // Eingeblendete Canvas hatten versteckt die Grösse 0: neu vermessen und zeichnen.

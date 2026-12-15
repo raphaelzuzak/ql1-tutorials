@@ -122,6 +122,7 @@ input[type=range].kbd{outline:2px solid var(--accent);outline-offset:3px}
 .cam canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 @media (max-width:560px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro[hidden]{display:none!important}
 .ro{background:var(--panel);padding:8px 12px;min-width:0}
 .ro .l{font-family:var(--font-display);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .ro .v{font-family:var(--font-mono);font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
@@ -296,6 +297,9 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
   .mid>.readouts,.cmp-slot>.readouts{align-content:stretch;grid-auto-rows:minmax(min-content,1fr)}
   .cmp-slot>.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.amsel{min-height:36px;max-width:100%;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px var(--font-body)}
+.ampanel{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.amnote{font-size:12.5px;line-height:1.35;color:var(--muted)}
 /* Strahlengang mit beiden Diagrammen: bei breiter, niedriger Fläche nebeneinander statt übereinander (jedes Diagramm behält so mehr Höhe) */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1199px){
   .mid>.rayp:has(>.raypart:not([hidden])):has(>.blpart:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:2px var(--ls-gap)}
@@ -361,6 +365,16 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
         <div class="ticks"><span>0.5 m</span><span>5</span><span>50</span><span>500 m</span></div>
         <div class="chips txt" id="schips"></div>
       </div>
+      <div class="ctl amctl">
+        <label class="check"><input type="checkbox" id="amon"><span>Auflagemass anzeigen</span></label>
+        <div class="ampanel" id="ampanel" hidden>
+          <div class="ctl-head"><h2><label for="amount">Objektivanschluss</label></h2><select class="amsel" id="amount" aria-label="Objektivanschluss mit Auflagemass"></select></div>
+          <div class="ctl-head"><h2><label for="amr">Abweichung Auflagemass</label></h2><div class="fval numval"><input type="text" inputmode="decimal" id="amnum" value="0.00" aria-label="Abweichung des Auflagemasses in mm eingeben" autocomplete="off" enterkeyhint="done"><span class="unit">mm</span></div></div>
+          <input type="range" id="amr" min="-100" max="100" step="1" value="0">
+          <div class="ticks"><span>−1.00 mm · kürzer</span><span>länger · +1.00 mm</span></div>
+          <div class="amnote" id="aminfo" aria-live="polite"></div>
+        </div>
+      </div>
       </div>
       <div class="ctl">
         <h2 style="margin:0">Sensorgrösse</h2>
@@ -396,6 +410,7 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
         <div class="ro"><div class="l">KB-äquivalent</div><div class="v" id="re">–</div><div class="s">wirkt wie diese Brennweite an Vollformat</div></div>
         <div class="ro grp"><div class="l">Öffnung Ø</div><div class="v" id="ra">–</div><div class="s">Brennweite ÷ Blendenzahl</div></div>
         <div class="ro grp"><div class="l">Lichtmenge</div><div class="v" id="rl">–</div><div class="s" id="rls"></div></div>
+        <div class="ro grp" id="roaf" hidden><div class="l">Tatsächlicher Fokus</div><div class="v" id="raf">–</div><div class="s" id="rafs"></div></div>
         <div class="ro grp"><div class="l">Schärfentiefe</div><div class="v" id="rs">–</div><div class="s" id="rss"></div></div>
       </div>
       <div class="midrow">
@@ -494,10 +509,13 @@ const CHIPS=[12,24,35,50,85,135,200,400,1000];
 const KS=[1.4,2,2.8,4,5.6,8,11,16,22];
 const SCHIPS=[{t:'Publikum 3 m',s:3000},{t:'Sängerin 12 m',s:12000},{t:'Riesenrad 150 m',s:150000},{t:'Unendlich ∞',s:Infinity}];
 const ZONES=[{t:'Ultraweitwinkel',a:8,b:20,c:'--z1'},{t:'Weitwinkel',a:20,b:40,c:'--z2'},{t:'Normalbrennweite',a:40,b:65,c:'--z3'},{t:'Tele',a:65,b:300,c:'--z4'},{t:'Supertele',a:300,b:2000,c:'--z5'}];
-const st={si:6,f:85,ki:2,s:12000,fb:false,err:0,ring:0,star:true};
+const st={si:6,f:85,ki:2,s:12000,fb:false,err:0,ring:0,star:true,am:false,mount:0,adev:0};
+// Objektivanschlüsse mit Auflagemass in mm (Quelle: Übersicht Flange focal distance)
+const MOUNTS=[{t:'PL',v:52},{t:'B4',v:48},{t:'F',v:46.5},{t:'EF',v:44},{t:'RF',v:20},{t:'L',v:20},{t:'MFT',v:19.25},{t:'E',v:18}];
+const AM_MAX=1; // Bereich der Abweichung ± mm
 const FFR=()=>st.star?[3900,4100]:[11400,12600]; // Bereich Fokusring (fein)
 const TARGET=()=>st.star?4000:12000;
-const DELTA=()=>st.fb?st.err-st.ring:0; // Abweichung der Bildebene in mm (Auflagemass)
+const DELTA=()=>(st.fb?st.err-st.ring:0)+(st.am?st.adev:0); // Abweichung der Bildebene in mm (Auflagemass); positiv = Sensor weiter weg
 
 const $=id=>document.getElementById(id);
 const nf=(v,d)=>v.toLocaleString('de-CH',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -509,6 +527,8 @@ const fmtD=(mm,c)=>{if(!isFinite(mm))return'∞';const m=mm/1000;if(m>=1000)retu
 /* ---------- Optik ---------- */
 const sEff=()=>isFinite(st.s)?Math.max(st.s,1.2*st.f):Infinity;
 const bimg=(d,f)=>isFinite(d)?f*d/(d-f):f; // Bildweite
+// Tatsächliche Fokusdistanz: Sensor liegt bei Bildweite + Δ; NaN = kein reeller Fokus (hinter Unendlich)
+function actualFocus(s,f,Dl){const vs=bimg(s,f)+Dl;if(Math.abs(vs-f)<1e-9)return Infinity;return vs>f?f*vs/(vs-f):NaN}
 function coc(d,s,f,k){ // Zerstreuungskreis in mm auf dem Sensor
   if(isFinite(d)&&d<=f*1.05)return 99;
   const Dl=DELTA();if(Dl!==0){const bd=bimg(d,f),bs=bimg(s,f)+Dl;return f/k*Math.abs(bd-bs)/bd}
@@ -690,6 +710,24 @@ $('fbcheck').addEventListener('click',()=>{const S=SENSORS[st.si],e=Math.abs(st.
   if(e<=tol){fbmsg.textContent=`Abweichung ${nf(e,3)} mm: Das Auflagemass stimmt.`;fbmsg.className='fbmsg ok'}
   else{fbmsg.textContent=`Noch nicht genau: Abweichung ${nf(e,3)} mm (Ziel ≤ ${nf(tol,3)} mm).`;fbmsg.className='fbmsg bad'}});
 $('zchips').addEventListener('click',e=>{const f=e.target.dataset?.f;if(f){st.f=+f;update()}});
+/* ---------- Auflagemass (Ergänzung) ---------- */
+const amon=$('amon'),amSel=$('amount'),amR=$('amr'),amIn=$('amnum');
+amSel.innerHTML=MOUNTS.map((m,i)=>`<option value="${i}">${m.t} · ${nf(m.v,2)} mm</option>`).join('');
+function amSync(){amR.value=Math.round(st.adev*100);amIn.value=(st.adev<0?'−':'')+nf(Math.abs(st.adev),2);amSel.value=st.mount;
+  const M=MOUNTS[st.mount],af=actualFocus(sEff(),st.f,DELTA());
+  $('aminfo').textContent=st.adev===0?`${M.t}: Auflagemass ${nf(M.v,2)} mm, Sensor sitzt richtig. Tatsächlicher Fokus = eingestellte Fokusdistanz.`
+   :`Auflagemass ${nf(M.v+st.adev,2)} mm statt ${nf(M.v,2)} mm. `+(isNaN(af)?'Der Sensor liegt so nah, dass die Strahlen ihn vor dem Treffpunkt erreichen: kein Motiv wird ganz scharf, auch Unendlich nicht.':`Eingestellt ${fmtD(sEff(),1)}, tatsächlich scharf ist ${fmtD(af,1)}. `+(st.adev>0?'Der Sensor liegt zu weit weg, die Strahlen treffen sich vor dem Sensor.':'Der Sensor liegt zu nah, die Strahlen treffen sich erst hinter dem Sensor.'))}
+amon.addEventListener('change',()=>{st.am=amon.checked;$('ampanel').hidden=!st.am;amSync();update()});
+amSel.addEventListener('change',()=>{st.mount=+amSel.value;amSync();update()});
+amR.addEventListener('input',()=>{st.adev=+amR.value/100;amSync();update('am')});
+function commitAm(){let t=amIn.value.trim().replace(/\s+/g,'').replace('−','-').replace(',','.').replace(/mm$/,'');
+  if(!/^-?(\d*\.?\d+|\d+\.)$/.test(t)){amSync();return}
+  const v=parseFloat(t);if(!isFinite(v)){amSync();return}
+  st.adev=Math.round(Math.min(AM_MAX,Math.max(-AM_MAX,v))*100)/100;amSync();update()}
+amIn.addEventListener('change',commitAm);amIn.addEventListener('blur',commitAm);
+amIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();commitAm();amIn.select()}if(e.key==='Escape'){amSync();amIn.blur()}});
+amIn.addEventListener('focus',()=>amIn.select());
+
 function setSensor(i){if(i===st.si)return;const old=SENSORS[st.si];
   if($('keep').checked){let f=st.f*SENSORS[i].d/old.d;f=Math.min(FMAX,Math.max(FMIN,f));st.f=f<10?Math.round(f*10)/10:Math.round(f)}
   st.si=i;update()}
@@ -735,8 +773,42 @@ function drawRay(S,f,k){
   o+=`<text x="${W-4}" y="${ay+hs+22}" text-anchor="end" font-size="15" fill="var(--ink)" font-family="var(--font-body)">Sensor ${nf(S.w,1)} mm</text>`;
   o+=`<text x="6" y="18" font-size="14" fill="var(--muted)" font-family="var(--font-body)">← zum Motiv</text>`;
   let L=1;for(const n of[1,2,5,10,20,50,100])if(n*ks<=130)L=n;
-  o+=`<line x1="12" y1="${H-14}" x2="${12+L*ks}" y2="${H-14}" stroke="var(--ink)" stroke-width="2.5"/><line x1="12" y1="${H-20}" x2="12" y2="${H-8}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${12+L*ks}" y1="${H-20}" x2="${12+L*ks}" y2="${H-8}" stroke="var(--ink)" stroke-width="1.5"/>`;
-  o+=`<text x="${18+L*ks}" y="${H-9}" font-size="14" fill="var(--muted)" font-family="var(--font-mono)">${L} mm</text>`;
+  const ysc=st.am?H-70:H-14;
+  o+=`<line x1="12" y1="${ysc}" x2="${12+L*ks}" y2="${ysc}" stroke="var(--ink)" stroke-width="2.5"/><line x1="12" y1="${ysc-6}" x2="12" y2="${ysc+6}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${12+L*ks}" y1="${ysc-6}" x2="${12+L*ks}" y2="${ysc+6}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  o+=`<text x="${18+L*ks}" y="${ysc+5}" font-size="14" fill="var(--muted)" font-family="var(--font-mono)">${L} mm</text>`;
+  if(st.am){
+    // Auflagemass: Auflageebene (Objektivanschluss) bis Sensorebene, Strahlen vom Unendlichen treffen sich im Brennpunkt.
+    const Dl=DELTA(),Fa='font-family="var(--font-body)"',Fm='font-family="var(--font-mono)"';
+    const xse=xs+Dl*ks,xm=xse-MOUNTS[st.mount].v*ks,col=Dl!==0?'var(--accent)':'var(--ink)';
+    const rh=ry*0.8,yt=ay-hs-34,yb=H-40,yd=yb;
+    o+=`<rect x="0" y="${H-58}" width="${W}" height="58" fill="var(--panel)"/>`;
+    // Randstrahlen durch die Linse zum Brennpunkt (bei Fokus auf unendlich)
+    for(const sg of[-1,1]){
+      const ye=ay+sg*rh,slope=-sg*rh/(xs-xl);
+      o+=`<line x1="0" y1="${ye}" x2="${xl}" y2="${ye}" stroke="var(--lens)" stroke-width="1.4"/>`;
+      const xEnd=Math.min(W-2,Math.max(xs,xse)+Math.min(40,Math.abs(Dl)*ks+12));
+      o+=`<line x1="${xl}" y1="${ye}" x2="${xEnd}" y2="${ye+slope*(xEnd-xl)}" stroke="var(--lens)" stroke-width="1.4"/>`;
+    }
+    // Auflageebene und Sensorebene
+    if(xm>2){o+=`<line x1="${xm}" y1="${yt}" x2="${xm}" y2="${yb}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 4"/>`;
+      o+=`<text x="${xm}" y="${yd-6}" text-anchor="end" font-size="13" fill="var(--muted)" ${Fa}>Auflageebene ${MOUNTS[st.mount].t}</text>`}
+    else o+=`<text x="6" y="${H-6}" font-size="13" fill="var(--muted)" ${Fa}>Auflageebene ${MOUNTS[st.mount].t} liegt weiter links (ausserhalb)</text>`;
+    if(Dl!==0)o+=`<line x1="${xs}" y1="${yt}" x2="${xs}" y2="${yb}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+    o+=`<line x1="${xse}" y1="${yt}" x2="${xse}" y2="${yb}" stroke="${col}" stroke-width="1.5"/>`;
+    o+=`<rect x="${xse-3}" y="${ay-hs}" width="6" height="${hs*2}" fill="${col}"/>`;
+    if(Dl!==0){
+      // Unschärfekreis auf dem verschobenen Sensor
+      const hb=rh*Math.abs(xse-xs)/(xs-xl);
+      o+=`<line x1="${xse}" y1="${ay-hb}" x2="${xse}" y2="${ay+hb}" stroke="var(--accent)" stroke-width="7" stroke-opacity=".55" stroke-linecap="round"/>`;
+      o+=`<text x="${Math.min(xs,xse)-8}" y="${yt-6}" text-anchor="end" font-size="13" fill="var(--muted)" ${Fa}>Soll-Sensorebene (Brennpunkt)</text>`;
+      o+=`<text x="${W-4}" y="${H-6}" text-anchor="end" font-size="14" font-weight="600" fill="var(--accent)" ${Fa}>${Dl>0?'Sensor zu weit: Strahlen treffen sich vor dem Sensor':'Sensor zu nah: Strahlen treffen sich erst hinter dem Sensor'}</text>`;
+    }
+    // Masslinie Auflagemass
+    const xa=Math.max(xm,4);
+    o+=`<line x1="${xa}" y1="${yd}" x2="${xse}" y2="${yd}" stroke="${col}" stroke-width="1.4" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+    const ist=MOUNTS[st.mount].v+Dl;
+    o+=`<text x="${(xa+xse)/2}" y="${yd-6}" text-anchor="middle" font-size="14" font-weight="600" fill="${col}" ${Fa}>Auflagemass <tspan ${Fm}>${nf(ist,2)} mm</tspan>${Dl!==0?` <tspan font-weight="400" ${Fm}>(Soll ${nf(MOUNTS[st.mount].v,2)} ${Dl>0?'+':'−'} ${nf(Math.abs(Dl),2)})</tspan>`:''}</text>`;
+  }
   $('ray').innerHTML=o;lupeRefresh();
 }
 
@@ -847,6 +919,20 @@ function drawAp(S,f,k,s){
   o+=`<text x="${W-4}" y="${ay-34}" text-anchor="end" font-size="14" font-weight="600" fill="var(--accent)" font-family="var(--font-mono)">≤ ${nf(c0,3)} mm</text>`;
   o+=`<text x="${W-4}" y="${ay+72}" text-anchor="end" font-size="13.5" fill="var(--muted)" ${F}>Spielraum am Sensor</text>`;
   o+=`<text x="${W-4}" y="${ay+90}" text-anchor="end" font-size="14" font-weight="600" fill="var(--ink)" font-family="var(--font-mono)">± ${isFinite(dl)?nf(dl,3):'–'} mm</text>`;
+  if(st.am){
+    // Auflagemass schematisch auf der Bildseite: Auflageebene bis Sensor, Soll-Sensorebene bei Abweichung
+    const ka=(xS-xL)/f,xm=xS-MOUNTS[st.mount].v*ka,col=Dl!==0?'var(--accent)':'var(--ink)';
+    const y0=ay-bt-2,y1=ay+bt+4,yd=ay+bt+2;
+    if(xm>xL+4){o+=`<line x1="${xm}" y1="${y0}" x2="${xm}" y2="${y1}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="7 4"/>`;
+      o+=`<text x="${xm}" y="${y0-4}" text-anchor="middle" font-size="12.5" fill="var(--muted)" ${F}>Auflageebene ${MOUNTS[st.mount].t}</text>`}
+    if(Dl!==0){o+=`<line x1="${xS}" y1="${y0}" x2="${xS}" y2="${y1}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+      o+=`<text x="${xS}" y="${y1+14}" text-anchor="middle" font-size="12.5" fill="var(--muted)" ${F}>Soll</text>`}
+    const xs2=xS+Dl*ka;
+    o+=`<line x1="${xs2}" y1="${y0}" x2="${xs2}" y2="${y1}" stroke="${col}" stroke-width="1.5"/>`;
+    const xa=Math.max(xm,xL+4);
+    o+=`<line x1="${xa}" y1="${yd}" x2="${xs2}" y2="${yd}" stroke="${col}" stroke-width="1.4" marker-start="url(#m-ink)" marker-end="url(#m-ink)"/>`;
+    o+=`<text x="${(xa+xs2)/2}" y="${yd-5}" text-anchor="middle" font-size="13.5" font-weight="600" fill="${col}" ${F}>Auflagemass ${nf(MOUNTS[st.mount].v+Dl,2)} mm</text>`;
+  }
   o+=`</g>`;
   $('ap').innerHTML=o;lupeRefresh();
 }
@@ -881,6 +967,18 @@ function drawDof(S,f,k,s){
   for(const ob of (st.fb&&st.star?[...OBJ,{t:'Siemensstern',a:4000,row:1}]:OBJ)){const y=B+52+ob.row*24;
     if(ob.b){const a=X(ob.a),b=X(ob.b);o+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="var(--lens)" stroke-width="3"/><text x="${(a+b)/2}" y="${y+16}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ob.t}</text>`}
     else{const x=X(ob.a);o+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--lens)"/><text x="${Math.min(x,Xi-22)}" y="${y+16}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ob.t}</text>`}}
+  if(st.am){
+    const Dl=DELTA(),af=actualFocus(s,f,Dl),Fa='font-family="var(--font-body)"';
+    o=o.replace(`>Fokus ${fmtD(s,1)}<`,`>Fokus eingestellt ${fmtD(s,1)}<`);
+    if(Dl!==0){
+      if(isFinite(af)){const xa=X(af);
+        o+=`<line x1="${xa}" y1="${T-6}" x2="${xa}" y2="${B}" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="6 3"/>`;
+        o+=`<text x="${Math.min(Math.max(xa,90),Xi-60)}" y="${T+14}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--accent)" ${Fa}>tatsächlich scharf ${fmtD(af,1)}</text>`;
+      } else if(isNaN(af)) o+=`<text x="${Xi}" y="${T+14}" text-anchor="end" font-size="13" font-weight="600" fill="var(--accent)" ${Fa}>Auflagemass zu kurz: kein Motiv wird ganz scharf (Fokus hinter ∞)</text>`;
+      else o+=`<text x="${Xi-14}" y="${T+14}" text-anchor="end" font-size="13" font-weight="600" fill="var(--accent)" ${Fa}>tatsächlich scharf ∞</text>`;
+    }
+    o+=`<text x="${Lx}" y="${B+32}" font-size="12" fill="${Dl!==0?'var(--accent)':'var(--muted)'}" ${Fa}>Auflagemass ${MOUNTS[st.mount].t}: ${nf(MOUNTS[st.mount].v+Dl,2)} mm${Dl!==0?` (Soll ${nf(MOUNTS[st.mount].v,2)} mm, Abweichung ${Dl>0?'+':'−'}${nf(Math.abs(Dl),2)} mm)`:' · korrekt'}</text>`;
+  }
   $('dof').innerHTML=o;lupeRefresh();
 }
 
@@ -988,6 +1086,10 @@ function update(src){
   $('rls').textContent=st.ki===0?'maximal, Blende ganz offen (k = 1.4)':`${st.ki} Blendenstufe${st.ki>1?'n':''} weniger als k = 1.4`;
   $('rs').textContent=dd.none?'keine':isFinite(dd.far)?fmtD(dd.far-dd.near):'∞';
   const fp2=v=>isFinite(dd.far)&&dd.far-dd.near<1000&&isFinite(v)&&v<1e6?nf(v/1000,2)+' m':fmtD(v);$('rss').textContent=dd.none?'nichts ist scharf (Auflagemass falsch)':`von ${fp2(dd.near)} bis ${fp2(dd.far)}${isFinite(st.s)&&st.s<1.2*f?' (Fokus auf 1.2 × f begrenzt)':''}`;
+  $('roaf').hidden=!st.am;
+  if(st.am){const Dl=DELTA(),af=actualFocus(s,f,Dl),M=MOUNTS[st.mount];
+    $('raf').textContent=isNaN(af)?'keiner':fmtD(af,1);
+    $('rafs').textContent=isNaN(af)?`Auflagemass ${nf(M.v+Dl,2)} mm zu kurz: Fokus läge hinter ∞`:Dl===0?`Auflagemass ${M.t} ${nf(M.v,2)} mm korrekt · eingestellt ${fmtD(s,1)}`:`Auflagemass ${nf(M.v+Dl,2)} mm (${Dl>0?'+':'−'}${nf(Math.abs(Dl),2)}) · eingestellt ${fmtD(s,1)}`}
   $('kinfo').textContent=`Öffnung Ø ${nf(Dmm,1)} mm · Lichtmenge ${st.ki===0?'100 %':'1/'+Math.pow(2,st.ki)}`;
   $('sinfo').innerHTML=`<b>${S.name}</b><span>${S.use}</span><span>${nf(S.w,1)} × ${nf(S.h,1)} mm</span><span>Diagonale ${nf(S.d,1)} mm</span>`;
   const z=ZONES.find(z=>eq<z.b)||ZONES[4];$('catname').textContent=z.t;$('catname').style.color=`var(${z.c})`;
@@ -996,7 +1098,7 @@ function update(src){
   $('formula').innerHTML=`<span>Bildwinkel α = 2 · arctan( Sensorbreite ÷ 2f ) = 2 · arctan( ${nf(S.w,1)} ÷ ${nf(2*f,f<10?1:0)} ) = <b>${nf(deg(h),1)}°</b></span><span>Öffnung Ø = f ÷ k = ${fmtF(f)} ÷ ${fmtK(k)} = <b>${nf(Dmm,1)} mm</b></span>`;
   if(src!=='ff'&&isFinite(st.s)){const [a,b]=FFR();ffR.value=Math.min(b,Math.max(a,st.s))}
   $('ffnum').textContent=isFinite(st.s)?nf(st.s/1000,3):'∞';
-  drawIris(k,st.ki);drawRay(S,f,k);drawAp(S,f,k,s);drawDof(S,f,k,s);draw();
+  if(st.am)amSync();drawIris(k,st.ki);drawRay(S,f,k);drawAp(S,f,k,s);drawDof(S,f,k,s);draw();
 }
 
 /* ---------- Tastatur: Pfeiltasten steuern den zuletzt benutzten Regler ---------- */

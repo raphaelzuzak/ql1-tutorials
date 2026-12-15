@@ -627,14 +627,37 @@ function drawRay(S,f,k){
 }
 
 /* ---------- Lupe für «Blende und Schärfentiefe» ---------- */
-const LZ=3;let lupeOn=false,lupePos=null;
+const LZ=3;let lupeOn=false,lupePos=null,lupeTouch=false;const LUPE_TOUCH_GAP=24;
 function lupeRefresh(){if(!lupeOn)return;const L=$('lupesvg');L.innerHTML=$('ap').innerHTML.replace(/id="([^"]+)"/g,'id="L-$1"').replace(/url\(#([^)]+)\)/g,'url(#L-$1)');lupeMove()}
 function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$('ap'),box=$('apbox'),lu=$('lupe'),L=$('lupesvg');const m=ap.getScreenCTM();if(!m)return;
   const pt=ap.createSVGPoint();pt.x=lupePos[0];pt.y=lupePos[1];const v=pt.matrixTransform(m.inverse());const sc=m.a*LZ,D=lu.offsetWidth||260;
   L.setAttribute('width',900*sc);L.setAttribute('height',310*sc);L.style.width=900*sc+'px';L.style.height=310*sc+'px';L.style.left=(D/2-v.x*sc)+'px';L.style.top=(D/2-v.y*sc)+'px';
-  const br=box.getBoundingClientRect();lu.style.left=(lupePos[0]-br.left-D/2)+'px';lu.style.top=(lupePos[1]-br.top-D/2)+'px'}
+  const br=box.getBoundingClientRect();
+  if(lupeTouch){
+    // Touch: Lupe links oberhalb des Fingers, damit der Finger sie nicht verdeckt; im sichtbaren Bereich halten.
+    const gap=LUPE_TOUCH_GAP,ar=ap.getBoundingClientRect();
+    // Begrenzung auf den sichtbaren Teil der Zeichenfläche, sonst (Lupe grösser als die Fläche) auf den sichtbaren Bereich.
+    const vL=Math.max(0,ar.left),vR=Math.min(innerWidth,ar.right),vT=Math.max(0,ar.top),vB=Math.min(innerHeight,ar.bottom);
+    const fitX=vR-vL>=D,fitY=vB-vT>=D;
+    const minX=fitX?vL:0,maxX=(fitX?vR:innerWidth)-D,minY=fitY?vT:0,maxY=(fitY?vB:innerHeight)-D;
+    const fx=lupePos[0],fy=lupePos[1],cl=(v,a,b)=>b>=a?Math.min(Math.max(v,a),b):a;
+    // Kandidaten in Vorzugsreihenfolge: links oberhalb, oberhalb, links, rechts oberhalb, unterhalb, rechts, links unterhalb, rechts unterhalb.
+    const cand=[[fx-gap-D,fy-gap-D],[fx-D/2,fy-gap-D],[fx-gap-D,fy-D/2],[fx+gap,fy-gap-D],[fx-D/2,fy+gap],[fx+gap,fy-D/2],[fx-gap-D,fy+gap],[fx+gap,fy+gap]];
+    const pick=(x0,x1,y0,y1)=>{let best=null,bestD=-1;
+      for(const [cx,cy] of cand){const x=cl(cx,x0,x1),y=cl(cy,y0,y1);
+        // Abstand der Lupe vom Finger (0, wenn der Finger die Lupe berührt)
+        const dx=Math.max(x-fx,0,fx-(x+D)),dy=Math.max(y-fy,0,fy-(y+D)),d=Math.hypot(dx,dy);
+        if(d>=gap-0.5)return {p:[x,y],d,ok:true};
+        if(d>bestD){bestD=d;best=[x,y]}}
+      return {p:best,d:bestD,ok:false}};
+    // Zuerst innerhalb der sichtbaren Zeichenfläche (wo die Lupe dort Platz hat), sonst bzw. wenn der Finger die Lupe dort verdecken würde, im sichtbaren Bereich.
+    let res=pick(minX,maxX,minY,maxY);
+    if(!res.ok){const alt=pick(0,innerWidth-D,0,innerHeight-D);if(alt.d>res.d)res=alt}
+    const [lx,ly]=res.p;
+    lu.style.left=(lx-br.left)+'px';lu.style.top=(ly-br.top)+'px';return}
+  lu.style.left=(lupePos[0]-br.left-D/2)+'px';lu.style.top=(lupePos[1]-br.top-D/2)+'px'}
 (()=>{const ap=$('ap'),lu=$('lupe');
-  const show=e=>{lupePos=[e.clientX,e.clientY];if(!lupeOn){lupeOn=true;lu.hidden=false;lupeRefresh()}else lupeMove()};
+  const show=e=>{lupePos=[e.clientX,e.clientY];lupeTouch=e.pointerType==='touch';if(!lupeOn){lupeOn=true;lu.hidden=false;lupeRefresh()}else lupeMove()};
   ap.addEventListener('pointermove',show);ap.addEventListener('pointerdown',show);
   const hide=()=>{lupeOn=false;lu.hidden=true};ap.addEventListener('pointerleave',hide);ap.addEventListener('pointercancel',hide);ap.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hide()})})();
 

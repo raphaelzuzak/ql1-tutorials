@@ -169,43 +169,40 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
 .foot p{margin:0;font-size:14px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.marker{transition:none}}
 
-/* Ansichtswahl: welche Simulation sichtbar ist (Ergänzung) */
-.view-switch{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+/* Ansichtswahl oben: wählt nur die Hauptansicht (Ergänzung) */
+.view-switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .view-switch .vs-label{font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .view-tabs{display:flex;flex-wrap:wrap;gap:6px}
-.view-tabs button{flex:1 1 auto;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px var(--font-body);cursor:pointer;touch-action:manipulation}
+.view-tabs button{min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px var(--font-body);cursor:pointer;touch-action:manipulation}
 .view-tabs button:hover{border-color:var(--muted)}
 .view-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .view-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-view][hidden]{display:none!important}
-/* Hochformat Handy: Regler, Ansichtswahl, gewählte Ansicht, danach Sensorgrösse */
-@media (max-width:639px) and (orientation:portrait){
-  .app{display:flex;flex-direction:column}
-  .controls,.mid,.midrow,.right{display:contents}
-  .controls>.ctl,.view-switch{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-  .controls>.ctl+.ctl{border-top:1px solid var(--line);padding-top:14px}
-  .controls>.ctl:nth-of-type(1){order:1}
-  .controls>.ctl:nth-of-type(2){order:2}
-  .controls>.ctl:nth-of-type(3){order:3}
-  .view-switch{order:4}
-  .cam,.cat,.ovp,.rayp,.dofp{order:5}
-  .readouts{order:6}
-  .controls>.ctl:nth-of-type(4){order:7}
-  .view-tabs{flex-direction:column}
-}
-/* Querformat Handy: Ansichtswahl neben den Reglern */
-@media (orientation:landscape) and (max-height:500px){
-  .controls{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
-  .controls>.ctl{grid-column:1}
-  .view-switch{grid-column:2;grid-row:1/span 3;border-top:0;border-left:1px solid var(--line);padding-top:0;padding-left:10px;align-self:stretch}
-  .controls>.ctl:nth-of-type(4){grid-column:1/-1}
-  .view-tabs{flex-direction:column}
-  .view-tabs button{flex:0 0 auto}
-}
-/* Desktop: Strahlengang/Schärfentiefe rücken neben die Regler, wenn die Mitte ausgeblendet ist */
-@media (min-width:880px){
-  .app[data-sim-view="strahlengang"] .right,.app[data-sim-view="schaerfentiefe"] .right{grid-column:2;grid-row:1}
-  .right>.rayp:not([hidden]):has(+ .dofp[hidden]),.right>.rayp[hidden]+.dofp{grid-column:1/-1}
+
+/* Regler-Panel: die 3 Regler zusammen, scrollbar wenn der Platz nicht reicht */
+.slider-panel{display:flex;flex-direction:column;gap:10px;flex:none}
+.controls>*{flex-shrink:0}
+.slider-panel>.ctl+.ctl{border-top:1px solid var(--line);padding-top:10px}
+.slider-panel+.ctl{border-top:1px solid var(--line);padding-top:10px}
+
+/* Werteingabe per Tastatur neben jedem Regler */
+.numval{display:flex;align-items:baseline;gap:4px}
+.numval input{width:6.5ch;min-height:36px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:500 22px var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
+.numval input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.numval input[aria-invalid="true"]{border-color:var(--accent)}
+.numval .unit{color:var(--muted);font-size:15px}
+.numval .unit.pre{order:-1}
+
+/* Querformat Handy: links Regler-Panel (scrollt), rechts die Ansichten (bleiben sichtbar) */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1199px){
+  .screen{height:100vh;height:100dvh;min-height:0;padding-block:6px}
+  .top p{display:none}
+  .top h1{font-size:22px}
+  .view-tabs button{min-height:38px}
+  .app{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .controls{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .views{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px}
+  .views>.mid,.views>.right{flex:none}
 }
 </style>
 
@@ -218,10 +215,20 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
     <p>Stelle Sensor, Brennweite, Blende und Fokusdistanz ein. Bildausschnitt, Schärfentiefe und Strahlengang ändern sich live. Pfeiltasten steuern den zuletzt benutzten Regler, mit Shift in grossen Schritten.</p>
   </header>
 
+        <div class="view-switch" id="viewswitch">
+          <span class="vs-label" id="viewswitch-label">Ansicht</span>
+          <div class="view-tabs" role="group" aria-labelledby="viewswitch-label">
+            <button type="button" data-view-btn="cam" aria-pressed="true">Kamerabild</button>
+            <button type="button" data-view-btn="brennweite" aria-pressed="false">Brennweiten-Simulation</button>
+            <button type="button" data-view-btn="uebersicht" aria-pressed="false">Übersicht</button>
+          </div>
+        </div>
+
   <main class="app" data-sim-view="cam">
     <section class="panel controls" aria-label="Einstellungen">
+      <div class="slider-panel" id="sliderpanel">
       <div class="ctl">
-        <div class="ctl-head"><h2><label for="fr">Brennweite</label></h2><div class="fval"><b id="fnum">50</b><span>mm</span></div></div>
+        <div class="ctl-head"><h2><label for="fr">Brennweite</label></h2><div class="fval numval"><input type="text" inputmode="decimal" id="fnum" value="50" aria-label="Brennweite in mm eingeben" autocomplete="off" enterkeyhint="done"><span class="unit">mm</span></div></div>
         <input type="range" id="fr" min="0" max="1000" step="1">
         <div class="ticks pos" id="fticks"></div>
         <div class="chips" id="chips"></div>
@@ -230,7 +237,7 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
         <div class="khead">
           <svg id="iris" viewBox="0 0 120 120" role="img" aria-label="Blendenöffnung"></svg>
           <div class="grow">
-            <div class="ctl-head"><h2><label for="kr">Blende</label></h2><div class="fval"><span>k =</span><b id="knum">2.8</b></div></div>
+            <div class="ctl-head"><h2><label for="kr">Blende</label></h2><div class="fval numval"><span class="unit pre">f/</span><input type="text" inputmode="decimal" id="knum" value="2.8" aria-label="Blende als Blendenzahl eingeben" autocomplete="off" enterkeyhint="done"></div></div>
             <div class="note" id="kinfo"></div>
           </div>
         </div>
@@ -240,20 +247,11 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
         <label class="check"><input type="checkbox" id="expo"><span>Helligkeit mitsimulieren (Zeit und ISO fix, korrekt bei k = 4)</span></label>
       </div>
       <div class="ctl">
-        <div class="ctl-head"><h2><label for="sr">Fokusdistanz</label></h2><div class="fval"><b id="snum">12</b><span id="sunit">m</span></div></div>
+        <div class="ctl-head"><h2><label for="sr">Fokusdistanz</label></h2><div class="fval numval"><input type="text" inputmode="decimal" id="snum" value="12" aria-label="Fokusdistanz in m eingeben, ∞ für unendlich" autocomplete="off" enterkeyhint="done"><span class="unit" id="sunit">m</span></div></div>
         <input type="range" id="sr" min="0" max="4000" step="1">
         <div class="ticks"><span>0.5 m</span><span>5</span><span>50</span><span>500 m</span></div>
         <div class="chips txt" id="schips"></div>
       </div>
-      <div class="view-switch" id="viewswitch">
-        <span class="vs-label" id="viewswitch-label">Ansicht</span>
-        <div class="view-tabs" role="group" aria-labelledby="viewswitch-label">
-          <button type="button" data-view-btn="cam" aria-pressed="true">Kamerabild</button>
-          <button type="button" data-view-btn="brennweite" aria-pressed="false">Brennweiten-Simulation</button>
-          <button type="button" data-view-btn="uebersicht" aria-pressed="false">Übersicht</button>
-          <button type="button" data-view-btn="strahlengang" aria-pressed="false">Strahlengang</button>
-          <button type="button" data-view-btn="schaerfentiefe" aria-pressed="false">Schärfentiefe</button>
-        </div>
       </div>
       <div class="ctl">
         <h2 style="margin:0">Sensorgrösse</h2>
@@ -279,6 +277,7 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
       </div>
     </section>
 
+    <div class="views">
     <section class="mid">
       <div class="cam" data-view="cam"><canvas id="cam" aria-label="Kamerabild mit Bildausschnitt und Schärfentiefe"></canvas></div>
       <div class="readouts" data-view="cam">
@@ -306,19 +305,20 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
     </section>
 
     <section class="right">
-      <figure class="panel rayp" data-view="strahlengang">
+      <figure class="panel rayp">
         <h2>Strahlengang (Draufsicht)</h2>
         <div class="sub">Bildwinkel <span>massstäblich, Motiv weit entfernt</span></div>
         <div class="svgbox"><svg id="ray" viewBox="0 0 900 315" role="img" aria-label="Strahlengang mit Linse, Brennweite, Sensor und Bildwinkel"></svg></div>
         <div class="sub">Blende und Schärfentiefe <span>schematisch, Distanzen relativ zur Fokusdistanz, Bildseite vergrössert · Lupe: mit der Maus darüberfahren</span></div>
         <div class="svgbox" id="apbox"><div class="lupe" id="lupe" hidden><svg id="lupesvg" viewBox="0 0 900 310" aria-hidden="true"></svg><span class="lz">Lupe 3×</span></div><svg id="ap" viewBox="0 0 900 310" role="img" aria-label="Lichtkegel von vorderer Grenze, Fokuspunkt und hinterer Grenze durch die Blende auf den Sensor"></svg></div>
       </figure>
-      <figure class="panel dofp" data-view="schaerfentiefe">
+      <figure class="panel dofp">
         <h2>Schärfentiefe</h2>
         <div class="svgbox"><svg id="dof" viewBox="0 0 900 310" role="img" aria-label="Unschärfe in Abhängigkeit der Distanz mit markierter Schärfentiefe"></svg></div>
         <figcaption>Kurve: Unschärfe eines Objekts je nach Distanz. Unter der gestrichelten Linie wirkt es scharf. Der grüne Bereich ist die Schärfentiefe. Distanzachse logarithmisch.</figcaption>
       </figure>
     </section>
+    </div>
   </main>
 </div>
 
@@ -834,11 +834,11 @@ function update(src){
   SENSORS.forEach((_,i)=>{const on=i===st.si;$('sl'+i).classList.toggle('on',on);$('sr'+i).checked=on});
   cmp.querySelectorAll('rect').forEach(r=>{const on=+r.dataset.i===st.si;r.setAttribute('fill',on?'var(--accent-soft)':'transparent');r.setAttribute('stroke',on?'var(--accent)':'var(--muted)');r.setAttribute('stroke-width',on?2.2:1);r.setAttribute('stroke-opacity',on?1:.55)});
   cmp.appendChild(cmp.querySelector(`rect[data-i="${st.si}"]`));
-  $('fnum').textContent=fmtF(f);if(src!=='f')fr.value=toV(f);
+  $('fnum').value=fmtF(f);if(src!=='f')fr.value=toV(f);
   chipEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
-  $('knum').textContent=fmtK(k);if(src!=='k')kr.value=st.ki;
+  $('knum').value=fmtK(k);if(src!=='k')kr.value=st.ki;
   kchip.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===st.ki));
-  $('snum').textContent=isFinite(s)?fmtD(s,1).replace(/ (m|km)$/,''):'∞';$('sunit').textContent=isFinite(s)?(s>=1e6?'km':'m'):'';
+  $('snum').value=isFinite(s)?fmtD(s,1).replace(/ (m|km)$/,''):'∞';$('sunit').textContent=isFinite(s)?(s>=1e6?'km':'m'):'';
   if(src!=='s')sr.value=fromS(st.s);
   schip.querySelectorAll('button').forEach(b=>b.classList.toggle('on',SCHIPS[+b.dataset.i].s===st.s));
   const h=2*Math.atan(S.w/2/f),dg=2*Math.atan(S.d/2/f),crop=FF_D/S.d,eq=f*crop,Dmm=f/k,dd=dof(S,f,k,s);
@@ -891,14 +891,14 @@ new ResizeObserver(()=>sizeCanvases()).observe(ovC);
 update();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildOv();draw()});
 
-/* ---------- Ansichtswahl (Ergänzung): zeigt eine Simulation, Standard Kamerabild ---------- */
+/* ---------- Ansichtswahl oben (Ergänzung): wählt die Hauptansicht, Standard Kamerabild ---------- */
 (function(){
   const appEl=document.querySelector('.app'),btns=[...document.querySelectorAll('[data-view-btn]')],panels=[...document.querySelectorAll('[data-view]')];
-  const groups=[...document.querySelectorAll('.mid,.midrow,.right')];
+  const midrow=document.querySelector('.midrow');
   function setView(v){
     appEl.dataset.simView=v;
     panels.forEach(p=>{p.hidden=p.dataset.view!==v});
-    groups.forEach(g=>{g.hidden=![...g.querySelectorAll('[data-view]')].some(p=>!p.hidden)});
+    midrow.hidden=![...midrow.querySelectorAll('[data-view]')].some(p=>!p.hidden);
     btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viewBtn===v)));
     // Eingeblendete Canvas hatten versteckt die Grösse 0: neu vermessen und zeichnen.
     requestAnimationFrame(()=>{sizeCanvases()});
@@ -908,6 +908,46 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildOv()
     b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const n=btns[(i+d+btns.length)%btns.length];n.focus();setView(n.dataset.viewBtn)});
   });
   setView('cam');
+})();
+
+/* ---------- Werteingabe per Tastatur (Ergänzung): Felder und Regler beidseitig synchron ---------- */
+(function(){
+  const fIn=$('fnum'),kIn=$('knum'),sIn=$('snum');
+  // Zahl lesen: Komma oder Punkt, optional Einheit (mm, m, f/, k). null = ungültig.
+  function parseNum(text,units){
+    let t=String(text).trim().toLowerCase().replace(/\s+/g,'');
+    for(const u of units){if(t.startsWith(u))t=t.slice(u.length);if(t.endsWith(u))t=t.slice(0,-u.length)}
+    t=t.replace(',', '.');
+    if(!/^-?(\d*\.?\d+|\d+\.)$/.test(t))return null;
+    const v=parseFloat(t);return isFinite(v)?v:null;
+  }
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  function commitF(){
+    const v=parseNum(fIn.value,['mm']);
+    if(v==null){update('f');fIn.value=fmtF(st.f);return}
+    let f=clamp(v,FMIN,FMAX);f=f<10?Math.round(f*10)/10:Math.round(f);
+    st.f=f;update();
+  }
+  function commitK(){
+    const v=parseNum(kIn.value,['f/','k=','k']);
+    if(v==null){update('k');kIn.value=fmtK(KS[st.ki]);return}
+    let best=0;KS.forEach((k,i)=>{if(Math.abs(Math.log(k/v))<Math.abs(Math.log(KS[best]/v)))best=i});
+    st.ki=best;update();
+  }
+  function commitS(){
+    const raw=sIn.value.trim().toLowerCase();
+    if(raw==='∞'||raw==='inf'||raw==='unendlich'){st.s=Infinity;update();return}
+    const v=parseNum(raw,['mm','m']);
+    if(v==null){update('s');return}
+    const mm=clamp(v*1000,toS(0),toS(4000));
+    st.s=mm<10000?Math.round(mm):Math.round(mm/10)*10;update();
+  }
+  [[fIn,commitF],[kIn,commitK],[sIn,commitS]].forEach(([el,commit])=>{
+    el.addEventListener('change',commit);
+    el.addEventListener('blur',commit);
+    el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();commit();el.select()}if(e.key==='Escape'){update();el.blur()}});
+    el.addEventListener('focus',()=>el.select());
+  });
 })();
 })();
 </script>

@@ -1,1 +1,845 @@
-PLACEHOLDER_FULL_CONTENT_WILL_BE_REPLACED
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Objektiv-Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout 16:9: Regler links, Kamerabild + Werte Mitte, Strahlengang + Schärfentiefe rechts; Hinweise unterhalb */
+:root{
+  --bg:#eef0f2; --panel:#ffffff; --ink:#1a1d22; --muted:#5b626c; --line:#d6dade;
+  --accent:#b0172f; --accent-soft:rgba(176,23,47,.10);
+  --lens:#0a8fd1; --ray:#df7529; --fov:rgba(10,143,209,.13); --dim:#e3e6e9;
+  --sharp:rgba(74,163,107,.20); --sharp-ink:#2f8a52;
+  --z1:#4d7cc9; --z2:#5aa3c9; --z3:#4aa36b; --z4:#d08a2e; --z5:#c4483a;
+  --font-display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --font-body:"Barlow","Segoe UI",Arial,sans-serif;
+  --font-mono:"IBM Plex Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111316; --panel:#1a1d21; --ink:#e8eaed; --muted:#9aa1aa; --line:#2d3238;
+  --accent:#ff5c70; --accent-soft:rgba(255,92,112,.14);
+  --lens:#46b6ef; --ray:#f39a52; --fov:rgba(70,182,239,.16); --dim:#262a30;
+  --sharp:rgba(95,191,128,.20); --sharp-ink:#6fd096;
+  --z1:#6f98dc; --z2:#6dbadc; --z3:#5fbf80; --z4:#e2a14a; --z5:#e06a5c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111316; --panel:#1a1d21; --ink:#e8eaed; --muted:#9aa1aa; --line:#2d3238;
+  --accent:#ff5c70; --accent-soft:rgba(255,92,112,.14);
+  --lens:#46b6ef; --ray:#f39a52; --fov:rgba(70,182,239,.16); --dim:#262a30;
+  --sharp:rgba(95,191,128,.20); --sharp-ink:#6fd096;
+  --z1:#6f98dc; --z2:#6dbadc; --z3:#5fbf80; --z4:#e2a14a; --z5:#e06a5c; color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.4;margin:0}
+.screen,.below{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.screen{display:flex;flex-direction:column;gap:12px;padding-block:14px 12px}
+.below{display:flex;flex-direction:column;gap:14px;padding-block:4px 28px}
+
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px}
+.top .eyebrow{font-family:var(--font-display);font-weight:600;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.top h1{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,2.3vw,34px);line-height:1.05;margin:1px 0 0;text-wrap:balance}
+.top p{margin:0;color:var(--muted);font-size:14px;max-width:62ch}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+h2{font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
+
+/* Grundlayout schmal: alles untereinander */
+.app{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.mid{display:flex;flex-direction:column;gap:12px;min-width:0}
+.right{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
+.midrow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.midrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (min-width:880px){
+  .app{grid-template-columns:330px minmax(0,1fr)}
+  .right{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* 16:9 Bildschirm: drei Spalten, alles auf einer Seite */
+@media (min-width:1200px) and (min-height:860px){
+  .screen{height:100vh}
+  .app{flex:1 1 auto;min-height:0;grid-template-columns:330px minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .controls{overflow-y:auto;min-height:0}
+  .mid{min-height:0}
+  .cam{flex:0 1 auto;min-height:150px}
+  .readouts,.midrow{flex:none}
+  .right{grid-column:auto;display:flex;flex-direction:column;min-height:0}
+  .right figure{display:flex;flex-direction:column;min-height:0}
+  .rayp{flex:2.3 1 0}
+  .dofp{flex:1 1 0}
+  .svgbox{flex:1 1 0;min-height:0;position:relative}
+  .app .svgbox svg{position:absolute;inset:0;width:100%;height:100%}
+}
+
+/* Regler */
+.controls{display:flex;flex-direction:column;gap:10px}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl+.ctl{border-top:1px solid var(--line);padding-top:10px}
+.ctl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl-head h2{margin:0}
+.fval{display:flex;align-items:baseline;gap:6px}
+.fval b{font-family:var(--font-mono);font-size:26px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.fval span{color:var(--muted);font-size:15px}
+.khead{display:flex;align-items:center;gap:12px}
+.khead svg{width:56px;height:56px;flex:none}
+.khead .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.khead .note{font-size:12.5px}
+input[type=range]{width:100%;accent-color:var(--accent);height:22px;margin:0;border-radius:4px}
+input[type=range].kbd{outline:2px solid var(--accent);outline-offset:3px}
+.ticks.pos{position:relative;display:block;height:13px}
+.ticks.pos span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;line-height:1.2;color:var(--muted);margin-top:-3px}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chips button{font:500 12px var(--font-mono);padding:3px 4.5px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chips.txt button{font:500 13px var(--font-body);padding:3px 8px}
+.chips button:hover{border-color:var(--muted)}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips button:focus-visible,.cmp rect:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:13.5px;line-height:1.3}
+.check input{accent-color:var(--accent);width:16px;height:16px;margin:1px 0 0;flex:none}
+.fbpanel{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:8px;background:var(--dim)}
+.fbpanel .note{font-size:12.5px;line-height:1.35}
+.fbmsg{font-size:13px;font-weight:600;min-height:1.3em}
+.fbmsg.ok{color:var(--sharp-ink)}.fbmsg.bad{color:var(--accent)}
+
+.sensors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.sensors label{display:flex;flex-direction:column;padding:4px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.sensors label:hover{background:var(--dim)}
+.sensors input{position:absolute;opacity:0;pointer-events:none}
+.sensors .n{font-weight:600;font-size:14px;line-height:1.2}
+.sensors .d{font-family:var(--font-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sensors label.on{background:var(--accent-soft);border-color:var(--accent)}
+.sensors label.on .n{color:var(--accent)}
+.sensors label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.srow{display:flex;align-items:center;gap:12px}
+.cmp{width:100px;height:auto;flex:none;display:block}
+.cmp rect{cursor:pointer}
+.sinfo{display:flex;flex-direction:column;gap:1px;font-size:12.5px;color:var(--muted);min-width:0}
+.sinfo b{color:var(--ink);font-size:14px}
+
+/* Mitte */
+.cam{position:relative;aspect-ratio:3/2;width:100%;border-radius:10px;overflow:hidden;background:#08090b}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+@media (max-width:560px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ro{background:var(--panel);padding:8px 12px;min-width:0}
+.ro .l{font-family:var(--font-display);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ro .v{font-family:var(--font-mono);font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
+.ro .s{font-size:12px;line-height:1.3;color:var(--muted)}
+.ro.grp{box-shadow:inset 0 3px 0 var(--lens)}
+
+.cat{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cat-name{font-family:var(--font-display);font-weight:700;font-size:22px;line-height:1}
+.bar{position:relative;display:flex;height:12px;border-radius:4px;overflow:hidden}
+.bar div{height:100%}
+.barwrap{position:relative;padding-top:10px}
+.marker{position:absolute;top:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ink);transform:translateX(-7px);transition:left .12s}
+.barlab{position:relative;height:15px;font-size:11px;color:var(--muted)}
+.barlab span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.formula{font-family:var(--font-mono);font-size:12px;line-height:1.4;color:var(--muted);background:var(--dim);border-radius:6px;padding:7px 10px;display:flex;flex-direction:column;gap:3px}
+.formula b{color:var(--ink);font-weight:500}
+
+.ovp{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ovwrap{position:relative}
+.ov{width:100%;aspect-ratio:2.4/1;max-width:100%;display:block;border-radius:6px;background:#08090b}
+.ovlabel{position:absolute;left:8px;top:6px;font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+
+/* Rechts */
+figure{margin:0;min-width:0}
+figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
+.svgbox svg{width:100%;height:auto;display:block}
+.svgbox{position:relative}
+#ap{cursor:zoom-in;touch-action:none}
+.lupe{position:absolute;width:260px;height:260px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:20;
+  border:2px solid var(--ink);background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.lupe svg{position:absolute!important;right:auto!important;bottom:auto!important;max-width:none}
+.lupe .lz{position:absolute;right:50%;bottom:10px;transform:translateX(50%);font-size:11px;font-weight:600;color:var(--muted);background:var(--panel);padding:1px 6px;border-radius:8px}
+.sub{font-size:13.5px;font-weight:600;color:var(--ink);margin:2px 0 2px}
+.sub span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
+
+/* Unten */
+.list{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.list li::marker{color:var(--accent);font-weight:600}
+.merke h3{font-family:var(--font-display);font-weight:700;font-size:17px;margin:0 0 6px}
+.hcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px}
+@media (max-width:1000px){.hcols{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:12.5px;color:var(--muted)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.foot img{height:41px;width:auto;display:block}
+.foot p{margin:0;font-size:14px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.marker{transition:none}}
+</style>
+
+<div class="screen">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Videotechnik · Kamera</div>
+      <h1>Brennweite, Sensor und Blende</h1>
+    </div>
+    <p>Stelle Sensor, Brennweite, Blende und Fokusdistanz ein. Bildausschnitt, Schärfentiefe und Strahlengang ändern sich live. Pfeiltasten steuern den zuletzt benutzten Regler, mit Shift in grossen Schritten.</p>
+  </header>
+
+  <main class="app">
+    <section class="panel controls" aria-label="Einstellungen">
+      <div class="ctl">
+        <div class="ctl-head"><h2><label for="fr">Brennweite</label></h2><div class="fval"><b id="fnum">50</b><span>mm</span></div></div>
+        <input type="range" id="fr" min="0" max="1000" step="1">
+        <div class="ticks pos" id="fticks"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="ctl">
+        <div class="khead">
+          <svg id="iris" viewBox="0 0 120 120" role="img" aria-label="Blendenöffnung"></svg>
+          <div class="grow">
+            <div class="ctl-head"><h2><label for="kr">Blende</label></h2><div class="fval"><span>k =</span><b id="knum">2.8</b></div></div>
+            <div class="note" id="kinfo"></div>
+          </div>
+        </div>
+        <input type="range" id="kr" min="0" max="8" step="1">
+        <div class="ticks"><span>offen · viel Licht</span><span>geschlossen · wenig Licht</span></div>
+        <div class="chips" id="kchips"></div>
+        <label class="check"><input type="checkbox" id="expo"><span>Helligkeit mitsimulieren (Zeit und ISO fix, korrekt bei k = 4)</span></label>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><h2><label for="sr">Fokusdistanz</label></h2><div class="fval"><b id="snum">12</b><span id="sunit">m</span></div></div>
+        <input type="range" id="sr" min="0" max="4000" step="1">
+        <div class="ticks"><span>0.5 m</span><span>5</span><span>50</span><span>500 m</span></div>
+        <div class="chips txt" id="schips"></div>
+      </div>
+      <div class="ctl">
+        <h2 style="margin:0">Sensorgrösse</h2>
+        <div class="sensors" id="sensors" role="radiogroup" aria-label="Sensorgrösse"></div>
+        <div class="srow">
+          <svg class="cmp" id="cmp" viewBox="0 0 260 196" role="img" aria-label="Sensoren im Grössenvergleich, massstäblich"></svg>
+          <div class="sinfo" id="sinfo"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="keep"><span>Bildausschnitt beim Sensorwechsel beibehalten</span></label>
+        <label class="check"><input type="checkbox" id="fbon"><span>Auflagemass verstellen (Fehler simulieren)</span></label>
+        <div class="fbpanel" id="fbpanel" hidden>
+          <div class="note">Broadcast-Kamera 2/3" mit Zoomobjektiv. Testbild: <span id="fbziel">Siemensstern in 4 m</span>. Stelle das Auflagemass so ein, dass die Schärfe beim Zoomen erhalten bleibt: im Tele mit dem Fokusring, im Weitwinkel mit dem Auflagemass-Ring.</div>
+          <div class="chips txt" id="zchips"><button type="button" data-f="24">Weitwinkel 24 mm</button><button type="button" data-f="200">Tele 200 mm</button><button type="button" id="starbtn">Siemensstern ausblenden</button></div>
+          <div class="ctl-head"><h2><label for="ff">Fokusring (fein)</label></h2><div class="fval"><b id="ffnum" style="font-size:18px">4.000</b><span>m</span></div></div>
+          <input type="range" id="ff" min="3900" max="4100" step="0.5" value="4000">
+          <div class="ticks" id="ffticks"><span>3.9 m</span><span>4.1 m</span></div>
+          <div class="ctl-head"><h2><label for="fb">Auflagemass-Ring (F.B.)</label></h2></div>
+          <input type="range" id="fb" min="-150" max="150" step="0.5" value="0">
+          <div class="ticks"><span>◄ kürzer</span><span>länger ►</span></div>
+          <div class="chips txt"><button type="button" id="fbcheck">Prüfen</button><button type="button" id="fbnew">Neuer Fehler</button></div>
+          <div class="fbmsg" id="fbmsg" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mid">
+      <div class="cam"><canvas id="cam" aria-label="Kamerabild mit Bildausschnitt und Schärfentiefe"></canvas></div>
+      <div class="readouts">
+        <div class="ro"><div class="l">Bildwinkel horizontal</div><div class="v" id="rh">–</div><div class="s" id="rhs"></div></div>
+        <div class="ro"><div class="l">Cropfaktor</div><div class="v" id="rc">–</div><div class="s">bezogen auf Vollformat</div></div>
+        <div class="ro"><div class="l">KB-äquivalent</div><div class="v" id="re">–</div><div class="s">wirkt wie diese Brennweite an Vollformat</div></div>
+        <div class="ro grp"><div class="l">Öffnung Ø</div><div class="v" id="ra">–</div><div class="s">Brennweite ÷ Blendenzahl</div></div>
+        <div class="ro grp"><div class="l">Lichtmenge</div><div class="v" id="rl">–</div><div class="s" id="rls"></div></div>
+        <div class="ro grp"><div class="l">Schärfentiefe</div><div class="v" id="rs">–</div><div class="s" id="rss"></div></div>
+      </div>
+      <div class="midrow">
+        <div class="panel cat">
+          <span class="cat-name" id="catname">Normalbrennweite</span>
+          <div class="barwrap"><div class="marker" id="marker"></div><div class="bar" id="bar"></div></div>
+          <div class="barlab" id="barlab"></div>
+          <div class="note" id="catnote"></div>
+          <div class="formula" id="formula"></div>
+        </div>
+        <figure class="panel ovp">
+          <div class="ovwrap"><canvas class="ov" id="ov" aria-label="Übersicht: Gesamtszene mit eingezeichnetem Bildausschnitt"></canvas><span class="ovlabel">Übersicht</span></div>
+          <figcaption style="margin:0"><span id="ovcap"></span></figcaption>
+          <label class="check"><input type="checkbox" id="all"><span>Alle Sensoren in der Übersicht zeigen</span></label>
+        </figure>
+      </div>
+    </section>
+
+    <section class="right">
+      <figure class="panel rayp">
+        <h2>Strahlengang (Draufsicht)</h2>
+        <div class="sub">Bildwinkel <span>massstäblich, Motiv weit entfernt</span></div>
+        <div class="svgbox"><svg id="ray" viewBox="0 0 900 315" role="img" aria-label="Strahlengang mit Linse, Brennweite, Sensor und Bildwinkel"></svg></div>
+        <div class="sub">Blende und Schärfentiefe <span>schematisch, Distanzen relativ zur Fokusdistanz, Bildseite vergrössert · Lupe: mit der Maus darüberfahren</span></div>
+        <div class="svgbox" id="apbox"><div class="lupe" id="lupe" hidden><svg id="lupesvg" viewBox="0 0 900 310" aria-hidden="true"></svg><span class="lz">Lupe 3×</span></div><svg id="ap" viewBox="0 0 900 310" role="img" aria-label="Lichtkegel von vorderer Grenze, Fokuspunkt und hinterer Grenze durch die Blende auf den Sensor"></svg></div>
+      </figure>
+      <figure class="panel dofp">
+        <h2>Schärfentiefe</h2>
+        <div class="svgbox"><svg id="dof" viewBox="0 0 900 310" role="img" aria-label="Unschärfe in Abhängigkeit der Distanz mit markierter Schärfentiefe"></svg></div>
+        <figcaption>Kurve: Unschärfe eines Objekts je nach Distanz. Unter der gestrichelten Linie wirkt es scharf. Der grüne Bereich ist die Schärfentiefe. Distanzachse logarithmisch.</figcaption>
+      </figure>
+    </section>
+  </main>
+</div>
+
+<div class="below">
+    <section class="panel merke">
+      <h2>Hinweise</h2>
+      <div class="hcols"><div>
+      <h3>So liest du den Strahlengang</h3>
+      <ul class="list">
+        <li>Oben: Die orangen Strahlen durch die Linsenmitte bestimmen den Bildwinkel. Brennweite und Sensor sind massstäblich.</li>
+        <li>Unten: Jeder Punkt sendet einen Lichtkegel durch die Blende. Nur der Fokuspunkt (a) wird genau auf dem Sensor gebündelt.</li>
+        <li>Punkte an der vorderen (a<sub>v</sub>) und hinteren Grenze (a<sub>h</sub>) erzeugen auf dem Sensor einen Unschärfekreis so gross wie der zulässige Zerstreuungskreis.</li>
+        <li>Die Blende bestimmt den Spielraum am Sensor: kleinere Öffnung = schlankere Kegel = mehr Spielraum.</li>
+        <li>Die Brennweite rechnet diesen Spielraum in Meter um: lange Brennweite = wenige Meter Schärfentiefe.</li>
+      </ul>
+      </div><div>
+      <h3>Vereinfachungen im Simulator</h3>
+      <ul class="list">
+        <li>Der Bildwinkel gilt für Fokus auf unendlich. Bei naher Fokussierung wird er bei vielen Objektiven etwas kleiner (Focus Breathing).</li>
+        <li>Unschärfe, Beugung und Vignettierung im Kamerabild sind angenähert. Die Zahlenwerte sind berechnet.</li>
+        <li>Nicht jede Kombination gibt es als reales Objektiv, z. B. 1000 mm mit k = 1.4.</li>
+        <li>«Bildausschnitt beibehalten» hält den diagonalen Bildwinkel gleich. Bei anderem Seitenverhältnis ändert sich der horizontale Winkel leicht.</li>
+        <li>Die Grenzen zwischen Weitwinkel, Normal und Tele sind Konventionen, keine Normwerte.</li>
+        <li>Auflagemass: Der Fehler verschiebt die Bildebene um einen festen Betrag (0.04 bis 0.10 mm). Fokus- und Zoomverhalten echter Objektive sind vereinfacht. «Prüfen» gilt als bestanden, wenn das Testbild bei offener Blende (k = 1.4) scharf ist. Mit «Siemensstern ausblenden» prüfst du das Auflagemass an der Sängerin auf der Bühne (12 m).</li>
+      </ul>
+      </div><div>
+      <h3>Das gilt zusätzlich</h3>
+      <ul class="list">
+        <li>Die Schärfentiefe hängt vom zulässigen Zerstreuungskreis ab (hier Sensordiagonale ÷ 1500). Auf einer grossen LED-Wand oder einem 4K-Monitor fällt Unschärfe früher auf.</li>
+        <li>Sensormasse sind typische Werte. Im Videomodus nutzen viele Kameras nur einen Teil des Sensors, der Bildwinkel wird dadurch kleiner.</li>
+        <li>Blendenzahlen sind gerundet (11 statt 11.3). Pro Stufe halbiert sich die Lichtmenge trotzdem.</li>
+        <li>Cine- und Broadcast-Objektive geben oft T-Werte an. Der T-Wert misst das tatsächlich durchgelassene Licht und ist etwas grösser als k.</li>
+        <li>Bei Video ist die Verschlusszeit meist an die Bildrate gebunden. Für offene Blende bei viel Licht braucht es deshalb einen ND-Filter.</li>
+      </ul>
+      </div></div>
+    </section>
+  <footer class="foot">
+    <img src="data:image/png;base64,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" alt="TBZ Technische Berufsschule Zürich" width="205" height="41">
+    <p>Videotechnik / Dani Inhelder. Erstellt mit Claude am 28. Oktober 2026</p>
+  </footer>
+</div>
+
+<script>
+(()=>{
+const SENSORS=[
+ {id:'s1',name:'1/2.3"',use:'Smartphone, Actioncam',w:6.17,h:4.55},
+ {id:'s2',name:'2/3"',use:'Broadcast-Kamera (B4)',w:9.59,h:5.39},
+ {id:'s3',name:'1"',use:'Camcorder, Kompaktkamera',w:13.2,h:8.8},
+ {id:'s4',name:'Micro Four Thirds',use:'Systemkamera',w:17.3,h:13.0},
+ {id:'s5',name:'Super 35 (16:9)',use:'Cinema-Kamera',w:23.8,h:13.4},
+ {id:'s6',name:'APS-C',use:'Systemkamera, DSLR',w:23.5,h:15.6},
+ {id:'s7',name:'Vollformat',use:'Kleinbild 36 × 24',w:36,h:24},
+ {id:'s8',name:'Mittelformat',use:'z. B. 44 × 33',w:43.8,h:32.9},
+];
+SENSORS.forEach(s=>s.d=Math.hypot(s.w,s.h));
+const FF_D=Math.hypot(36,24);
+const FMIN=4,FMAX=1000,D=1000;
+const CHIPS=[12,24,35,50,85,135,200,400,1000];
+const KS=[1.4,2,2.8,4,5.6,8,11,16,22];
+const SCHIPS=[{t:'Publikum 3 m',s:3000},{t:'Sängerin 12 m',s:12000},{t:'Riesenrad 150 m',s:150000},{t:'Unendlich ∞',s:Infinity}];
+const ZONES=[{t:'Ultraweitwinkel',a:8,b:20,c:'--z1'},{t:'Weitwinkel',a:20,b:40,c:'--z2'},{t:'Normalbrennweite',a:40,b:65,c:'--z3'},{t:'Tele',a:65,b:300,c:'--z4'},{t:'Supertele',a:300,b:2000,c:'--z5'}];
+const st={si:6,f:85,ki:2,s:12000,fb:false,err:0,ring:0,star:true};
+const FFR=()=>st.star?[3900,4100]:[11400,12600]; // Bereich Fokusring (fein)
+const TARGET=()=>st.star?4000:12000;
+const DELTA=()=>st.fb?st.err-st.ring:0; // Abweichung der Bildebene in mm (Auflagemass)
+
+const $=id=>document.getElementById(id);
+const nf=(v,d)=>v.toLocaleString('de-CH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtF=f=>f<10?nf(f,1):nf(f,0);
+const fmtK=k=>String(k);
+const deg=r=>r*180/Math.PI;
+const fmtD=(mm,c)=>{if(!isFinite(mm))return'∞';const m=mm/1000;if(m>=1000)return nf(m/1000,1)+' km';return(m<1?nf(m,2):m<(c?10:100)?nf(m,1):nf(m,0))+' m'};
+
+/* ---------- Optik ---------- */
+const sEff=()=>isFinite(st.s)?Math.max(st.s,1.2*st.f):Infinity;
+const bimg=(d,f)=>isFinite(d)?f*d/(d-f):f; // Bildweite
+function coc(d,s,f,k){ // Zerstreuungskreis in mm auf dem Sensor
+  if(isFinite(d)&&d<=f*1.05)return 99;
+  const Dl=DELTA();if(Dl!==0){const bd=bimg(d,f),bs=bimg(s,f)+Dl;return f/k*Math.abs(bd-bs)/bd}
+  if(!isFinite(d))return isFinite(s)?f*f/(k*(s-f)):0;
+  if(!isFinite(s))return f*f/(k*d);
+  return f*f/(k*(s-f))*Math.abs(d-s)/d}
+function dof(S,f,k,s){const c0=S.d/1500,H=f*f/(k*c0)+f;let near,far;
+  const Dl=DELTA();if(Dl!==0){const u=c0*k/f,bs=bimg(s,f)+Dl,bn=bs/(1-u),bf=bs/(1+u);
+    if(u>=1||bn<=f)return{c0,H,near:NaN,far:NaN,none:true};
+    return{c0,H,near:bn*f/(bn-f),far:bf<=f?Infinity:bf*f/(bf-f)}}
+  if(!isFinite(s)){near=H-f;far=Infinity}else{near=s*(H-f)/(H+s-2*f);far=s<H?s*(H-f)/(H-s):Infinity}
+  return{c0,H,near,far}}
+
+/* ---------- Szene (Weltkoordinaten, y nach unten, Kamera blickt auf (0,0)) ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(7);
+const stars=Array.from({length:800},()=>({x:(R()*2-1)*8000,y:-260-R()*4500,r:3+R()*6,a:.35+R()*.65}));
+const mtn=[];for(let x=-8400;x<=8400;x+=150){const h=120+130*Math.sin(x/950)+80*Math.sin(x/330+1.3)+R()*70;mtn.push([x,30-Math.max(30,h)])}
+const hills=[];for(let x=-8400;x<=8400;x+=110){hills.push([x,32-(30+28*Math.sin(x/420+.4)+R()*18)])}
+const trees=[];for(let i=0;i<260;i++){let x=(R()<.5?-1:1)*(430+R()*7400);if(x>-1010&&x<-800)continue;trees.push({x,b:36+R()*8,h:80+R()*230})}
+trees.sort((a,b)=>a.b-b.b);
+const crowd=[];
+for(let i=0;i<23;i++){const s=1+.6*i,y=72+i*i*7,sp=12*s,lim=2600+i*260;const row=[];
+  for(let x=-lim;x<=lim;x+=sp){row.push({x:x+(R()-.5)*sp*.6,y:y+(R()-.5)*s*2,r:3.4*s,ph:R()<.06,dx:(R()-.5)*s*3,sh:R()})}
+  crowd.push({y,s,dist:11500/s,row})}
+const beams=[[-200,-150,'#7a5cff'],[-130,-40,'#ff3d7f'],[-60,30,'#36c5ff'],[60,-30,'#36c5ff'],[130,40,'#ff3d7f'],[200,150,'#7a5cff']];
+const CF='"Barlow Condensed","Arial Narrow",sans-serif';
+const TAU=Math.PI*2;
+
+function person(ctx,x,shirt,skin,hair,longHair){
+  if(longHair){ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,-2.4,3.3,3.6,0,Math.PI,0);ctx.lineTo(x+3.3,4.5);ctx.lineTo(x-3.3,4.5);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#17191f';ctx.fillRect(x-3.2,20,2.6,20);ctx.fillRect(x+.6,20,2.6,20);
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.moveTo(x-5,2.4);ctx.lineTo(x+5,2.4);ctx.lineTo(x+4,20.5);ctx.lineTo(x-4,20.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle=skin;ctx.fillRect(x-1,-.2,2,3);
+  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(x,-2.2,2.5,3.05,0,0,TAU);ctx.fill();
+  ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,-4.1,2.7,1.6,0,Math.PI,0);ctx.fill();
+}
+
+const P={
+ skyBase(ctx,e){const g=ctx.createLinearGradient(0,-3200,0,40);g.addColorStop(0,'#04060d');g.addColorStop(.7,'#121a3a');g.addColorStop(1,'#2e2552');ctx.fillStyle=g;ctx.fillRect(e.x0,e.y0,e.x1-e.x0,e.y1-e.y0)},
+ skyObj(ctx,e){
+  for(const s of stars){if(s.x<e.x0||s.x>e.x1||s.y<e.y0||s.y>e.y1)continue;ctx.fillStyle=`rgba(255,255,255,${s.a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,TAU);ctx.fill()}
+  if(e.vis(-1900,-1200,-1700,-1000)){ctx.fillStyle='#f3ecd2';ctx.beginPath();ctx.arc(-1800,-1100,70,0,TAU);ctx.fill()}
+  ctx.fillStyle='#1b2140';ctx.beginPath();ctx.moveTo(-8400,60);for(const p of mtn)ctx.lineTo(p[0],p[1]);ctx.lineTo(8400,60);ctx.fill()},
+ hills(ctx){ctx.fillStyle='#121829';ctx.beginPath();ctx.moveTo(-8400,60);for(const p of hills)ctx.lineTo(p[0],p[1]);ctx.lineTo(8400,60);ctx.fill()},
+ ground(ctx,e){if(e.y1>30){const g=ctx.createLinearGradient(0,30,0,2500);g.addColorStop(0,'#141812');g.addColorStop(1,'#07080a');ctx.fillStyle=g;ctx.fillRect(e.x0,30,e.x1-e.x0,e.y1-30)}},
+ wheel(ctx,e){if(!e.vis(1100,-400,1600,45))return;
+  const cx=1350,cy=-170,Rr=210;ctx.strokeStyle='#3b4157';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(cx-130,40);ctx.lineTo(cx,cy);ctx.lineTo(cx+130,40);ctx.stroke();
+  ctx.lineWidth=3;ctx.strokeStyle='#59627f';ctx.beginPath();ctx.arc(cx,cy,Rr,0,TAU);ctx.stroke();
+  ctx.lineWidth=1.4;for(let i=0;i<16;i++){const a=i/16*TAU;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Rr*Math.cos(a),cy+Rr*Math.sin(a));ctx.stroke()}
+  for(let i=0;i<48;i++){const a=i/48*TAU;ctx.fillStyle=i%2?'#ffcf6b':'#ff6b9a';ctx.beginPath();ctx.arc(cx+Rr*Math.cos(a),cy+Rr*Math.sin(a),4,0,TAU);ctx.fill()}
+  for(let i=0;i<16;i++){const a=i/16*TAU+.2;ctx.fillStyle='#2a3044';ctx.fillRect(cx+Rr*Math.cos(a)-9,cy+Rr*Math.sin(a)+2,18,14)}},
+ trees(ctx,e){ctx.fillStyle='#0b1611';
+  for(const t of trees){const w=t.h*.3;if(!e.vis(t.x-w,t.b-t.h,t.x+w,t.b))continue;
+   ctx.fillRect(t.x-t.h*.03,t.b-t.h*.15,t.h*.06,t.h*.15);
+   for(let k=0;k<3;k++){const bt=t.b-t.h*.12-k*t.h*.25,tp=bt-t.h*.42,hw=t.h*(.36-k*.08)*.8;ctx.beginPath();ctx.moveTo(t.x-hw,bt);ctx.lineTo(t.x,tp);ctx.lineTo(t.x+hw,bt);ctx.fill()}}},
+ truck(ctx,e){if(!e.vis(-990,-40,-820,52))return;
+  ctx.fillStyle='#7b3328';ctx.fillRect(-985,-22,160,60);ctx.fillStyle='#ffd27a';ctx.fillRect(-955,-8,95,24);
+  ctx.fillStyle='#1d1d22';ctx.fillRect(-955,-40,95,16);ctx.fillStyle='#ffd27a';ctx.font=`700 13px ${CF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RACLETTE',-907,-31.5);
+  ctx.fillStyle='#0c0d10';ctx.beginPath();ctx.arc(-955,40,10,0,TAU);ctx.arc(-855,40,10,0,TAU);ctx.fill()},
+ led(ctx,e){if(!e.vis(-290,-200,290,70))return;
+  ctx.save();ctx.beginPath();ctx.rect(-170,-125,340,155);ctx.clip();
+  let g=ctx.createLinearGradient(-170,0,170,0);g.addColorStop(0,'#2b0f5e');g.addColorStop(.5,'#0f3f8f');g.addColorStop(1,'#5a0f4f');ctx.fillStyle=g;ctx.fillRect(-170,-125,340,155);
+  ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=3;for(let r=20;r<200;r+=16){ctx.beginPath();ctx.arc(0,-45,r,0,TAU);ctx.stroke()}
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.font=`700 26px ${CF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('TBZ OPEN AIR',0,-95);
+  if(e.s*1.2>=4){const p=1.2;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=.2;ctx.beginPath();
+   for(let x=Math.max(-170,Math.floor(e.x0/p)*p);x<=Math.min(170,e.x1);x+=p){ctx.moveTo(x,Math.max(-125,e.y0));ctx.lineTo(x,Math.min(30,e.y1))}
+   for(let y=Math.max(-125,Math.floor(e.y0/p)*p);y<=Math.min(30,e.y1);y+=p){ctx.moveTo(Math.max(-170,e.x0),y);ctx.lineTo(Math.min(170,e.x1),y)}ctx.stroke()}
+  ctx.restore();ctx.strokeStyle='#050507';ctx.lineWidth=2;ctx.strokeRect(-170,-125,340,155);
+  ctx.strokeStyle='#8e959e';ctx.lineWidth=1.2;ctx.beginPath();
+  ctx.moveTo(-252,-162);ctx.lineTo(252,-162);ctx.moveTo(-252,-150);ctx.lineTo(252,-150);
+  for(let x=-252,u=0;x<252;x+=12,u^=1){ctx.moveTo(x,u?-162:-150);ctx.lineTo(x+12,u?-150:-162)}
+  for(const sx of[-1,1]){const a=sx*240-6,b=sx*240+6;ctx.moveTo(a,-162);ctx.lineTo(a,40);ctx.moveTo(b,-162);ctx.lineTo(b,40);
+   for(let y=-150,u=0;y<40;y+=12,u^=1){ctx.moveTo(u?a:b,y);ctx.lineTo(u?b:a,y+12)}}
+  ctx.stroke();
+  for(const sx of[-1,1]){const cx=sx*205;ctx.strokeStyle='#555';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(cx-12,-150);ctx.lineTo(cx-12,-142);ctx.moveTo(cx+12,-150);ctx.lineTo(cx+12,-142);ctx.stroke();
+   for(let i=0;i<9;i++){const y=-142+i*9;ctx.fillStyle='#1b1c21';ctx.fillRect(cx-14,y,28,8.4);ctx.strokeStyle='#30333a';ctx.lineWidth=.5;ctx.beginPath();for(let k=1;k<6;k++){ctx.moveTo(cx-12,y+k*1.4);ctx.lineTo(cx+12,y+k*1.4)}ctx.stroke()}}
+  for(const[hx,,c]of beams){ctx.fillStyle='#24262c';ctx.fillRect(hx-4,-148,8,6);ctx.fillStyle=c;ctx.beginPath();ctx.arc(hx,-143,1.8,0,TAU);ctx.fill()}},
+ beams(ctx,e){if(!e.vis(-330,-380,330,260))return;
+  ctx.save();ctx.globalCompositeOperation='lighter';let g;
+  for(const[hx,tx,c]of beams){g=ctx.createLinearGradient(0,-146,0,70);g.addColorStop(0,c+'66');g.addColorStop(1,c+'05');ctx.fillStyle=g;
+   ctx.beginPath();ctx.moveTo(hx-2,-144);ctx.lineTo(hx+2,-144);ctx.lineTo(tx+30,70);ctx.lineTo(tx-30,70);ctx.fill()}
+  g=ctx.createRadialGradient(0,6,0,0,6,48);g.addColorStop(0,'rgba(255,245,230,.14)');g.addColorStop(1,'rgba(255,245,230,0)');ctx.fillStyle=g;ctx.fillRect(-50,-42,100,96);
+  g=ctx.createRadialGradient(0,-60,0,0,-60,320);g.addColorStop(0,'rgba(120,80,255,.10)');g.addColorStop(1,'rgba(120,80,255,0)');ctx.fillStyle=g;ctx.fillRect(-320,-380,640,640);
+  ctx.restore()},
+ band(ctx,e){if(!e.vis(-290,-20,290,70))return;
+  ctx.fillStyle='#1d1f25';ctx.fillRect(-115,28,70,12);
+  person(ctx,-80,'#2f3a52','#d6a888','#1a1a1a',false);
+  ctx.fillStyle='#2a2d36';ctx.beginPath();ctx.arc(-80,26,8,0,TAU);ctx.fill();ctx.fillStyle='#c9ccd2';ctx.beginPath();ctx.arc(-80,26,6,0,TAU);ctx.fill();
+  ctx.fillStyle='#b0172f';ctx.font=`700 4px ${CF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('VF',-80,26);
+  ctx.fillStyle='#d9b450';ctx.beginPath();ctx.ellipse(-96,8,8,1.6,-.15,0,TAU);ctx.ellipse(-62,6,9,1.6,.15,0,TAU);ctx.fill();
+  person(ctx,72,'#245f7a','#c99474','#3a2412',false);
+  ctx.save();ctx.translate(72,15);ctx.rotate(-.45);ctx.fillStyle='#8a4b22';ctx.beginPath();ctx.ellipse(0,0,5.5,3.8,0,0,TAU);ctx.fill();ctx.fillStyle='#3a2414';ctx.fillRect(4,-.6,14,1.2);ctx.restore();
+  ctx.fillStyle='#202228';for(const mx of[-16,16]){ctx.beginPath();ctx.moveTo(mx-7,40);ctx.lineTo(mx+7,40);ctx.lineTo(mx+5,35);ctx.lineTo(mx-5,35);ctx.fill()}
+  const sk='#e2b596';
+  ctx.strokeStyle='#c8324a';ctx.lineWidth=1.7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-4.4,3.4);ctx.lineTo(-6,12);ctx.lineTo(-5.4,18);ctx.stroke();
+  person(ctx,0,'#c8324a',sk,'#3b2415',true);
+  ctx.fillStyle='rgba(255,255,255,.88)';ctx.font=`700 3.4px ${CF}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('VF',0,10);
+  ctx.font=`600 1.4px ${CF}`;ctx.fillText('EFZ',0,12.6);
+  ctx.fillStyle='#2a1a12';ctx.beginPath();ctx.arc(-.9,-2.4,.24,0,TAU);ctx.arc(.9,-2.4,.24,0,TAU);ctx.fill();
+  ctx.strokeStyle='#ddd';ctx.lineWidth=.14;ctx.beginPath();ctx.moveTo(-2.4,-2.1);ctx.quadraticCurveTo(-3.2,1,-2.8,4);ctx.stroke();
+  ctx.fillStyle='#e8e8e8';ctx.beginPath();ctx.arc(-2.45,-2.1,.35,0,TAU);ctx.fill();
+  ctx.strokeStyle='#2b2d33';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(7,40);ctx.lineTo(7,6);ctx.lineTo(4.8,1.4);ctx.moveTo(7,40);ctx.lineTo(4,40);ctx.moveTo(7,40);ctx.lineTo(10,40);ctx.stroke();
+  ctx.strokeStyle='#c8324a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(4.4,3.2);ctx.lineTo(7.2,7.5);ctx.lineTo(4.9,1.6);ctx.stroke();
+  ctx.strokeStyle='#1c1d22';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(2.9,-.3);ctx.lineTo(5.6,1.9);ctx.stroke();
+  ctx.fillStyle=sk;ctx.beginPath();ctx.arc(4.6,1.1,.75,0,TAU);ctx.fill();
+  ctx.fillStyle='#b9bcc2';ctx.beginPath();ctx.arc(2.45,-.75,.95,0,TAU);ctx.fill();
+  if(e.s>18){ctx.save();ctx.beginPath();ctx.arc(2.45,-.75,.95,0,TAU);ctx.clip();ctx.strokeStyle='rgba(40,40,45,.6)';ctx.lineWidth=.05;ctx.beginPath();
+   for(let k=-1;k<=1;k+=.18){ctx.moveTo(2.45+k,-1.8);ctx.lineTo(2.45+k,.3);ctx.moveTo(1.4,-.75+k);ctx.lineTo(3.5,-.75+k)}ctx.stroke();ctx.restore()}
+  ctx.fillStyle='#121317';ctx.fillRect(-275,40,550,24);ctx.fillStyle='#3a3d45';ctx.fillRect(-275,40,550,1.2)},
+ crowd(ctx,e,a,b){for(let i=a;i<=b;i++){const r=crowd[i],rr=3.4*r.s;if(r.y-rr*4>e.y1||r.y+rr*4<e.y0)continue;
+  for(const p of r.row){if(p.x+rr*2.5<e.x0||p.x-rr*2.5>e.x1)continue;
+   const c=8+Math.round(p.sh*10);ctx.fillStyle=`rgb(${c},${c},${c+4})`;
+   ctx.beginPath();ctx.ellipse(p.x,p.y+rr*2.3,rr*2.2,rr*1.4,0,0,TAU);ctx.fill();
+   ctx.beginPath();ctx.arc(p.x,p.y,rr,0,TAU);ctx.fill();
+   if(p.ph){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=rr*.55;ctx.beginPath();ctx.moveTo(p.x+rr*1.4,p.y+rr*1.4);ctx.lineTo(p.x+p.dx+rr*1.2,p.y-rr*2.4);ctx.stroke();
+    ctx.fillStyle='#d7ecff';ctx.fillRect(p.x+p.dx+rr*.8,p.y-rr*3.6,rr*.9,rr*1.5)}}}}
+};
+
+P.star=function(ctx,e){if(!e.vis(-110,-110,110,340))return;
+  ctx.strokeStyle='#8e959e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,95);ctx.lineTo(0,150);ctx.moveTo(0,150);ctx.lineTo(-70,330);ctx.moveTo(0,150);ctx.lineTo(70,330);ctx.moveTo(0,150);ctx.lineTo(0,320);ctx.stroke();
+  ctx.fillStyle='#f4f5f6';ctx.fillRect(-95,-95,190,190);ctx.strokeStyle='#9aa0a8';ctx.lineWidth=1.5;ctx.strokeRect(-95,-95,190,190);
+  ctx.fillStyle='#111214';const N=36,R=82;for(let i=0;i<N;i+=2){const a1=i/N*TAU,a2=(i+1)/N*TAU;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a1,a2);ctx.closePath();ctx.fill()}
+  ctx.strokeStyle='#111214';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke()};
+// Ebenen mit Distanz (mm) für die Schärfentiefe
+const BUCKETS=[[0,0],[1,1],[2,2],[3,3],[4,5],[6,8],[9,12],[13,17],[18,22]];
+const LAYERS=[
+ {d:null,fn:P.skyBase},{d:Infinity,fn:P.skyObj},{d:4e6,fn:P.hills},{d:null,fn:P.ground},
+ {d:150e3,fn:P.wheel},{d:220e3,fn:P.trees},{d:60e3,fn:P.truck},
+ {d:14e3,fn:P.led},{d:13e3,fn:P.beams,comp:'lighter'},{d:12e3,fn:P.band},
+ ...BUCKETS.map(([a,b])=>{let sum=0;for(let i=a;i<=b;i++)sum+=crowd[i].dist;
+   const yT=crowd[a].y-3.4*crowd[a].s*4,yB=crowd[b].y+3.4*crowd[b].s*4;
+   return{d:sum/(b-a+1),fn:(c,e)=>P.crowd(c,e,a,b),vis:e=>!(yT>e.y1||yB<e.y0)}}),
+ {d:4000,fn:(c,e)=>{if(st.fb&&st.star)P.star(c,e)},vis:()=>st.fb&&st.star}
+];
+function ext(v){const x0=v.cx-v.W/2/v.s,x1=v.cx+v.W/2/v.s,y0=v.cy-v.H/2/v.s,y1=v.cy+v.H/2/v.s;
+  return{x0,x1,y0,y1,s:v.s,vis:(a,b,c,d)=>!(c<x0||a>x1||d<y0||b>y1)}}
+function paint(ctx,v,fn){ctx.save();ctx.translate(v.ox+v.W/2-v.cx*v.s,v.oy+v.H/2-v.cy*v.s);ctx.scale(v.s,v.s);fn(ctx,ext(v));ctx.restore()}
+
+/* ---------- UI ---------- */
+const sensEl=$('sensors');
+sensEl.innerHTML=SENSORS.map((s,i)=>`<label id="sl${i}" title="${s.use}"><input type="radio" name="sensor" id="sr${i}" value="${i}"><span class="n">${s.name}</span><span class="d">${nf(s.w,s.w%1?1:0)} × ${nf(s.h,s.h%1?1:0)} mm</span></label>`).join('');
+sensEl.addEventListener('change',e=>setSensor(+e.target.value));
+const cmp=$('cmp');{const k=240/43.8;let h='';
+  [...SENSORS.keys()].reverse().forEach(i=>{const s=SENSORS[i];h+=`<rect data-i="${i}" tabindex="0" x="${130-s.w*k/2}" y="${98-s.h*k/2}" width="${s.w*k}" height="${s.h*k}" rx="1.5"><title>${s.name}</title></rect>`});
+  cmp.innerHTML=h;
+  cmp.addEventListener('click',e=>{const i=e.target.closest('rect')?.dataset.i;if(i!=null)setSensor(+i)});
+  cmp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const i=e.target.dataset?.i;if(i!=null){e.preventDefault();setSensor(+i)}}})}
+const chipEl=$('chips');chipEl.innerHTML=CHIPS.map(c=>`<button type="button" data-f="${c}">${c}</button>`).join('');
+chipEl.addEventListener('click',e=>{const f=e.target.dataset?.f;if(f){st.f=+f;update()}});
+const fr=$('fr');$('fticks').innerHTML=[4,10,50,200,1000].map(v=>{const q=Math.log(v/4)/Math.log(250);return`<span style="left:calc(8px + ${q.toFixed(4)} * (100% - 16px));${v===4?'transform:translateX(-8px)':v===1000?'transform:translateX(calc(-100% + 8px))':''}">${v}${v===1000?' mm':''}</span>`}).join('');const toV=f=>1000*Math.log(f/FMIN)/Math.log(FMAX/FMIN),toF=v=>FMIN*Math.pow(FMAX/FMIN,v/1000);
+fr.addEventListener('input',()=>{let f=toF(+fr.value);f=f<10?Math.round(f*10)/10:Math.round(f);st.f=f;update('f')});
+const kr=$('kr'),kchip=$('kchips');kchip.innerHTML=KS.map((k,i)=>`<button type="button" data-i="${i}">${fmtK(k)}</button>`).join('');
+kchip.addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!=null){st.ki=+i;update()}});
+kr.addEventListener('input',()=>{st.ki=+kr.value;update('k')});
+const sr=$('sr'),schip=$('schips');schip.innerHTML=SCHIPS.map((c,i)=>`<button type="button" data-i="${i}">${c.t}</button>`).join('');
+schip.addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!=null){st.s=SCHIPS[+i].s;update()}});
+const toS=v=>500*Math.pow(1000,v/4000),fromS=s=>isFinite(s)?4000*Math.log(s/500)/Math.log(1000):4000;
+sr.addEventListener('input',()=>{const s=toS(+sr.value);st.s=s<10000?Math.round(s):Math.round(s/10)*10;update('s')});
+$('all').addEventListener('change',()=>update());
+$('expo').addEventListener('change',()=>update());
+const fbon=$('fbon'),fbR=$('fb'),fbmsg=$('fbmsg');
+const ffR=$('ff');
+function defocus(){const [a,b]=FFR(),h=(b-a)/2;st.s=Math.round(TARGET()+(Math.random()<.5?-1:1)*h*(.3+Math.random()*.5))}
+function setRange(){const [a,b]=FFR();ffR.min=a;ffR.max=b;$('ffticks').innerHTML=`<span>${nf(a/1000,1)} m</span><span>${nf(b/1000,1)} m</span>`;
+  $('fbziel').textContent=st.star?'Siemensstern in 4 m':'Sängerin auf der Bühne in 12 m';$('starbtn').textContent=st.star?'Siemensstern ausblenden':'Siemensstern einblenden'}
+$('starbtn').addEventListener('click',()=>{st.star=!st.star;setRange();defocus();fbmsg.textContent='';fbmsg.className='fbmsg';buildOv();update()});
+function newErr(){st.err=(Math.random()<.5?-1:1)*(0.04+Math.random()*0.06);st.ring=0;fbR.value=0;fbmsg.textContent='';fbmsg.className='fbmsg';setRange();
+  defocus()}
+ffR.addEventListener('input',()=>{st.s=+ffR.value;update('ff')});
+fbon.addEventListener('change',()=>{st.fb=fbon.checked;$('fbpanel').hidden=!st.fb;
+  if(st.fb){newErr();if(st.si!==1)st.si=1}
+  buildOv();update();if(st.fb)try{$('fbpanel').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}});
+fbR.addEventListener('input',()=>{st.ring=+fbR.value/1000;fbmsg.textContent='';fbmsg.className='fbmsg';update('fb')});
+$('fbnew').addEventListener('click',()=>{newErr();update()});
+$('fbcheck').addEventListener('click',()=>{const S=SENSORS[st.si],e=Math.abs(st.err-st.ring),tol=S.d/1500*KS[0];
+  if(e<=tol){fbmsg.textContent=`Abweichung ${nf(e,3)} mm: Das Auflagemass stimmt.`;fbmsg.className='fbmsg ok'}
+  else{fbmsg.textContent=`Noch nicht genau: Abweichung ${nf(e,3)} mm (Ziel ≤ ${nf(tol,3)} mm).`;fbmsg.className='fbmsg bad'}});
+$('zchips').addEventListener('click',e=>{const f=e.target.dataset?.f;if(f){st.f=+f;update()}});
+function setSensor(i){if(i===st.si)return;const old=SENSORS[st.si];
+  if($('keep').checked){let f=st.f*SENSORS[i].d/old.d;f=Math.min(FMAX,Math.max(FMIN,f));st.f=f<10?Math.round(f*10)/10:Math.round(f)}
+  st.si=i;update()}
+
+const lp=v=>Math.log(v/8)/Math.log(2000/8);
+$('bar').innerHTML=ZONES.map(z=>`<div style="width:${(lp(z.b)-lp(z.a))*100}%;background:var(${z.c})" title="${z.t}"></div>`).join('');
+$('barlab').innerHTML=[8,20,40,65,300,2000].map((v,i,a)=>`<span style="left:${lp(v)*100}%;${i===0?'transform:none':i===a.length-1?'transform:translateX(-100%)':''}">${v}${v===2000?' mm':''}</span>`).join('');
+
+/* ---------- Iris ---------- */
+function drawIris(k,ki){const N=9,ro=46*(1.4/k),rot=ki*0.12;let pts=[];
+  for(let i=0;i<N;i++){const a=rot+i/N*TAU;pts.push([60+ro*Math.cos(a),60+ro*Math.sin(a)])}
+  let seams='';for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;
+    seams+=`M${q[0]} ${q[1]}L${q[0]+dx/l*90} ${q[1]+dy/l*90}`}
+  const poly=pts.map(p=>p.join(' ')).join('L');
+  $('iris').innerHTML=`<defs><clipPath id="ic"><circle cx="60" cy="60" r="50"/></clipPath><radialGradient id="ilight"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe3ff"/></radialGradient><linearGradient id="iblade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4e57"/><stop offset="1" stop-color="#25282e"/></linearGradient></defs>
+  <circle cx="60" cy="60" r="59" fill="#16181c"/><circle cx="60" cy="60" r="50" fill="url(#ilight)"/>
+  <g clip-path="url(#ic)"><path d="M10 60a50 50 0 1 0 100 0a50 50 0 1 0 -100 0ZM${poly}Z" fill="url(#iblade)" fill-rule="evenodd"/><path d="${seams}" stroke="#15171b" stroke-width="1.2" fill="none"/></g>
+  <circle cx="60" cy="60" r="50" fill="none" stroke="#0c0d10" stroke-width="2"/>`}
+
+/* ---------- Strahlengang ---------- */
+function drawRay(S,f,k){
+  const W=900,H=315,ay=162,xs=845,ks=Math.min(6,500/f,220/S.w),fp=f*ks,xl=xs-fp,hs=S.w/2*ks,sl=S.w/(2*f),dy=xl*sl;
+  const ry=Math.min(122,Math.max(64,hs+12));
+  const th=2*Math.atan(sl),r=Math.min(110,xl-70);
+  let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>`;
+  o+=`<line x1="0" y1="${ay}" x2="${W}" y2="${ay}" stroke="var(--line)" stroke-dasharray="6 5"/>`;
+  o+=`<polygon points="${xl},${ay} 0,${ay-dy} 0,${ay+dy}" fill="var(--fov)"/>`;
+  o+=`<polygon points="${xl},${ay} ${xs},${ay-hs} ${xs},${ay+hs}" fill="var(--fov)"/>`;
+  o+=`<line x1="${xs}" y1="${ay-hs}" x2="0" y2="${ay+dy}" stroke="var(--ray)" stroke-width="1.8"/>`;
+  o+=`<line x1="${xs}" y1="${ay+hs}" x2="0" y2="${ay-dy}" stroke="var(--ray)" stroke-width="1.8"/>`;
+  if(r>18){const c=Math.cos(th/2),s=Math.sin(th/2);
+    o+=`<path d="M${xl-r*c} ${ay-r*s} A${r} ${r} 0 0 0 ${xl-r*c} ${ay+r*s}" fill="none" stroke="var(--ray)" stroke-width="2"/>`;
+    const lx=Math.max(80,xl-r-10),hw=(xl-lx+70)*sl,y1=hw>34?ay-9:ay-hw-34,y2=hw>34?ay+17:ay-hw-10;
+    o+=`<text x="${lx}" y="${y1}" text-anchor="end" font-size="14" fill="var(--muted)" font-family="var(--font-body)">Bildwinkel</text><text x="${lx}" y="${y2}" text-anchor="end" font-size="24" fill="var(--ray)" font-family="var(--font-mono)">${nf(deg(th),1)}°</text>`}
+  o+=`<ellipse cx="${xl}" cy="${ay}" rx="8" ry="${ry}" fill="var(--lens)" fill-opacity=".8"/>`;
+  o+=`<text x="${xl}" y="${ay+ry+22}" text-anchor="middle" font-size="15" fill="var(--ink)" font-family="var(--font-body)">Linse</text>`;
+  const dyy=ay-ry-16;o+=`<line x1="${xl}" y1="${dyy}" x2="${xs}" y2="${dyy}" stroke="var(--muted)" stroke-width="1.4" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+  const tcx=Math.min((xl+xs)/2,W-105);
+  o+=`<text x="${tcx}" y="${dyy-8}" text-anchor="middle" font-size="16" fill="var(--ink)" font-family="var(--font-body)" font-weight="600">Brennweite f = ${fmtF(f)} mm</text>`;
+  o+=`<rect x="${xs-3}" y="${ay-hs}" width="6" height="${hs*2}" fill="var(--lens)"/>`;
+  o+=`<circle cx="${xs}" cy="${ay}" r="3.5" fill="var(--ink)"/>`;
+  o+=`<text x="${W-4}" y="${ay-hs-10}" text-anchor="end" font-size="14" fill="var(--muted)" font-family="var(--font-body)">Brennpunkt</text>`;
+  o+=`<text x="${W-4}" y="${ay+hs+22}" text-anchor="end" font-size="15" fill="var(--ink)" font-family="var(--font-body)">Sensor ${nf(S.w,1)} mm</text>`;
+  o+=`<text x="6" y="18" font-size="14" fill="var(--muted)" font-family="var(--font-body)">← zum Motiv</text>`;
+  let L=1;for(const n of[1,2,5,10,20,50,100])if(n*ks<=130)L=n;
+  o+=`<line x1="12" y1="${H-14}" x2="${12+L*ks}" y2="${H-14}" stroke="var(--ink)" stroke-width="2.5"/><line x1="12" y1="${H-20}" x2="12" y2="${H-8}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${12+L*ks}" y1="${H-20}" x2="${12+L*ks}" y2="${H-8}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  o+=`<text x="${18+L*ks}" y="${H-9}" font-size="14" fill="var(--muted)" font-family="var(--font-mono)">${L} mm</text>`;
+  $('ray').innerHTML=o;
+}
+
+/* ---------- Lupe für «Blende und Schärfentiefe» ---------- */
+const LZ=3;let lupeOn=false,lupePos=null;
+function lupeRefresh(){if(!lupeOn)return;const L=$('lupesvg');L.innerHTML=$('ap').innerHTML.replace(/id="([^"]+)"/g,'id="L-$1"').replace(/url\(#([^)]+)\)/g,'url(#L-$1)');lupeMove()}
+function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$('ap'),box=$('apbox'),lu=$('lupe'),L=$('lupesvg');const m=ap.getScreenCTM();if(!m)return;
+  const pt=ap.createSVGPoint();pt.x=lupePos[0];pt.y=lupePos[1];const v=pt.matrixTransform(m.inverse());const sc=m.a*LZ,D=lu.offsetWidth||260;
+  L.setAttribute('width',900*sc);L.setAttribute('height',310*sc);L.style.width=900*sc+'px';L.style.height=310*sc+'px';L.style.left=(D/2-v.x*sc)+'px';L.style.top=(D/2-v.y*sc)+'px';
+  const br=box.getBoundingClientRect();lu.style.left=(lupePos[0]-br.left-D/2)+'px';lu.style.top=(lupePos[1]-br.top-D/2)+'px'}
+(()=>{const ap=$('ap'),lu=$('lupe');
+  const show=e=>{lupePos=[e.clientX,e.clientY];if(!lupeOn){lupeOn=true;lu.hidden=false;lupeRefresh()}else lupeMove()};
+  ap.addEventListener('pointermove',show);ap.addEventListener('pointerdown',show);
+  const hide=()=>{lupeOn=false;lu.hidden=true};ap.addEventListener('pointerleave',hide);ap.addEventListener('pointercancel',hide);ap.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')hide()})})();
+
+/* ---------- Blende und Schärfentiefe (schematisch) ---------- */
+function drawAp(S,f,k,s){
+  const W=900,ay=145,xS=740,c=8,ryL=92,bt=104,L=Math.round(120+210*Math.log(Math.max(f,4)/4)/Math.log(250)),xL=xS-L,xA=xL-24,R=Math.min(100,L*0.3*1.4/k); // Bildseite wächst mit f, Öffnung = f/k
+  const {c0,near,far}=dof(S,f,k,s);
+  const Xinf=30,Xmin=48,Xa=Math.round(Xmin+0.55*(xA-Xmin)),ref=isFinite(s)?s:2*near;
+  const X=d=>!isFinite(d)?Xinf:Math.max(Xmin,xA-d/ref*(xA-Xa));
+  const rhoH=isFinite(far)?1:Math.min(1,coc(Infinity,s,f,k)/c0);
+  const xiFar=(R*xS+rhoH*c*xL)/(R+rhoH*c),xiNear=R-c>0.5?(R*xS-c*xL)/(R-c):W+200;
+  const F='font-family="var(--font-body)"';
+  const sub=(b,t)=>`${b}<tspan dy="4" font-size="12">${t}</tspan><tspan dy="-4">`;
+  const pts=[
+    {d:far,xi:xiFar,col:'var(--ray)',w:1.8,dash:'',row:2,lab:sub('a','h'),txt:'hintere Grenze'},
+    {d:near,xi:xiNear,col:'var(--lens)',w:1.8,dash:'6 4',row:0,lab:sub('a','v'),txt:'vordere Grenze'},
+    {d:s,xi:xS,col:'var(--ink)',w:2.8,dash:'',row:1,lab:'a<tspan>',txt:'Fokus'}];
+  const Dl=DELTA();if(Dl!==0){const rho=Math.abs(Dl)/(k*c0),rc=rho*c;pts[2].xi=Dl>0?(R*xS+rc*xL)/(R+rc):(rc<R*.9?(R*xS-rc*xL)/(R-rc):W+60);pts[2].txt='Fokus (Auflagemass falsch)'}
+  const none=!isFinite(near);if(none)pts.splice(0,2);
+  let o=`<defs>${['ray','lens','ink','sharp-ink'].map(n=>`<marker id="m-${n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${n})"/></marker>`).join('')}<clipPath id="apclip"><rect x="0" y="0" width="${W}" height="310"/></clipPath></defs><g clip-path="url(#apclip)">`;
+  o+=`<line x1="0" y1="${ay}" x2="${W}" y2="${ay}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="14 4 2 4"/>`;
+  // Schärfentiefe-Bereich auf der Achse
+  const xn=none?0:X(near),xf=none?0:X(far);
+  if(!none)o+=`<rect x="${xf}" y="${ay-5}" width="${Math.max(2,xn-xf)}" height="10" fill="var(--sharp)"/>`;
+  // Lichtkegel
+  for(const p of pts){const x=X(p.d),da=p.dash?`stroke-dasharray="${p.dash}"`:'';
+    for(const sg of[-1,1]){const ye=ay+sg*R;
+      o+=`<line x1="${x}" y1="${isFinite(p.d)?ay:ye}" x2="${xA}" y2="${ye}" stroke="${p.col}" stroke-width="${p.w}" ${da}/>`;
+      o+=`<line x1="${xA}" y1="${ye}" x2="${xL}" y2="${ye}" stroke="${p.col}" stroke-width="${p.w}" ${da}/>`;
+      const yS=ay+sg*R*(1-(xS-xL)/(p.xi-xL));
+      o+=`<line x1="${xL}" y1="${ye}" x2="${xS}" y2="${yS}" stroke="${p.col}" stroke-width="${p.w}" ${da}/>`;
+      if(p.xi>xS+0.5)o+=`<line x1="${xS}" y1="${yS}" x2="${p.xi}" y2="${ay}" stroke="${p.col}" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+      else if(p.xi<xS-0.5)o+=``;}
+  }
+  // Bildpunkte markieren und beschriften
+  {const lb={'var(--ray)':['h',-1],'var(--lens)':['v',-1],'var(--ink)':['',1]};const used=[];
+   for(const p of pts){if(!(p.xi>xL+8&&p.xi<W-6))continue;const [t,side]=lb[p.col];
+     o+=`<circle cx="${p.xi}" cy="${ay}" r="4" fill="${p.col}" stroke="var(--panel)" stroke-width="1.5"/>`;
+     let ty=side<0?ay+26:ay-26;if(used.some(u=>Math.abs(u-p.xi)<34&&side<0))ty+=16;if(side<0)used.push(p.xi);
+     const nm=t?`a<tspan dy="3" font-size="11">${t}</tspan><tspan dy="-3">'</tspan>`:"a'";
+     o+=`<text x="${t?p.xi:p.xi+12}" y="${ty}" text-anchor="${t?'middle':'start'}" font-size="14" font-weight="700" fill="${p.col}" ${F}>${nm}</text>`}}
+  // Linse, Blende, Sensor
+  o+=`<ellipse cx="${xL}" cy="${ay}" rx="13" ry="${ryL}" fill="var(--lens)" fill-opacity=".22" stroke="var(--lens)" stroke-width="1.5"/>`;
+  o+=`<rect x="${xA-4}" y="${ay-bt}" width="8" height="${bt-R}" fill="var(--ink)"/><rect x="${xA-4}" y="${ay+R}" width="8" height="${bt-R}" fill="var(--ink)"/>`;
+  o+=`<text x="${xA-10}" y="${ay-bt+2}" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)" ${F}>k = ${fmtK(k)}</text>`;
+  {const yf=ay-bt-14;o+=`<line x1="${xL}" y1="${yf}" x2="${xS}" y2="${yf}" stroke="var(--muted)" stroke-width="1.4" marker-start="url(#m-ink)" marker-end="url(#m-ink)"/><line x1="${xL}" y1="${yf-6}" x2="${xL}" y2="${ay-ryL}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+   o+=`<text x="${(xL+xS)/2}" y="${yf-7}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)" ${F}>Brennweite f = ${fmtF(f)} mm</text>`}
+  o+=`<line x1="${xS}" y1="${ay-bt}" x2="${xS}" y2="${ay+bt}" stroke="var(--muted)" stroke-width="1"/>`;
+  o+=`<rect x="${xS-2.5}" y="${ay-18}" width="5" height="36" fill="var(--ink)"/>`;
+  o+=`<text x="${xS+7}" y="${ay-bt+12}" font-size="14" fill="var(--muted)" ${F}>Sensor</text>`;
+  o+=`<rect x="${xS+5}" y="${ay-c}" width="4" height="${2*c}" fill="var(--accent)"/>`;
+  // Punkte
+  for(const p of pts){const x=X(p.d);o+=`<circle cx="${x}" cy="${ay}" r="5" fill="var(--panel)" stroke="${p.col}" stroke-width="2"/>`}
+  if(none){}else if(!isFinite(far)||!isFinite(s))o+=`<text x="${Xinf}" y="${ay+26}" text-anchor="middle" font-size="16" fill="var(--muted)" ${F}>∞</text>`;
+  else if(X(far)<=Xmin)o+=`<text x="${Xmin}" y="${ay+26}" text-anchor="middle" font-size="13" fill="var(--muted)" ${F}>weiter</text><path d="M${Xmin-14} ${ay+34}l-8 0m0 0l4 -3m-4 3l4 3" stroke="var(--muted)" fill="none"/>`;
+  // Bemassung unten
+  for(const p of pts){const x=X(p.d),y=258+p.row*18;
+    o+=`<line x1="${x}" y1="${ay+6}" x2="${x}" y2="${y}" stroke="${p.col}" stroke-width="1" stroke-dasharray="2 3"/>`;
+    o+=`<line x1="${x}" y1="${y}" x2="${xL}" y2="${y}" stroke="${p.col}" stroke-width="1.3" marker-start="url(#m-${p.col.slice(6,-1)})" marker-end="url(#m-${p.col.slice(6,-1)})"/>`;
+    o+=`<text x="${xL+12}" y="${y+5}" font-size="15" fill="${p.col==='var(--ink)'?'var(--ink)':p.col}" ${F} font-weight="600">${p.lab} = ${fmtD(p.d)}</tspan><tspan font-weight="400" fill="var(--muted)" font-size="13">  ${p.txt}</tspan></text>`}
+  o+=`<line x1="${xL}" y1="${ay+bt}" x2="${xL}" y2="300" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  // Schärfentiefe oben
+  const yb=30;if(none)o+=`<text x="${Math.max(170,xA-160)}" y="${yb-9}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent)" ${F}>Nichts ist scharf: Auflagemass falsch</text>`;else{o+=`<line x1="${xf}" y1="${ay-6}" x2="${xf}" y2="${yb}" stroke="var(--sharp-ink)" stroke-dasharray="2 3"/><line x1="${xn}" y1="${ay-6}" x2="${xn}" y2="${yb}" stroke="var(--sharp-ink)" stroke-dasharray="2 3"/>`;
+  if(xn-xf>16)o+=`<line x1="${xf}" y1="${yb}" x2="${xn}" y2="${yb}" stroke="var(--sharp-ink)" stroke-width="1.5" marker-start="url(#m-sharp-ink)" marker-end="url(#m-sharp-ink)"/>`;
+  else o+=`<line x1="${xf-6}" y1="${yb}" x2="${xn+6}" y2="${yb}" stroke="var(--sharp-ink)" stroke-width="1.5"/>`;
+  const st=isFinite(far)?fmtD(far-near):'∞';const lx=Math.min(Math.max((xf+xn)/2,110),Math.max(110,xA-150));
+  o+=`<text x="${lx}" y="${yb-9}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--sharp-ink)" ${F}>Schärfentiefe ${st}</text>`}
+  // Bildseite: Zerstreuungskreis und Spielraum
+  const u=c0*k/f,bsp=bimg(s,f)+DELTA(),dl=u<1?bsp*u/(1-u):NaN;
+  o+=`<text x="${W-4}" y="${ay-52}" text-anchor="end" font-size="13.5" fill="var(--accent)" ${F}>Zerstreuungskreis</text>`;
+  o+=`<text x="${W-4}" y="${ay-34}" text-anchor="end" font-size="14" font-weight="600" fill="var(--accent)" font-family="var(--font-mono)">≤ ${nf(c0,3)} mm</text>`;
+  o+=`<text x="${W-4}" y="${ay+72}" text-anchor="end" font-size="13.5" fill="var(--muted)" ${F}>Spielraum am Sensor</text>`;
+  o+=`<text x="${W-4}" y="${ay+90}" text-anchor="end" font-size="14" font-weight="600" fill="var(--ink)" font-family="var(--font-mono)">± ${isFinite(dl)?nf(dl,3):'–'} mm</text>`;
+  o+=`</g>`;
+  $('ap').innerHTML=o;lupeRefresh();
+}
+
+/* ---------- Schärfentiefe-Diagramm ---------- */
+const OBJ=[{t:'Publikum',a:770,b:11500,row:0},{t:'Sängerin',a:12000,row:0},{t:'LED-Wand',a:14000,row:1},{t:'Foodtruck',a:60000,row:0},{t:'Bäume',a:80000,b:400000,row:1},{t:'Riesenrad',a:150000,row:0},{t:'Berge',a:Infinity,row:1}];
+function drawDof(S,f,k,s){
+  const W=900,Lx=70,Rt=820,Xi=872,T=30,B=196,dmin=500,dmax=1e6,ymax=5;
+  const X=d=>!isFinite(d)?Xi:Lx+Math.log(Math.max(d,dmin)/dmin)/Math.log(dmax/dmin)*(Rt-Lx);
+  const Y=r=>B-Math.min(r,ymax)/ymax*(B-T);
+  const {c0,near,far}=dof(S,f,k,s);
+  const none=!isFinite(near),xn=none?0:X(Math.max(near,dmin)),xf=none?0:(!isFinite(far)||far>dmax?Xi:X(far));
+  let o='';
+  if(!none)o+=`<rect x="${xn}" y="${T}" width="${Math.max(2,xf-xn)}" height="${B-T}" fill="var(--sharp)"/>`;
+  for(const t of[500,1000,2000,5000,10000,20000,50000,1e5,2e5,5e5,1e6]){const x=X(t);
+    o+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="var(--line)" stroke-width="1"/><text x="${x}" y="${B+16}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-mono)">${t>=1000?t/1000:nf(t/1000,1)}</text>`}
+  o+=`<text x="${Rt}" y="${B+32}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--font-body)">Distanz in m</text>`;
+  o+=`<line x1="${Xi}" y1="${T}" x2="${Xi}" y2="${B}" stroke="var(--line)"/><text x="${Xi}" y="${B+16}" text-anchor="middle" font-size="14" fill="var(--muted)">∞</text>`;
+  o+=`<line x1="${Lx}" y1="${B}" x2="${Xi+10}" y2="${B}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  o+=`<path d="M${Rt+18} ${B-6}l6 12M${Rt+26} ${B-6}l6 12" stroke="var(--muted)" stroke-width="1.2"/>`;
+  o+=`<line x1="${Lx}" y1="${Y(1)}" x2="${Xi+10}" y2="${Y(1)}" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+  o+=`<text x="${Lx-8}" y="${Y(1)+4}" text-anchor="end" font-size="12" fill="var(--muted)">Grenze</text>`;
+  o+=`<text x="${Lx-8}" y="${(Y(1)+B)/2+4}" text-anchor="end" font-size="12" fill="var(--sharp-ink)" font-weight="600">scharf</text>`;
+  o+=`<text x="${Lx-8}" y="${T+12}" text-anchor="end" font-size="12" fill="var(--muted)">unscharf</text>`;
+  let pth='';for(let i=0;i<=320;i++){const d=dmin*Math.pow(dmax/dmin,i/320);const y=Y(coc(d,s,f,k)/c0);pth+=(i?'L':'M')+X(d).toFixed(1)+' '+y.toFixed(1)}
+  o+=`<path d="${pth}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  const yi=Y(coc(Infinity,s,f,k)/c0);o+=`<line x1="${Xi-8}" y1="${yi}" x2="${Xi+8}" y2="${yi}" stroke="var(--accent)" stroke-width="2.5"/>`;
+  const xs=X(s);o+=`<line x1="${xs}" y1="${T-6}" x2="${xs}" y2="${B}" stroke="var(--ink)" stroke-width="1.5"/><text x="${Math.min(xs,Xi-30)}" y="${T-10}" text-anchor="middle" font-size="13" fill="var(--ink)" font-weight="600">Fokus ${fmtD(s,1)}</text>`;
+  const f2=v=>isFinite(far)&&far-near<1000&&isFinite(v)&&v<1e6?nf(v/1000,2)+' m':fmtD(v);const zl=none?'Nichts ist scharf':`Schärfentiefe ${f2(near)} bis ${f2(far)}`;
+  const xsl=Math.min(xs,Xi-30);let zx=xsl+48,za='start';if(zx+240>Xi+20){zx=xsl-48;za='end'}
+  o+=`<text x="${zx}" y="${T-10}" text-anchor="${za}" font-size="13" fill="var(--sharp-ink)" font-weight="600">${zl}</text>`;
+  for(const ob of (st.fb&&st.star?[...OBJ,{t:'Siemensstern',a:4000,row:1}]:OBJ)){const y=B+52+ob.row*24;
+    if(ob.b){const a=X(ob.a),b=X(ob.b);o+=`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="var(--lens)" stroke-width="3"/><text x="${(a+b)/2}" y="${y+16}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ob.t}</text>`}
+    else{const x=X(ob.a);o+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--lens)"/><text x="${Math.min(x,Xi-22)}" y="${y+16}" text-anchor="middle" font-size="12.5" fill="var(--ink)">${ob.t}</text>`}}
+  $('dof').innerHTML=o;
+}
+
+/* ---------- Canvas ---------- */
+const camC=$('cam'),ovC=$('ov');let dpr=1,ovCache=null,raf=0;
+const SC=document.createElement('canvas'),LC=document.createElement('canvas'),OC=document.createElement('canvas');
+/* Weichzeichner: ctx.filter wo vorhanden (Chrome, Firefox, Edge), sonst Verkleinern/Vergrössern (Safari) */
+const FILTER_OK=(()=>{try{const c=document.createElement('canvas');c.width=c.height=9;const x=c.getContext('2d');x.filter='blur(2px)';x.fillStyle='#fff';x.fillRect(4,4,1,1);return x.getImageData(1,4,1,1).data[3]>0}catch(e){return false}})();
+document.documentElement.dataset.blur=FILTER_OK?'filter':'fallback';
+const POOL=[];
+function tmpC(i,w,h){let c=POOL[i];if(!c)c=POOL[i]=document.createElement('canvas');
+  const x=c.getContext('2d');
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}else{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,w,h)}
+  x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';return c}
+function blurDraw(dst,src,sig){
+  if(!(sig>=.3)){dst.drawImage(src,0,0);return}
+  if(FILTER_OK){dst.filter=`blur(${sig.toFixed(2)}px)`;dst.drawImage(src,0,0);dst.filter='none';return}
+  const W=src.width,H=src.height,F=Math.max(1.6,2*sig),steps=[];let q=1;while(q*2<F){q*=2;steps.push(q)}steps.push(F);
+  let prev=src;steps.forEach((f,i)=>{const c=tmpC(i,Math.max(1,Math.round(W/f)),Math.max(1,Math.round(H/f)));c.getContext('2d').drawImage(prev,0,0,prev.width,prev.height,0,0,c.width,c.height);prev=c});
+  for(let i=steps.length-2;i>=0;i--){const f=steps[i],c=tmpC(20+i,Math.max(1,Math.round(W/f)),Math.max(1,Math.round(H/f)));c.getContext('2d').drawImage(prev,0,0,prev.width,prev.height,0,0,c.width,c.height);prev=c}
+  dst.imageSmoothingEnabled=true;dst.imageSmoothingQuality='high';dst.drawImage(prev,0,0,prev.width,prev.height,0,0,W,H)}
+/* Ersatz ohne ctx.filter: Ebene direkt verkleinert zeichnen, dann weichzeichnen (schnell auch ohne Grafikbeschleunigung) */
+function paintBlur(dst,v,fn,sig){
+  const W=SC.width,H=SC.height,F=Math.max(1.6,2*sig);let q=1;while(q*4<=F)q*=2;
+  const c0=tmpC(40,Math.ceil(W/q),Math.ceil(H/q)),x0=c0.getContext('2d');x0.setTransform(dpr/q,0,0,dpr/q,0,0);paint(x0,v,fn);
+  const steps=[];let r=q;while(r*2<F){r*=2;steps.push(r)}if(F>q)steps.push(F);
+  let prev=c0;steps.forEach((f,i)=>{const c=tmpC(i,Math.max(1,Math.round(W/f)),Math.max(1,Math.round(H/f)));c.getContext('2d').drawImage(prev,0,0,prev.width,prev.height,0,0,c.width,c.height);prev=c});
+  for(let i=steps.length-2;i>=0;i--){const f=steps[i],c=tmpC(20+i,Math.max(1,Math.round(W/f)),Math.max(1,Math.round(H/f)));c.getContext('2d').drawImage(prev,0,0,prev.width,prev.height,0,0,c.width,c.height);prev=c}
+  if(steps.length&&q>1){const c=tmpC(41,c0.width,c0.height);c.getContext('2d').drawImage(prev,0,0,prev.width,prev.height,0,0,c.width,c.height);prev=c}
+  dst.imageSmoothingEnabled=true;dst.imageSmoothingQuality='high';dst.drawImage(prev,0,0,prev.width,prev.height,0,0,q*c0.width,q*c0.height)}
+function sizeCanvases(){dpr=Math.min(2,window.devicePixelRatio||1);
+  for(const c of[camC,ovC]){c.width=Math.round(c.clientWidth*dpr);c.height=Math.round(c.clientHeight*dpr)}
+  SC.width=LC.width=camC.width;SC.height=LC.height=camC.height;
+  buildOv();draw()}
+const OV_HW=2750;
+function buildOv(){const W=ovC.clientWidth,H=ovC.clientHeight;if(!W)return;
+  ovCache=document.createElement('canvas');ovCache.width=ovC.width;ovCache.height=ovC.height;
+  const x=ovCache.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#08090b';x.fillRect(0,0,W,H);
+  const v={cx:0,cy:0,s:W/(2*OV_HW),ox:0,oy:0,W,H};for(const L of LAYERS)paint(x,v,L.fn)}
+function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{drawCam();drawOv()})}
+function drawCam(){const S=SENSORS[st.si],f=st.f,k=KS[st.ki],s=sEff(),ctx=camC.getContext('2d'),W=camC.clientWidth,H=camC.clientHeight;if(!W)return;
+  const ar=S.w/S.h;let iw=W,ih=W/ar;if(ih>H){ih=H;iw=H*ar}const ox=(W-iw)/2,oy=(H-ih)/2;
+  const v={cx:0,cy:0,s:iw/(2*(S.w/2/f*D)),ox,oy,W:iw,H:ih},e=ext(v);
+  const sc=SC.getContext('2d'),lc=LC.getContext('2d');
+  sc.setTransform(1,0,0,1,0,0);sc.clearRect(0,0,SC.width,SC.height);sc.setTransform(dpr,0,0,dpr,0,0);
+  for(const L of LAYERS){if(L.vis&&!L.vis(e))continue;
+    const sig=L.d==null?0:coc(L.d,s,f,k)/S.w*iw/2*dpr;
+    if(sig<.35){sc.save();if(L.comp)sc.globalCompositeOperation=L.comp;paint(sc,v,L.fn);sc.restore()}
+    else if(!FILTER_OK){sc.save();sc.setTransform(1,0,0,1,0,0);if(L.comp)sc.globalCompositeOperation=L.comp;paintBlur(sc,v,L.fn,Math.min(sig,50));sc.restore()}
+    else{lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,LC.width,LC.height);lc.setTransform(dpr,0,0,dpr,0,0);paint(lc,v,L.fn);
+      sc.save();sc.setTransform(1,0,0,1,0,0);if(L.comp)sc.globalCompositeOperation=L.comp;blurDraw(sc,LC,Math.min(sig,50));sc.restore()}}
+  // Ausgabe mit Beugung, Belichtung, Vignettierung
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08090b';ctx.fillRect(0,0,camC.width,camC.height);
+  ctx.save();ctx.beginPath();ctx.rect(ox*dpr,oy*dpr,iw*dpr,ih*dpr);ctx.clip();
+  const airy=2.44*.00055*k/S.w*iw/2.5*dpr;
+  if(OC.width!==SC.width||OC.height!==SC.height){OC.width=SC.width;OC.height=SC.height}
+  const oc=OC.getContext('2d');oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,OC.width,OC.height);blurDraw(oc,SC,airy);
+  ctx.drawImage(OC,0,0);
+  if($('expo').checked){const g=Math.pow(2,3-st.ki);
+    if(g<1){ctx.fillStyle=`rgba(0,0,0,${1-g})`;ctx.fillRect(ox*dpr,oy*dpr,iw*dpr,ih*dpr)}
+    else if(g>1){ctx.globalCompositeOperation='lighter';for(let i=1;i<g;i++)ctx.drawImage(OC,0,0);ctx.globalCompositeOperation='source-over'}}
+  ctx.restore();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.beginPath();ctx.rect(ox,oy,iw,ih);ctx.clip();
+  const vg=Math.max(0,(2.8-k)/1.4)*.45;if(vg>0){const cx=ox+iw/2,cy=oy+ih/2,rd=Math.hypot(iw,ih)/2;const g=ctx.createRadialGradient(cx,cy,rd*.45,cx,cy,rd);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${vg})`);ctx.fillStyle=g;ctx.fillRect(ox,oy,iw,ih)}
+  const m=14,l=22;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.beginPath();
+  [[ox+m,oy+m,1,1],[ox+iw-m,oy+m,-1,1],[ox+m,oy+ih-m,1,-1],[ox+iw-m,oy+ih-m,-1,-1]].forEach(([x,y,a,b])=>{ctx.moveTo(x,y+b*l);ctx.lineTo(x,y);ctx.lineTo(x+a*l,y)});
+  const cx=ox+iw/2,cy=oy+ih/2;ctx.moveTo(cx-8,cy);ctx.lineTo(cx+8,cy);ctx.moveTo(cx,cy-8);ctx.lineTo(cx,cy+8);ctx.stroke();
+  const fs=Math.max(13,Math.min(18,iw/45));ctx.font=`600 ${fs}px ${CF}`;ctx.fillStyle='rgba(255,255,255,.92)';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=4;
+  ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(`${fmtF(f)} mm · k ${fmtK(k)}`,ox+m+8,oy+m+6);
+  ctx.textAlign='right';ctx.fillText(S.name,ox+iw-m-8,oy+m+6);
+  ctx.textBaseline='bottom';ctx.textAlign='left';ctx.fillText(`Bildwinkel h ${nf(deg(2*Math.atan(S.w/2/f)),1)}°`,ox+m+8,oy+ih-m-6);
+  ctx.textAlign='right';ctx.fillText(`Fokus ${fmtD(s,1)}`,ox+iw-m-8,oy+ih-m-6);
+  ctx.restore()}
+function drawOv(){if(!ovCache)return;const ctx=ovC.getContext('2d'),W=ovC.clientWidth,H=ovC.clientHeight,s=W/(2*OV_HW),f=st.f,S=SENSORS[st.si];
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ovCache,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const rect=sn=>{const hw=sn.w/2/f*D*s,hh=sn.h/2/f*D*s;return[W/2-hw,H/2-hh,hw*2,hh*2]};
+  const [x,y,w,h]=rect(S);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.rect(0,0,W,H);ctx.rect(x,y,w,h);ctx.fill('evenodd');
+  ctx.font=`600 12px ${CF}`;ctx.textBaseline='top';ctx.textAlign='left';
+  if($('all').checked){SENSORS.forEach((sn,i)=>{if(i===st.si)return;const[a,b,c,d]=rect(sn);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.setLineDash([]);ctx.strokeRect(a,b,c,d);
+      if(c>40&&b>-2){ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(sn.name,a+3,b+2)}})}
+  else if(S.id!=='s7'){const[a,b,c,d]=rect(SENSORS[6]);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.strokeRect(a,b,c,d);ctx.setLineDash([])}
+  ctx.strokeStyle='#ff5c70';ctx.lineWidth=2.5;ctx.strokeRect(x,y,Math.max(w,2),Math.max(h,2));
+  if(w<6){ctx.beginPath();ctx.arc(W/2,H/2,12,0,TAU);ctx.stroke()}
+  if(w>W){ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='center';ctx.fillText('Ausschnitt grösser als die Übersicht',W/2,8)}
+  $('ovcap').textContent=$('all').checked?'Rot: dein Sensor. Weiss: alle anderen Sensoren bei gleicher Brennweite.':(S.id==='s7'?'Roter Rahmen: Ausschnitt deines Sensors bei der gewählten Brennweite.':'Rot: dein Sensor. Gestrichelt: Vollformat bei gleicher Brennweite.')}
+
+function update(src){
+  const S=SENSORS[st.si],f=st.f,k=KS[st.ki],s=sEff();
+  SENSORS.forEach((_,i)=>{const on=i===st.si;$('sl'+i).classList.toggle('on',on);$('sr'+i).checked=on});
+  cmp.querySelectorAll('rect').forEach(r=>{const on=+r.dataset.i===st.si;r.setAttribute('fill',on?'var(--accent-soft)':'transparent');r.setAttribute('stroke',on?'var(--accent)':'var(--muted)');r.setAttribute('stroke-width',on?2.2:1);r.setAttribute('stroke-opacity',on?1:.55)});
+  cmp.appendChild(cmp.querySelector(`rect[data-i="${st.si}"]`));
+  $('fnum').textContent=fmtF(f);if(src!=='f')fr.value=toV(f);
+  chipEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===f));
+  $('knum').textContent=fmtK(k);if(src!=='k')kr.value=st.ki;
+  kchip.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===st.ki));
+  $('snum').textContent=isFinite(s)?fmtD(s,1).replace(/ (m|km)$/,''):'∞';$('sunit').textContent=isFinite(s)?(s>=1e6?'km':'m'):'';
+  if(src!=='s')sr.value=fromS(st.s);
+  schip.querySelectorAll('button').forEach(b=>b.classList.toggle('on',SCHIPS[+b.dataset.i].s===st.s));
+  const h=2*Math.atan(S.w/2/f),dg=2*Math.atan(S.d/2/f),crop=FF_D/S.d,eq=f*crop,Dmm=f/k,dd=dof(S,f,k,s);
+  $('rh').textContent=nf(deg(h),1)+'°';$('rhs').textContent=`diagonal ${nf(deg(dg),1)}°`;
+  $('rc').textContent=nf(crop,crop<1?2:1);$('re').textContent=fmtF(eq)+' mm';
+  $('ra').textContent=nf(Dmm,1)+' mm';
+  $('rl').textContent=st.ki===0?'100 %':`1/${Math.pow(2,st.ki)}`;
+  $('rls').textContent=st.ki===0?'maximal, Blende ganz offen (k = 1.4)':`${st.ki} Blendenstufe${st.ki>1?'n':''} weniger als k = 1.4`;
+  $('rs').textContent=dd.none?'keine':isFinite(dd.far)?fmtD(dd.far-dd.near):'∞';
+  const fp2=v=>isFinite(dd.far)&&dd.far-dd.near<1000&&isFinite(v)&&v<1e6?nf(v/1000,2)+' m':fmtD(v);$('rss').textContent=dd.none?'nichts ist scharf (Auflagemass falsch)':`von ${fp2(dd.near)} bis ${fp2(dd.far)}${isFinite(st.s)&&st.s<1.2*f?' (Fokus auf 1.2 × f begrenzt)':''}`;
+  $('kinfo').textContent=`Öffnung Ø ${nf(Dmm,1)} mm · Lichtmenge ${st.ki===0?'100 %':'1/'+Math.pow(2,st.ki)}`;
+  $('sinfo').innerHTML=`<b>${S.name}</b><span>${S.use}</span><span>${nf(S.w,1)} × ${nf(S.h,1)} mm</span><span>Diagonale ${nf(S.d,1)} mm</span>`;
+  const z=ZONES.find(z=>eq<z.b)||ZONES[4];$('catname').textContent=z.t;$('catname').style.color=`var(${z.c})`;
+  $('catnote').textContent=`Einordnung nach KB-äquivalenter Brennweite · Normalbrennweite dieses Sensors ≈ ${nf(S.d,1)} mm`;
+  $('marker').style.left=Math.min(100,Math.max(0,lp(eq)*100))+'%';
+  $('formula').innerHTML=`<span>Bildwinkel α = 2 · arctan( Sensorbreite ÷ 2f ) = 2 · arctan( ${nf(S.w,1)} ÷ ${nf(2*f,f<10?1:0)} ) = <b>${nf(deg(h),1)}°</b></span><span>Öffnung Ø = f ÷ k = ${fmtF(f)} ÷ ${fmtK(k)} = <b>${nf(Dmm,1)} mm</b></span>`;
+  if(src!=='ff'&&isFinite(st.s)){const [a,b]=FFR();ffR.value=Math.min(b,Math.max(a,st.s))}
+  $('ffnum').textContent=isFinite(st.s)?nf(st.s/1000,3):'∞';
+  drawIris(k,st.ki);drawRay(S,f,k);drawAp(S,f,k,s);drawDof(S,f,k,s);draw();
+}
+
+/* ---------- Tastatur: Pfeiltasten steuern den zuletzt benutzten Regler ---------- */
+const SLIDERS={fr:fr,kr:kr,sr:sr,fb:fbR,ff:ffR};let active=null;
+function setActive(el){if(active===el)return;if(active)active.classList.remove('kbd');active=el;if(el)el.classList.add('kbd')}
+for(const el of Object.values(SLIDERS)){['pointerdown','focus','input'].forEach(ev=>el.addEventListener(ev,()=>setActive(el)))}
+[['chips',fr],['kchips',kr],['schips',sr]].forEach(([id,el])=>$(id).addEventListener('click',()=>setActive(el)));
+['fbcheck','fbnew'].forEach(id=>$(id).addEventListener('click',()=>setActive(fbR)));
+$('zchips').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;const f=e.target.dataset?.f;setActive(f==='24'?fbR:ffR)});
+function stepSlider(el,dir,big){
+  if(el===fr){let f=st.f;
+    if(big){const list=dir>0?CHIPS.filter(c=>c>f+1e-9):CHIPS.filter(c=>c<f-1e-9).reverse();f=list.length?list[0]:(dir>0?FMAX:FMIN)}
+    else f=f<10||(f===10&&dir<0)?Math.round((f+0.1*dir)*10)/10:Math.round(f)+dir;
+    st.f=Math.min(FMAX,Math.max(FMIN,f));update()}
+  else if(el===kr){st.ki=Math.min(KS.length-1,Math.max(0,st.ki+dir*(big?3:1)));update()}
+  else if(el===sr){const fac=big?1.05:1.0025;let v=st.s;
+    if(!isFinite(v)){if(dir>0)return;v=500000}else v=dir>0?v*fac:v/fac;
+    if(v>500000)v=Infinity;else v=Math.max(500,v<10000?Math.round(v):Math.round(v/10)*10);
+    st.s=v;update()}
+  else if(el===ffR&&st.fb){const [a,b]=FFR(),v=isFinite(st.s)?st.s:TARGET();st.s=Math.min(b,Math.max(a,Math.round((v+dir*(big?10:1))*2)/2));update()}
+  else if(el===fbR&&st.fb){st.ring=Math.min(.15,Math.max(-.15,Math.round((st.ring+dir*(big?.005:.0005))*2000)/2000));fbR.value=st.ring*1000;fbmsg.textContent='';fbmsg.className='fbmsg';update('fb')}}
+document.addEventListener('keydown',e=>{
+  const k=e.key;const dir=(k==='ArrowRight'||k==='ArrowUp')?1:(k==='ArrowLeft'||k==='ArrowDown')?-1:0;if(!dir||e.altKey||e.ctrlKey||e.metaKey)return;
+  const ae=document.activeElement;let el=Object.values(SLIDERS).includes(ae)?ae:active;
+  if(!el||el.offsetParent===null)return;
+  if(ae&&ae!==el&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='checkbox')return;
+  e.preventDefault();setActive(el);stepSlider(el,dir,e.shiftKey)});
+
+new ResizeObserver(()=>sizeCanvases()).observe(camC);
+new ResizeObserver(()=>sizeCanvases()).observe(ovC);
+update();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{buildOv();draw()});
+})();
+</script>

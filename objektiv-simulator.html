@@ -237,6 +237,71 @@ figcaption{font-size:12.5px;line-height:1.35;color:var(--muted);margin-top:6px}
   .views{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px}
   .views>.mid,.views>.right{flex:none}
 }
+/* Querformat (Handy quer und Desktop unter 860 px Höhe): Ansichten nutzen die volle Höhe, Kopfbereich und Ansichtswahl kompakt (Ergänzung) */
+@media (orientation:landscape) and (max-height:859px){
+  :root{--ls-gap:6px;--ls-pad:6px;--ls-panel-pad:8px;--ls-btn-h:32px;--ls-slider-min:15rem}
+  html,body{height:100%}
+  .screen{height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:var(--ls-gap);padding-block:var(--ls-pad)}
+  .top{align-items:center;gap:0 12px}
+  .top .eyebrow,.top p{display:none}
+  .top h1{font-size:18px}
+  .view-switch{flex-wrap:nowrap;gap:4px 8px;align-items:center}
+  .view-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;min-width:0;gap:4px;padding-bottom:2px}
+  .view-tabs button,.cmp-toggle{min-height:var(--ls-btn-h);padding:2px 10px;font-size:13px;white-space:nowrap;flex:none}
+  .cmp-toggle{margin-left:auto}
+  .cmp-picks{gap:4px 10px}
+  .cmp-pick select{min-height:var(--ls-btn-h);font-size:13px}
+  .app{flex:1 1 auto;min-height:0;grid-template-columns:minmax(var(--ls-slider-min),1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:var(--ls-gap)}
+  .app[data-compare="on"]{grid-template-columns:minmax(var(--ls-slider-min),1fr) minmax(0,2fr)}
+  .controls{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .views{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:var(--ls-gap)}
+  .views>.mid,.views>.right{flex:none}
+  .views>.right{grid-column:auto}
+  /* Hauptansicht mindestens so hoch wie der sichtbare Ansichtsbereich; weitere Diagramme darunter per Scrollen */
+  .views>.mid{flex:1 0 auto;height:100%;min-height:0;display:flex;flex-direction:column}
+  .views>.compare{flex:1 0 auto;height:100%;min-height:0;align-items:stretch;gap:var(--ls-gap);grid-template-rows:minmax(0,1fr)}
+  .cmp-slot{overflow-y:auto;overscroll-behavior:contain}
+  .cmp-slot>.readouts,.mid>.readouts{overflow-y:auto;min-height:0}
+  .mid>.cam,.cmp-slot>.cam{min-height:0}
+  .app .panel{padding:var(--ls-panel-pad)}
+  .mid>*,.cmp-slot>*{flex:1 1 auto;min-height:0}
+  /* Kamerabild + Messwerte zusammen: im Querformat nebeneinander, damit das Bild die volle Höhe nutzen kann */
+  .mid:has(>.cam:not([hidden])):has(>.readouts:not([hidden])){display:flex;flex-direction:column;gap:var(--ls-gap)}
+  .mid:has(>.cam:not([hidden])):has(>.readouts:not([hidden]))>.cam{flex:2.2 1 0}
+  .mid:has(>.cam:not([hidden])):has(>.readouts:not([hidden]))>.readouts{flex:1 1 0;overflow-y:auto}
+  .mid:has(>.cam:not([hidden])):has(>.readouts:not([hidden]))>.readouts{overflow-y:auto}
+  .mid:has(>.cam:not([hidden])):has(>.readouts:not([hidden]))>.readouts{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cmp-slot:has(>.cam:not([hidden])):has(>.readouts:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);gap:var(--ls-gap)}
+  .mid:has(>.cam:not([hidden])):has(>.readouts:not([hidden])){grid-template-rows:minmax(0,1fr)}
+  .mid>.readouts,.cmp-slot>.readouts{grid-auto-rows:minmax(0,1fr)}
+  .cmp-slot:has(>.cam:not([hidden])):has(>.readouts:not([hidden]))>.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mid>.readouts .ro,.cmp-slot .ro{display:flex;flex-direction:column;justify-content:center;padding:4px 8px}
+  /* Kurze Querformat-Höhe: Beschriftungen kompakt, damit die Diagramme den Platz bekommen */
+  .rayp h2,.dofp h2{margin-bottom:2px;font-size:12px}
+  .sub{font-size:11.5px;margin:0}
+  .sub span{font-weight:400}
+  .dofp figcaption,.ovp figcaption{font-size:11px;margin-top:2px}
+  .ovp .check{font-size:12px}
+  .raypart,.blpart{gap:2px}
+  .cmp-slot{min-height:0}
+  .cmp-slot>.cam,.mid>.cam{aspect-ratio:auto}
+  .mid>.midrow{display:flex;flex-direction:column}
+  .midrow>.cat,.midrow>.ovp{flex:1 1 auto}
+  .mid>.rayp,.mid>.dofp,.cmp-slot>.rayp,.cmp-slot>.dofp,.cmp-slot>.cmp-part,.cmp-slot>.ovp{display:flex;flex-direction:column}
+  .raypart,.blpart{flex:1 1 auto;min-height:0}
+  .ovp .ovwrap{flex:1 1 auto;min-height:0;position:relative}
+  .ovp .ov{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+  .app .svgbox{flex:1 1 auto;min-height:0;position:relative}
+  .app .mid .svgbox svg,.app .right .svgbox svg,.app .cmp-slot .svgbox svg{position:absolute;inset:0;width:100%;height:100%}
+  .mid>.readouts,.cmp-slot>.readouts{align-content:stretch;grid-auto-rows:minmax(min-content,1fr)}
+  .cmp-slot>.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Strahlengang mit beiden Diagrammen: bei breiter, niedriger Fläche nebeneinander statt übereinander (jedes Diagramm behält so mehr Höhe) */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1199px){
+  .mid>.rayp:has(>.raypart:not([hidden])):has(>.blpart:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:2px var(--ls-gap)}
+  .mid>.rayp:has(>.raypart:not([hidden])):has(>.blpart:not([hidden]))>h2{grid-column:1/-1}
+  .mid>.rayp>.raypart>.sub span,.mid>.rayp>.blpart>.sub span{display:none}
+}
 </style>
 
 <div class="screen">
@@ -685,22 +750,19 @@ function lupeMove(){if(!lupeOn||!lupePos)return;const ap=$(svgId),box=$(boxId),l
   const vb=ap.viewBox.baseVal;L.setAttribute('width',vb.width*sc);L.setAttribute('height',vb.height*sc);L.style.width=vb.width*sc+'px';L.style.height=vb.height*sc+'px';L.style.left=(D/2-v.x*sc)+'px';L.style.top=(D/2-v.y*sc)+'px';
   const br=box.getBoundingClientRect();
   if(lupeTouch){
-    // Touch: Lupe links oberhalb des Fingers, damit der Finger sie nicht verdeckt; nur auf den sichtbaren Bereich (Viewport) begrenzen,
-    // sie darf über benachbarte Panels ragen. Overlay unter <body> mit position:fixed, damit nichts den Kreis abschneidet.
+    // Touch: Lupe direkt links vom Finger, senkrecht auf den Finger zentriert. Reicht der Platz links nicht,
+    // wandert sie stetig nach oben über den Finger (Anteil = fehlender Platz links); oben am Viewport begrenzt, kein Sprung nach unten.
+    // Overlay unter <body> mit position:fixed, damit nichts den Kreis abschneidet.
     if(lu.parentElement!==document.body)document.body.appendChild(lu);lu.classList.add('lupe-fixed');
-    const gap=LUPE_TOUCH_GAP;
-    const minX=0,maxX=innerWidth-D,minY=0,maxY=innerHeight-D;
-    const fx=lupePos[0],fy=lupePos[1],cl=(v,a,b)=>b>=a?Math.min(Math.max(v,a),b):a;
-    // Kandidaten in Vorzugsreihenfolge: links oberhalb, oberhalb, links, rechts oberhalb, unterhalb, rechts, links unterhalb, rechts unterhalb.
-    const cand=[[fx-gap-D,fy-gap-D],[fx-D/2,fy-gap-D],[fx-gap-D,fy-D/2],[fx+gap,fy-gap-D],[fx-D/2,fy+gap],[fx+gap,fy-D/2],[fx-gap-D,fy+gap],[fx+gap,fy+gap]];
-    const pick=(x0,x1,y0,y1)=>{let best=null,bestD=-1;
-      for(const [cx,cy] of cand){const x=cl(cx,x0,x1),y=cl(cy,y0,y1);
-        // Abstand der Lupe vom Finger (0, wenn der Finger die Lupe berührt)
-        const dx=Math.max(x-fx,0,fx-(x+D)),dy=Math.max(y-fy,0,fy-(y+D)),d=Math.hypot(dx,dy);
-        if(d>=gap-0.5)return {p:[x,y],d,ok:true};
-        if(d>bestD){bestD=d;best=[x,y]}}
-      return {p:best,d:bestD,ok:false}};
-    const [lx,ly]=pick(minX,maxX,minY,maxY).p;
+    const gap=LUPE_TOUCH_GAP,fx=lupePos[0],fy=lupePos[1],cl=(v,lo,hi)=>hi>=lo?Math.min(Math.max(v,lo),hi):lo;
+    // Solange links Platz ist: direkt links, senkrecht zentriert. Danach bleibt die Lupe am linken Rand und steigt
+    // stetig nach oben, je weiter der Finger nach links kommt; oben am Viewport begrenzt.
+    const leftX=fx-gap-D;
+    let lx,ly;
+    if(leftX>=0){lx=leftX;ly=fy-D/2}
+    else{lx=0;const e=Math.min(1,Math.max(0,-leftX/gap)); /* ganz oberhalb, sobald der Finger den Lupenrand erreicht */
+      ly=(fy-D/2)+((fy-gap-D)-(fy-D/2))*e}
+    lx=cl(lx,0,innerWidth-D);ly=cl(ly,0,innerHeight-D);
     lu.style.left=lx+'px';lu.style.top=ly+'px';return}
   // Maus: unverändert, Lupe zentriert am Zeiger innerhalb der Zeichenfläche.
   if(lu.parentElement!==box){box.appendChild(lu);lu.classList.remove('lupe-fixed')}

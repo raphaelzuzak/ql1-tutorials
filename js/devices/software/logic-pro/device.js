@@ -136,5 +136,5 @@ export default {
   extractParams,
   explanations: EXPLANATIONS,
   greeting: 'Hallo! Das ist eine schematische Logic-Pro-Oberfläche mit einem Demo-Projekt (Kick, Vocals, Guitar, Keys). Tippe auf ein Element für eine Erklärung oder frag mich, zum Beispiel:',
-  placeholder: 'Frag z. B. „Hall über einen Bus auf die Vocals“'
+  placeholder: 'Frag z. B. „Hall auf einen Bus legen“'
 };

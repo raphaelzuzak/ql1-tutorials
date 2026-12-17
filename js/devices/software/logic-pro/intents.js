@@ -11,7 +11,7 @@ export const INTENTS = [
       { words: ['spur', 'spuren', 'track', 'tracks', 'kanal'], weight: 2 },
       { words: ['neu', 'neue', 'neuen', 'anlegen', 'erstellen', 'hinzufuegen', 'aufnehmen', 'aufnahme', 'new'], weight: 2 }
     ],
-    requireAll: [['neu', 'neue', 'neuen', 'anlegen', 'erstellen', 'hinzufuegen', 'aufnehmen', 'aufnahme', 'new', 'create']],
+    requireAll: [['neu', 'neue', 'neuen', 'anlegen', 'lege', 'erstellen', 'hinzufuegen', 'aufnehmen', 'aufnahme', 'new', 'create']],
     reply: 'Neue Spur: „+“ über den Spurköpfen, Spurtyp wählen, Eingang einstellen, Erstellen. Ich zeige es dir.',
     tutorial: 'lp-create-track'
   },
@@ -55,10 +55,10 @@ export const FALLBACK = {
 };
 
 export const EXAMPLES = [
-  'Wie lege ich eine neue Spur an?',
-  'Channel EQ auf die Vocals',
+  'Wie lege ich eine Spur an?',
+  'Plugin einfügen',
   'Kompressor einfügen',
-  'Hall über einen Bus'
+  'Hall auf einen Bus legen'
 ];
 
 /** Plugin-Wunsch aus der Frage: Kompressor/Limiter/Gate statt Channel EQ. */

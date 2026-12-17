@@ -1,0 +1,159 @@
+/*
+ * capture.css – Optik des Capture-Moduls (js/devices/capture/).
+ * Alle Maße kommen als CSS-Variablen --cap-* aus config.js (METRICS, COLORS).
+ * Das Layout richtet sich per Container-Query nach der Fläche des Moduls.
+ */
+.view-container.device-view.capture-fill { padding: 0; }
+
+.cap-root {
+
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--cap-c-bg); color: var(--cap-c-text);
+  font: var(--cap-font-size)/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden; user-select: none;
+}
+.cap-root *, .cap-root *::before, .cap-root *::after { box-sizing: border-box; }
+.cap-slot { flex: none; }
+.cap-btn {
+  appearance: none; border: 1px solid transparent; background: transparent; color: var(--cap-c-text);
+  min-height: var(--cap-button-height); min-width: var(--cap-button-min-width);
+  padding: 0 var(--cap-pad); border-radius: var(--cap-radius); cursor: pointer;
+  font: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.cap-btn:hover { background: var(--cap-c-panel-alt); }
+.cap-btn.is-active { background: var(--cap-c-accent-soft); border-color: var(--cap-c-accent); color: #fff; }
+.cap-ico { font-size: var(--cap-icon-size); line-height: 1; }
+
+/* Menü */
+.cap-menu { height: var(--cap-menu-height); display: flex; align-items: center; gap: 2px; padding: 0 var(--cap-pad); background: #141619; border-bottom: 1px solid var(--cap-c-line); position: relative; z-index: 5; }
+.cap-logo { font-weight: 800; letter-spacing: .04em; color: var(--cap-c-accent); margin-right: var(--cap-pad); }
+.cap-menu__item { min-height: calc(var(--cap-menu-height) - 6px); font-size: var(--cap-font-size); }
+.cap-menu__wrap { position: relative; }
+.cap-menu__drop { position: absolute; top: 100%; left: 0; min-width: 170px; background: var(--cap-c-panel-alt); border: 1px solid var(--cap-c-line); border-radius: var(--cap-radius); padding: 4px 0; display: flex; flex-direction: column; box-shadow: 0 8px 20px rgba(0,0,0,.5); }
+.cap-menu__drop span { padding: 6px 12px; }
+.cap-menu__project { margin-left: auto; color: var(--cap-c-text-dim); font-size: var(--cap-font-small); }
+
+/* Werkzeugleiste */
+.cap-toolbar { min-height: var(--cap-toolbar-height); display: flex; align-items: center; gap: var(--cap-gap); padding: 4px var(--cap-pad); background: var(--cap-c-panel); border-bottom: 1px solid var(--cap-c-line); flex-wrap: wrap; }
+.cap-group { display: flex; align-items: center; gap: 2px; padding-right: var(--cap-gap); border-right: 1px solid var(--cap-c-line); }
+.cap-group__label { color: var(--cap-c-text-dim); font-size: var(--cap-font-small); margin-right: 4px; }
+.cap-dmx { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: var(--cap-font-small); color: var(--cap-c-text-dim); }
+.cap-dmx i { width: 9px; height: 9px; border-radius: 50%; background: var(--cap-c-ok); display: inline-block; }
+
+/* Hauptbereich */
+.cap-main { flex: 1 1 auto; min-height: 0; display: flex; }
+.cap-slot--view { flex: 1 1 auto; min-width: 0; position: relative; }
+.cap-viewport { position: absolute; inset: var(--cap-gap); border-radius: var(--cap-viewport-radius); overflow: hidden; background: var(--cap-c-backdrop); border: 1px solid var(--cap-c-line); }
+.cap-svg { display: block; width: 100%; height: 100%; }
+.cap-fixture { cursor: pointer; }
+.cap-fix-label { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: rgba(0,0,0,.6); stroke-width: 3px; }
+.cap-armed-hint { font-size: 22px; font-weight: 700; fill: var(--cap-c-select); }
+.cap-viewport.is-armed .cap-truss.is-drop polygon { stroke: var(--cap-c-select); stroke-width: 3; }
+.cap-viewport.is-armed .cap-drop-hit, .cap-viewport.is-armed .cap-stage-drop polygon { cursor: copy; }
+.cap-viewport.is-armed .cap-stage-drop polygon { fill: rgba(255, 210, 63, .06); }
+
+.cap-side { flex: none; width: var(--cap-panel-width); display: flex; flex-direction: column; background: var(--cap-c-panel); border-left: 1px solid var(--cap-c-line); min-height: 0; }
+.cap-tabs { display: flex; height: var(--cap-side-tabs-height); border-bottom: 1px solid var(--cap-c-line); }
+.cap-tab { flex: 1 1 0; border-radius: 0; min-width: 0; }
+.cap-tab.is-active { border-color: transparent; border-bottom: 3px solid var(--cap-c-accent); background: var(--cap-c-panel-alt); }
+.cap-slot--panel { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.cap-slot--mobiletabs { display: none; }
+.cap-panel__body { padding: var(--cap-pad); display: flex; flex-direction: column; gap: var(--cap-gap); }
+.cap-h { margin: 6px 0 0; font-size: var(--cap-font-size); color: var(--cap-c-text-dim); text-transform: uppercase; letter-spacing: .05em; }
+.cap-hint { margin: 0; color: var(--cap-c-text-dim); font-size: var(--cap-font-small); }
+.cap-cats { display: flex; gap: 4px; flex-wrap: wrap; }
+.cap-chip { border: 1px solid var(--cap-c-line); background: var(--cap-c-panel-alt); font-size: var(--cap-font-small); }
+.cap-lib-list { display: flex; flex-direction: column; gap: 6px; }
+.cap-lib-item { display: flex; align-items: center; gap: 10px; min-height: var(--cap-library-item-height); padding: 6px 10px; text-align: left; border: 1px solid var(--cap-c-line); border-radius: var(--cap-radius); background: var(--cap-c-panel-alt); color: var(--cap-c-text); cursor: pointer; font: inherit; }
+.cap-lib-item small { display: block; color: var(--cap-c-text-dim); }
+.cap-lib-item.is-armed { border-color: var(--cap-c-select); box-shadow: 0 0 0 2px rgba(255,210,63,.35); }
+.cap-lib-icon { flex: none; width: 34px; height: 34px; border-radius: 6px; background: #3b424b; border: 2px solid #7d8791; }
+.cap-lib-icon--head { border-radius: 40% 40% 50% 50%; }
+.cap-lib-icon--par { border-radius: 6px 6px 14px 14px; }
+.cap-lib-icon--blinder { background: linear-gradient(90deg, #ffe9a8 0 45%, #3b424b 45% 55%, #ffe9a8 55%); }
+.cap-lib-icon--truss { background: repeating-linear-gradient(60deg, #7d8791 0 2px, #3b424b 2px 8px); }
+.cap-lib-icon--stage { background: #5a4a40; }
+.cap-list { display: flex; flex-direction: column; gap: 2px; }
+.cap-row { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 6px; border-radius: 4px; }
+.cap-row:hover { background: var(--cap-c-panel-alt); }
+.cap-patch table { width: 100%; border-collapse: collapse; font-size: var(--cap-font-small); }
+.cap-patch th, .cap-patch td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--cap-c-line); }
+.cap-patch th { color: var(--cap-c-text-dim); }
+.cap-patch tr[data-fixture] { cursor: pointer; }
+.cap-patch tr.is-selected td { background: var(--cap-c-accent-soft); color: #fff; }
+.cap-selected { padding: 6px 8px; background: var(--cap-c-panel-alt); border-radius: var(--cap-radius); }
+.cap-slider { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; min-height: var(--cap-slider-height); }
+.cap-slider__label { color: var(--cap-c-text); }
+.cap-slider input[type=range] { width: 100%; accent-color: var(--cap-c-accent); height: var(--cap-slider-height); margin: 0; cursor: pointer; }
+.cap-slider output { text-align: right; color: var(--cap-c-text-dim); font-variant-numeric: tabular-nums; }
+.cap-slider input[type=number] { width: 100%; min-height: 30px; background: #15171b; color: var(--cap-c-text); border: 1px solid var(--cap-c-line); border-radius: 4px; padding: 2px 6px; font: inherit; }
+.cap-field { display: flex; flex-direction: column; gap: 6px; }
+.cap-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.cap-swatch { width: var(--cap-swatch-size); height: var(--cap-swatch-size); border-radius: 50%; border: 2px solid #555c66; background: var(--swatch); cursor: pointer; padding: 0; }
+.cap-swatch.is-active { border-color: var(--cap-c-select); box-shadow: 0 0 0 2px rgba(255,210,63,.5); }
+.cap-seg { display: flex; gap: 4px; }
+.cap-seg .cap-btn { flex: 1; border-color: var(--cap-c-line); }
+.cap-actions { display: flex; justify-content: flex-end; }
+.cap-danger { border-color: #8a3a3a; color: #ffb3b3; }
+
+.cap-status { height: var(--cap-status-height); display: flex; align-items: center; gap: 16px; padding: 0 var(--cap-pad); background: #141619; border-top: 1px solid var(--cap-c-line); font-size: var(--cap-font-small); color: var(--cap-c-text-dim); white-space: nowrap; overflow: hidden; }
+
+/* Tablet: schmaleres Panel */
+@media (max-width: 1180px) {
+  .cap-side { width: var(--cap-panel-width-compact); }
+  .cap-btn__text { display: none; }
+  .cap-group__label { display: none; }
+}
+
+/* Handy: Panel unter der Bühne */
+@media (max-width: 768px) {
+  .cap-menu__project, .cap-dmx { display: none; }
+  .cap-main { flex-direction: column; }
+  .cap-slot--view { flex: 1 1 55%; min-height: 0; }
+  .cap-side { width: auto; flex: 1 1 45%; border-left: 0; border-top: 1px solid var(--cap-c-line); }
+  .cap-toolbar { gap: 4px; }
+  .cap-slider { grid-template-columns: 88px 1fr 48px; }
+}
+
+/*
+ * Handy: Die Zeichenfläche ist ~1200 Einheiten breit und wird auf ~390 px verkleinert
+ * (Faktor ~0.33). Damit Schrift und Bedienelemente lesbar und antippbar bleiben,
+ * werden die Größen hier etwa verdreifacht.
+ */
+@media (max-width: 768px) {
+  .cap-root { font-size: 36px; }
+  .cap-menu { height: 76px; }
+  .cap-menu__item { min-height: 68px; font-size: 32px; padding: 0 12px; }
+  .cap-logo { font-size: 38px; }
+  .cap-toolbar { min-height: 110px; gap: 8px; }
+  .cap-btn { min-height: 92px; min-width: 92px; font-size: 34px; padding: 0 18px; border-radius: 14px; }
+  .cap-ico { font-size: 44px; }
+  .cap-group { padding-right: 10px; }
+  .cap-tabs { height: 104px; }
+  .cap-tab { font-size: 38px; }
+  .cap-panel__body { padding: 20px; gap: 18px; }
+  .cap-cats { gap: 12px; }
+  .cap-chip { font-size: 32px; }
+  .cap-hint { font-size: 30px; }
+  .cap-h { font-size: 32px; }
+  .cap-lib-list { gap: 14px; }
+  .cap-lib-item { min-height: 130px; padding: 12px 24px; gap: 24px; border-radius: 14px; }
+  .cap-lib-icon { width: 84px; height: 84px; }
+  .cap-slider { grid-template-columns: 250px 1fr 130px; min-height: 84px; gap: 18px; }
+  .cap-slider input[type=range] { height: 84px; }
+  .cap-slider input[type=number] { min-height: 84px; font-size: 36px; }
+  .cap-swatch { width: 84px; height: 84px; border-width: 5px; }
+  .cap-row { min-height: 84px; }
+  .cap-row input { width: 44px; height: 44px; }
+  .cap-patch table { font-size: 32px; }
+  .cap-patch th, .cap-patch td { padding: 14px; }
+  .cap-status { height: 64px; font-size: 28px; }
+  .cap-selected { padding: 14px; }
+  .cap-menu__drop { min-width: 420px; font-size: 32px; }
+  .cap-slot--view { flex-basis: 50%; }
+  .cap-side { flex-basis: 50%; }
+}
+
+/* Platz für die Zoom-Leiste unten rechts, damit sie keine Listeneinträge verdeckt. */
+@media (max-width: 768px) { .cap-panel__body { padding-bottom: 200px; } }

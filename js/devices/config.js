@@ -133,6 +133,20 @@ export const DEVICES = [
     module: './astera/app/device.js'
   },
   {
+    id: 'capture',
+    label: 'Capture',
+    shortLabel: 'Capture',
+    title: 'Capture – Interactive Tutorials',
+    subtitle: 'Licht-Visualisierung · Fixtures platzieren, Licht steuern, Visualisierung',
+    hashes: ['capture'],
+    linkHash: 'capture',
+    category: 'licht',
+    subcategory: 'software',
+    manufacturer: 'Capture',
+    keywords: ['capture', 'visualisierung', 'visualizer', 'lichtplanung', 'previsualisierung', 'previz', 'licht', 'software'],
+    module: './capture/device.js'
+  },
+  {
     id: 'cameo-300',
     label: 'Cameo 300',
     shortLabel: 'Cameo 300',

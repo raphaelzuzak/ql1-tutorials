@@ -8,6 +8,8 @@ const t = (control, label, highlight) => ({ control, label, ...(highlight ? { hi
 export const TARGETS = {
   'lp-track-new': t('lp-track-new', '„+“ Neue Spur'),
   'lp-newtrack-type-audio': t('lp-newtrack-type-audio', 'Spurtyp Audio'),
+  'lp-newtrack-type-instrument': t('lp-newtrack-type-instrument', 'Spurtyp Software-Instrument'),
+  'lp-track-new-audio': t('lp-track-5', 'Neue Audiospur „Audio 5“'),
   'lp-newtrack-input': t('lp-newtrack-input', 'Eingang der neuen Spur'),
   'lp-newtrack-create': t('lp-newtrack-create', 'Erstellen'),
   'lp-track-new-rec': t('lp-track-5-rec', 'R (Record Enable) der neuen Spur'),

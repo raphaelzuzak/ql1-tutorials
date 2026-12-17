@@ -8,7 +8,7 @@
  *   scenario     'default' = Demo-Projekt ab Werk (nur bei Wechsel angewendet)
  *   select       Spur-ID auswählen
  *   mixer        true|false Mixer zeigen
- *   ensureTrack  Spurtyp: legt eine neue Spur an, falls noch keine fünfte existiert
+ *   ensureTrack  Spurtyp oder Liste: legt je Typ eine neue Spur an, falls noch keine dieses Typs existiert
  *   ensureFx     [strip, slot, plugin]  ('track' = gewählte Spur, 'aux' = Aux der ersten Send)
  *   ensureSend   [spurId, slot, bus]
  *   sendLevel    [spurId, slot, dB]
@@ -34,7 +34,15 @@ function applyStep(store, raw) {
   const { actions } = store;
   const state = store.get();
   if (p.select) actions.select(p.select);
-  if (p.ensureTrack && state.tracks.length <= DEMO_TRACKS.length) actions.addTrack(p.ensureTrack, INPUTS[0]);
+  // ensureTrack: ein Typ oder Liste von Typen; legt je Typ höchstens eine neue Spur an
+  // (damit „Weiter“ nach einem Klick auf „Erstellen“ keine doppelte Spur erzeugt).
+  if (p.ensureTrack) {
+    const wanted = Array.isArray(p.ensureTrack) ? p.ensureTrack : [p.ensureTrack];
+    wanted.forEach((type) => {
+      const exists = store.get().tracks.slice(DEMO_TRACKS.length).some((t) => t.type === type);
+      if (!exists) actions.addTrack(type, INPUTS[0]);
+    });
+  }
   if (p.ensureSend) actions.setSend(...p.ensureSend);
   if (p.ensureFx) actions.insertPlugin(...p.ensureFx);
   if (p.sendLevel) actions.setSendLevel(...p.sendLevel);

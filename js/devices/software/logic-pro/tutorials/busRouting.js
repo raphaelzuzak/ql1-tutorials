@@ -10,7 +10,7 @@ import { LEVELS } from '../config.js';
 export default {
   id: 'lp-bus',
   title: 'Bus-Routing mit Hall (Aux)',
-  summary: 'Send auf Bus 1, Aux wird angelegt, ChromaVerb auf den Aux, Send-Pegel einstellen.',
+  summary: 'Send auf Bus 1, Aux wird angelegt, ChromaVerb auf den Aux, Send-Pegel und Output-Routing prüfen.',
   params: { track: 2 },
   steps: [
     step('Hall kommt meist auf einen eigenen Aux-Kanal, den mehrere Spuren per Send nutzen. Wähle die Spur Vocals.', 'lp-track-vocals', null, { scenario: 'default' }),
@@ -22,7 +22,9 @@ export default {
     step('Wähle ChromaVerb.', 'lp-plugin-chromaverb', 'plugin-menu', { strip: 'aux', slot: 1, open: 'reverb' }),
     step('Im Hall auf dem Aux stellst du Dry auf 0 und Wet auf 100 % – die Mischung machst du über den Send. Schließe das Fenster.', 'lp-plugin-close', 'plugin-window', { strip: 'aux', plugin: 'chromaverb', ensureFx: ['aux', 1, 'chromaverb'] }),
     step(`Der Regler neben „Bus 1“ ist der Send-Pegel = Hallmenge. Ziehe ihn nach unten, z. B. auf ${LEVELS.tutorialSendDb} dB (oder tippe ihn an, dann setze ich den Wert).`, 'lp-cs-send-1-level', null, {}),
-    step('Öffne den Mixer (Taste X), um alles im Überblick zu sehen.', 'lp-btn-mixer', null, { sendLevel: ['{track}', 1, LEVELS.tutorialSendDb] }),
+    step('Output-Routing: Der Output des Aux 1 steht auf Stereo Out – so kommt der Hall in die Summe. (Hier nur ansehen.)', 'lp-aux-output', null, { sendLevel: ['{track}', 1, LEVELS.tutorialSendDb] }, { advance: 'next' }),
+    step('Der Output der Spur Vocals bleibt ebenfalls Stereo Out. Der Send ist ein zusätzlicher Weg zum Hall, er ersetzt den Output nicht.', 'lp-cs-output', null, {}, { advance: 'next' }),
+    step('Öffne den Mixer (Taste X), um alles im Überblick zu sehen.', 'lp-btn-mixer', null, {}),
     step('Im Mixer: Vocals mit Send auf Bus 1, Aux 1 mit ChromaVerb, beide gehen auf Stereo Out. Fertig.', 'lp-mixer-aux', null, { mixer: true }, { advance: 'next' })
   ]
 };

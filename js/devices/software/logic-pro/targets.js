@@ -30,6 +30,8 @@ export const TARGETS = {
   'lp-plugin-cat-reverb': t('lp-plugin-cat-reverb', 'Kategorie Reverb'),
   'lp-plugin-chromaverb': t('lp-plugin-chromaverb', 'ChromaVerb'),
   'lp-cs-send-1-level': t('lp-cs-send-1-level', 'Send-Pegel Bus 1'),
+  'lp-aux-output': t('lp-aux-output', 'Output des Aux 1'),
+  'lp-cs-output': t('lp-cs-output', 'Output der Spur Vocals'),
   'lp-btn-mixer': t('lp-btn-mixer', 'Mixer (X)'),
   'lp-mixer-aux': t('lp-mixer-strip-aux1', 'Aux 1 im Mixer')
 };

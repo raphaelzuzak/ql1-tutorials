@@ -78,5 +78,8 @@ export function pluginParams(plugin) {
 export function extractParams(question) {
   const text = question.toLowerCase();
   const hit = PLUGIN_WORDS.find((item) => item.words.some((word) => text.includes(word)));
-  return hit ? pluginParams(hit.plugin) : {};
+  // Zweites Plugin im Tutorial „Plugin einfügen“: nach dem Channel EQ der Compressor, sonst der Channel EQ.
+  const first = hit ? hit.plugin : 'channel-eq';
+  const second = pluginParams(first === 'channel-eq' ? 'compressor' : 'channel-eq');
+  return { ...(hit ? pluginParams(hit.plugin) : {}), plugin2: second.plugin, category2: second.category, categoryLabel2: second.categoryLabel, pluginName2: second.pluginName };
 }

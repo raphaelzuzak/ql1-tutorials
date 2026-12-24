@@ -32,7 +32,8 @@ function poly(points, attrs) {
 }
 
 function grid(P, wire) {
-  let out = '';
+  // Rasterlinien lassen Klicks durch (Platzieren auf dem Bühnenboden).
+  let out = '<g pointer-events="none">';
   const stroke = wire ? COLORS.truss : '#ffffff';
   for (let x = 0; x <= STAGE.widthM; x += VIEW.grid.stepM) {
     const a = P(x, 0, 0); const b = P(x, STAGE.depthM, 0);
@@ -42,7 +43,7 @@ function grid(P, wire) {
     const a = P(0, y, 0); const b = P(STAGE.widthM, y, 0);
     out += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="' + stroke + '" stroke-opacity="' + VIEW.grid.opacity + '"/>';
   }
-  return out;
+  return out + '</g>';
 }
 
 function stageAndTruss(P, s, cameraId) {
@@ -53,7 +54,7 @@ function stageAndTruss(P, s, cameraId) {
     out += '<g data-control="cap-stage-floor">' + poly([a, b, c, d], 'fill="' + (wire ? 'none' : COLORS.stageTop) + '" stroke="' + (wire ? COLORS.truss : '#4a403b') + '" stroke-width="1.5"') + '</g>';
     if (cameraId !== 'top') {
       const fa = P(0, 0, -STAGE.heightM); const fb = P(STAGE.widthM, 0, -STAGE.heightM);
-      out += poly([a, b, fb, fa], 'fill="' + (wire ? 'none' : COLORS.stageFloor) + '" stroke="' + (wire ? COLORS.truss : '#4a403b') + '"');
+      out += '<g data-control="cap-stage-floor">' + poly([a, b, fb, fa], 'fill="' + (wire ? 'none' : COLORS.stageFloor) + '" stroke="' + (wire ? COLORS.truss : '#4a403b') + '"') + '</g>';
     }
     out += grid(P, wire);
     s.props.forEach((prop) => {
@@ -187,14 +188,16 @@ function scene(s, cameraId, box, uid, mode) {
   const ambient = lerp(VIEW.ambient.min, VIEW.ambient.max, s.ambient / 100);
   const exposure = lerp(VIEW.exposure.min, VIEW.exposure.max, s.exposure / 100);
   const plan = mode === 'plan';
+  const floorHit = [P(0, 0, 0), P(STAGE.widthM, 0, 0), P(STAGE.widthM, STAGE.depthM, 0), P(0, STAGE.depthM, 0)];
   let out = '<g class="cap-scene" data-camera="' + cameraId + '">';
   out += '<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" fill="' + (plan ? '#1a222c' : 'url(#' + uid + '-hall)') + '" data-control="cap-viewport-bg"/>';
-  out += '<g opacity="' + Math.min(1.2, ambient * exposure).toFixed(2) + '">' + stageAndTruss(P, { ...s, viewMode: plan ? 'plan' : s.viewMode }, cameraId) + '</g>';
-  if (!plan) out += beams(P, s, cameraId, uid);
-  else out += beams(P, { ...s, viewMode: 'plan' }, 'top', uid);
-  // Platzierungsfläche auf dem Bühnenboden
-  const floorHit = [P(0, 0, 0), P(STAGE.widthM, 0, 0), P(STAGE.widthM, STAGE.depthM, 0), P(0, STAGE.depthM, 0)];
+  // Platzierungsfläche auf dem Bühnenboden liegt hinter den Traversen, damit die Traverse anklickbar bleibt.
   out += '<g data-control="cap-stage-drop" class="cap-stage-drop' + (s.armedType ? ' is-drop' : '') + '">' + poly(floorHit, 'fill="transparent"') + '</g>';
+  out += '<g opacity="' + Math.min(1.2, ambient * exposure).toFixed(2) + '">' + stageAndTruss(P, { ...s, viewMode: plan ? 'plan' : s.viewMode }, cameraId) + '</g>';
+  // Lichtkegel lassen Klicks durch, damit der Bühnenboden zum Platzieren getroffen wird.
+  if (!plan) out += '<g pointer-events="none">' + beams(P, s, cameraId, uid) + '</g>';
+  else out += '<g pointer-events="none">' + beams(P, { ...s, viewMode: 'plan' }, 'top', uid) + '</g>';
+  // Platzierungsfläche auf dem Bühnenboden
   out += fixtureShapes(P, plan ? { ...s, viewMode: 'plan' } : s);
   if (!plan && s.haze > 0 && !s.wireframe) {
     out += '<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" fill="#cfd8e3" fill-opacity="' + (VIEW.haze.maxOpacity * s.haze / 100 * 0.5).toFixed(3) + '" pointer-events="none"/>';

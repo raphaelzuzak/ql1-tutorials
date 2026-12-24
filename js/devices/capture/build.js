@@ -79,7 +79,7 @@ function toolbar(s) {
   VIEW_MODES.forEach((v) => { out += button('cap-view-' + v.id, v.label, 'data-viewmode="' + v.id + '"', s.viewMode === v.id ? 'is-active' : ''); });
   out += '</div><div class="cap-group">' + button('cap-wireframe', s.wireframe ? TEXT.wireframe : TEXT.shaded, 'data-wire', s.wireframe ? 'is-active' : '') + '</div>';
   out += '<div class="cap-group" data-control="cap-cameras"><span class="cap-group__label">' + TEXT.camera + '</span>';
-  CAMERAS.forEach((c) => { out += button('cap-cam-' + c.id, c.label, 'data-camera="' + c.id + '"', s.camera === c.id && s.viewMode !== 'plan' ? 'is-active' : ''); });
+  CAMERAS.forEach((c) => { out += button('cap-cam-' + c.id, c.label, 'data-campreset="' + c.id + '"', s.camera === c.id && s.viewMode !== 'plan' ? 'is-active' : ''); });
   out += '</div><span class="cap-dmx" data-control="cap-dmx-status"><i></i>' + TEXT.dmxOk + '</span></div>';
   return out;
 }
@@ -215,7 +215,7 @@ export function buildCapture(content) {
     if (hit('[data-snap]')) return store.toggleSnap();
     if ((node = hit('[data-viewmode]'))) return store.setViewMode(node.dataset.viewmode);
     if (hit('[data-wire]')) return store.toggleWireframe();
-    if ((node = hit('[data-camera]'))) { if (s.viewMode === 'plan') store.setViewMode('live'); return store.setCamera(node.dataset.camera); }
+    if ((node = hit('[data-campreset]'))) { if (s.viewMode === 'plan') store.setViewMode('live'); return store.setCamera(node.dataset.campreset); }
     if ((node = hit('[data-tab]'))) return store.setPanelTab(node.dataset.tab);
     if ((node = hit('[data-mtab]'))) return store.setMobileTab(node.dataset.mtab);
     if ((node = hit('[data-cat]'))) return store.setLibraryCategory(node.dataset.cat);

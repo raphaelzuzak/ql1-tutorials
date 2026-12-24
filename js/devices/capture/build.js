@@ -254,6 +254,7 @@ export function buildCapture(content) {
 
   render();
   installFill(content, container);
+  installTutorialReveal(root, slot('panel'));
   return { store, screenWindows: createSceneWindows(store) };
 }
 
@@ -287,4 +288,66 @@ function installFill(content, container) {
   new ResizeObserver(apply).observe(container);
   window.addEventListener('resize', apply);
   requestAnimationFrame(apply);
+}
+
+/**
+ * Tutorial-Ziel nachführen: Das Füll-Layout und scrollbare Panels können die
+ * Lage des Ziels NACH dem Markieren noch verändern (z. B. Handy, wenn die
+ * Schritt-Karte die Höhe ändert). Deshalb werden pulsierender Rahmen
+ * (.tut-overlay) und Zoom-Zone (.zoom-zone) bei Größen- und Scrolländerungen
+ * auf die aktuelle Lage des Ziels nachgeführt. Liegt das Ziel in einem
+ * scrollbaren Panel, wird es vorher mittig hineingescrollt.
+ */
+function installTutorialReveal(root, panelSlot) {
+  const frame = root.parentElement;
+  let last = null;
+  const px = (v) => parseFloat(v) || 0;
+
+  function revealTarget(target) {
+    if (!panelSlot.contains(target) || panelSlot.scrollHeight <= panelSlot.clientHeight) return;
+    const box = panelSlot.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    if (!box.height || !rect.height) return;
+    const k = box.height / panelSlot.clientHeight || 1;
+    panelSlot.scrollTop += (rect.top + rect.height / 2 - (box.top + box.height / 2)) / k;
+  }
+
+  function follow() {
+    const target = root.querySelector('[data-tut-target]');
+    if (!target || !frame) return;
+    if (target !== last) { last = target; revealTarget(target); }
+    const frameRect = frame.getBoundingClientRect();
+    if (!frameRect.width || !frame.offsetWidth) return;
+    const scale = frameRect.width / frame.offsetWidth;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width && !rect.height) return;
+    const overlay = frame.querySelector(':scope > .tut-overlay');
+    if (overlay && overlay.dataset.tutFor === target.dataset.control) {
+      const pad = (px(overlay.style.width) - rect.width / scale) / 2;
+      const left = (rect.left - frameRect.left) / scale - pad;
+      const top = (rect.top - frameRect.top) / scale - pad;
+      if (Math.abs(px(overlay.style.top) - top) > 0.5 || Math.abs(px(overlay.style.left) - left) > 0.5) {
+        overlay.style.left = left + 'px';
+        overlay.style.top = top + 'px';
+      }
+    }
+    const zone = frame.querySelector(':scope > .zoom-zone');
+    if (zone) {
+      const zw = px(zone.style.width); const zh = px(zone.style.height);
+      const cx = (rect.left + rect.width / 2 - frameRect.left) / scale;
+      const cy = (rect.top + rect.height / 2 - frameRect.top) / scale;
+      const left = Math.min(Math.max(cx - zw / 2, 0), Math.max(0, frame.offsetWidth - zw));
+      const top = Math.min(Math.max(cy - zh / 2, 0), Math.max(0, frame.offsetHeight - zh));
+      if (Math.abs(px(zone.style.top) - top) > 0.5 || Math.abs(px(zone.style.left) - left) > 0.5) {
+        zone.style.left = left + 'px';
+        zone.style.top = top + 'px';
+      }
+    }
+  }
+  const schedule = () => requestAnimationFrame(() => requestAnimationFrame(follow));
+  new MutationObserver(schedule).observe(root, { subtree: true, attributes: true, attributeFilter: ['data-tut-target'], childList: true });
+  new MutationObserver(schedule).observe(frame, { attributes: true, attributeFilter: ['style'], childList: true });
+  new ResizeObserver(schedule).observe(frame);
+  panelSlot.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
 }

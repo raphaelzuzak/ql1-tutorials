@@ -32,6 +32,20 @@ export const DEVICES = [
     module: './midas/m32/device.js'
   },
   {
+    id: 'la4x',
+    label: 'L-Acoustics LA4X',
+    shortLabel: 'LA4X',
+    title: 'L-Acoustics LA4X – Interactive Tutorials',
+    subtitle: 'Verstärker-Controller · 4 Eingänge, 4 Ausgänge, Presets (schematisch)',
+    hashes: ['la4x', 'l-acoustics', 'lacoustics'],
+    linkHash: 'la4x',
+    category: 'audio',
+    subcategory: 'amps',
+    manufacturer: 'L-Acoustics',
+    keywords: ['l-acoustics', 'lacoustics', 'l acoustics', 'la4x', 'la4', 'la8', 'la12x', 'verstärker', 'verstaerker', 'amp', 'amplifier', 'endstufe', 'controller', 'preset'],
+    module: './l-acoustics/la4x/device.js'
+  },
+  {
     id: 'dante-controller',
     label: 'Dante Controller',
     title: 'Dante Controller – Interactive Tutorials',

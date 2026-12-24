@@ -1,0 +1,124 @@
+/*
+ * l-acoustics.css – schematische Frontplatte L-Acoustics LA4X.
+ * Maße kommen als CSS-Variablen aus js/devices/l-acoustics/la4x/config.js.
+ */
+.la-root {
+  --la-panel: #1b1c1f;
+  --la-panel-edge: #0c0d0f;
+  --la-text: #e8e8ea;
+  --la-lcd-bg: #1d2330;
+  --la-lcd-fg: #d7dde8;
+  --la-led-green: #7ed321;
+  --la-led-off: #2c2f33;
+  background: radial-gradient(ellipse at center, #2a2d33 0%, #15171b 70%);
+  color: var(--la-text);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.la-chassis {
+  position: absolute;
+  left: var(--la-chassis-x);
+  top: var(--la-chassis-y);
+  width: var(--la-chassis-w);
+  height: var(--la-chassis-h);
+  border-radius: var(--la-chassis-r);
+  background: linear-gradient(#26282c, var(--la-panel) 40%, #17181b);
+  border: 2px solid var(--la-panel-edge);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.la-ear { position: absolute; top: 0; bottom: 0; width: var(--la-ear-w); background: #202226; }
+.la-ear--left { left: 0; border-right: 1px solid #0a0a0b; border-radius: var(--la-chassis-r) 0 0 var(--la-chassis-r); }
+.la-ear--right { right: 0; border-left: 1px solid #0a0a0b; border-radius: 0 var(--la-chassis-r) var(--la-chassis-r) 0; }
+.la-screw {
+  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #6b6e73, #2a2c30 70%); border: 1px solid #09090a;
+}
+
+.la-status, .la-lnet { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.la-status .la-led, .la-lnet .la-led {
+  display: block; width: 100%; height: 100%; border-radius: 2px; background: var(--la-led-off);
+}
+.la-status.is-green .la-led { background: var(--la-led-green); box-shadow: 0 0 8px var(--la-led-green); }
+.la-small-label { font-size: 10px; letter-spacing: .06em; color: #c9cbd0; white-space: nowrap; }
+
+.la-logo {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-style: italic; letter-spacing: .02em; color: #f2f2f4;
+}
+
+.la-key {
+  position: absolute; padding: 0; border: 1px solid #050506; border-radius: 4px; cursor: pointer;
+  background: linear-gradient(#3a3d42, #232529); color: var(--la-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 3px rgba(0, 0, 0, .5);
+  touch-action: manipulation;
+}
+.la-key:active, .la-key.is-held { background: linear-gradient(#2a2c30, #1c1e21); transform: translateY(1px); }
+.la-key.is-held { outline: 2px solid #f5c542; }
+
+.la-power { display: flex; align-items: flex-start; justify-content: center; padding-top: 5px; }
+.la-power__led { display: block; border-radius: 2px; background: #555; }
+.la-power[data-led="red"] .la-power__led { background: #e53935; box-shadow: 0 0 7px #e53935; }
+.la-power[data-led="orange"] .la-power__led { background: #ff9800; box-shadow: 0 0 7px #ff9800; }
+.la-power[data-led="green"] .la-power__led { background: var(--la-led-green); box-shadow: 0 0 7px var(--la-led-green); }
+.la-key-label {
+  position: absolute; transform: translateX(-50%); font-size: 12px; letter-spacing: .08em; color: #d5d7db; pointer-events: none;
+}
+.la-power .la-key-label { top: calc(100% + 5px); left: 50%; }
+
+.la-meter { position: absolute; border-radius: 2px; background: #2a2d31; }
+.la-meter--level.is-lit, .la-meter--load.is-lit { background: var(--la-led-green); box-shadow: 0 0 6px rgba(126, 211, 33, .8); }
+.la-meter--limit.is-lit { background: #ff9800; box-shadow: 0 0 6px #ff9800; }
+.la-meter-label { position: absolute; color: #bfc2c8; text-align: right; width: 44px; line-height: 1; }
+
+.la-lcd {
+  position: absolute; box-sizing: border-box; padding: 4px var(--la-lcd-pad);
+  background: var(--la-lcd-bg); border: 3px solid #0a0b0d; border-radius: 4px;
+  color: var(--la-lcd-fg); font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+  display: flex; flex-direction: column; justify-content: center; line-height: 1.25;
+  box-shadow: inset 0 0 14px rgba(120, 150, 210, .18);
+}
+.la-lcd__row { white-space: pre; height: 1.25em; }
+.la-lcd.is-off { background: #0e1014; color: transparent; box-shadow: none; }
+
+.la-encoder {
+  position: absolute; padding: 0; border-radius: 50%; border: 3px solid #0a0a0b; cursor: pointer;
+  background: radial-gradient(circle at 40% 35%, #3b3e43, #1a1c1f 70%);
+  display: flex; align-items: center; justify-content: center; touch-action: none;
+}
+.la-encoder__knob {
+  display: block; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 40% 35%, #2e3136, #121315 75%);
+  box-shadow: inset 0 0 0 2px #3f4247;
+}
+.la-encoder__knob::after {
+  content: ""; position: absolute; left: 50%; top: 8%; width: 4px; height: 26%; margin-left: -2px;
+  background: #d9dadd; border-radius: 2px;
+}
+.la-menu-label { position: absolute; color: #e3e4e7; font-weight: 600; letter-spacing: .05em; }
+
+.la-rocker { border-radius: 3px 3px 14px 14px; }
+.la-rocker--left { border-radius: 12px 3px 3px 18px; }
+.la-rocker--right { border-radius: 3px 12px 18px 3px; }
+
+.la-out { display: flex; align-items: flex-start; justify-content: center; padding-top: 5px; }
+.la-out__led { display: block; border-radius: 2px; background: #34373b; }
+.la-out__led.is-lit { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+.la-out__label { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); color: #d5d7db; white-space: nowrap; }
+
+.la-grille {
+  position: absolute; border-radius: 6px;
+  background-color: #0b0c0e;
+  background-image: radial-gradient(circle, #2b2e33 28%, transparent 32%);
+  background-size: var(--la-grille-cell) var(--la-grille-cell);
+  box-shadow: inset 0 0 0 6px #1f2125, inset 0 0 18px #000;
+}
+
+.la-turn {
+  position: absolute; border-radius: 8px; border: 1px dashed #8b9099; cursor: pointer;
+  background: rgba(255, 255, 255, .06); color: #e8e8ea; font-weight: 600;
+}
+.la-turn:active { background: rgba(255, 255, 255, .16); }
+.la-turn-hint {
+  position: absolute; left: 0; width: 100%; text-align: center; font-size: 14px; color: #9ea3ab;
+}

@@ -338,3 +338,5 @@ button.dc-xp:hover { background: #e6effa; }
 .lp-fader__scale b::after { content: ""; position: absolute; right: -3px; top: 50%; width: 2px; border-top: 1px solid #6b6f78; }
 .lp-mstrip .lp-fader__scale { display: none; }
 .lp-fader__scale b:first-child, .lp-fader__scale b:last-child { display: none; }
+.lp-pwin__val { font-size: var(--lp-font-small); color: #8fd3a8; font-variant-numeric: tabular-nums; }
+.lp-knob--big { cursor: ns-resize; touch-action: none; }

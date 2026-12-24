@@ -2,7 +2,7 @@
  * logic-pro/state.js – Demo-Projekt (Spuren, Aux-Kanäle, Plugins, Sends,
  * Transport) und Oberflächenzustand (Mixer an/aus, gewählte Spur).
  */
-import { DEMO_TRACKS, DEFAULT_SELECTED, NEW_TRACK_COLOR, LEVELS, TRANSPORT, PLUGIN_MENU } from './config.js';
+import { PLUGIN_WINDOW, DEMO_TRACKS, DEFAULT_SELECTED, NEW_TRACK_COLOR, LEVELS, TRANSPORT, PLUGIN_MENU } from './config.js';
 
 const PLUGIN_LABELS = Object.fromEntries(PLUGIN_MENU.categories.flatMap((cat) => cat.plugins.map((p) => [p.key, p.label])));
 export const pluginLabel = (key) => PLUGIN_LABELS[key] ?? key;
@@ -23,7 +23,8 @@ export function createLogicState() {
     auxes: [],
     selected: DEFAULT_SELECTED,
     ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false },
-    stereoOut: { volume: 0, fx: [] }
+    stereoOut: { id: "out", volume: 0, fx: [] },
+    pluginKnobs: {}
   };
   let timer = null;
   let startedAt = 0;
@@ -86,6 +87,21 @@ export function createLogicState() {
     },
     setVolume(ref, db) { const target = strip(ref); if (target) { target.volume = Math.max(LEVELS.minDb, Math.min(LEVELS.maxDb, db)); emit(); } },
     setPan(ref, value) { const target = strip(ref); if (target) { target.pan = Math.round(Math.max(LEVELS.panMin, Math.min(LEVELS.panMax, value))); emit(); } },
+    /** Regler im Plugin-Fenster (0…100), Schlüssel Spur/Strip + Plugin. */
+    pluginKnob(ref, plugin, index) {
+      const target = strip(ref);
+      const key = `${target?.id ?? ref}:${plugin}`;
+      return state.pluginKnobs[key]?.[index] ?? PLUGIN_WINDOW.defaults[plugin]?.[index] ?? PLUGIN_WINDOW.defaultValue;
+    },
+    setPluginKnob(ref, plugin, index, value) {
+      const target = strip(ref);
+      const key = `${target?.id ?? ref}:${plugin}`;
+      const names = PLUGIN_WINDOW.controls[plugin] ?? PLUGIN_WINDOW.controls.default;
+      const list = state.pluginKnobs[key] ?? names.map((_, i) => PLUGIN_WINDOW.defaults[plugin]?.[i] ?? PLUGIN_WINDOW.defaultValue);
+      list[index] = Math.round(Math.max(0, Math.min(100, value)));
+      state.pluginKnobs[key] = list;
+      emit();
+    },
     setMixer(on) { if (state.ui.mixer !== on) { state.ui.mixer = on; emit(); } },
     toggleUi(flag) { state.ui[flag] = !state.ui[flag]; emit(); },
     /** Library-Patch antippen: zeigt den Namen an der gewählten Spur (schematisch). */
@@ -122,7 +138,8 @@ export function createLogicState() {
       state.tracks = defaultTracks();
       state.auxes = [];
       state.selected = DEFAULT_SELECTED;
-      state.stereoOut = { volume: 0, fx: [] };
+      state.stereoOut = { id: "out", volume: 0, fx: [] };
+      state.pluginKnobs = {};
       Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false });
       emit();
     }

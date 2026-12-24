@@ -6,7 +6,7 @@
  * ändert (nicht bei jedem Transport-Tick). Klicks laufen über data-action,
  * Ziehen (Fader, Pan, Send-Pegel) über data-drag – beides zentral hier.
  */
-import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, MENU_BAR, LIBRARY, BROWSER } from './config.js';
+import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, PLUGIN_WINDOW, MENU_BAR, LIBRARY, BROWSER } from './config.js';
 import { pluginLabel, formatDb } from './state.js';
 import { applyCssVars, escapeHtml } from '../shared/components.js';
 
@@ -106,15 +106,44 @@ export function buildLogicApp(content, store) {
     actionHandler(node.dataset.action, node, event);
   });
   let drag = null;
+  // Plugin-Regler: Im Tutorial fängt die Zoom-Zone pointerdown ab (Zone deckt das Plugin-Fenster).
+  // mousedown kommt trotzdem an – Start daher auch über mousedown (Maus) bzw. touchstart (Touch).
+  const startPluginDrag = (event, x, y, id) => {
+    const node = event.target.closest?.('[data-drag="plugin"]');
+    if (!node || drag) return;
+    const scale = content.getBoundingClientRect().height / content.offsetHeight || 1;
+    drag = { kind: 'plugin', strip: node.dataset.strip, plugin: node.dataset.plugin, index: Number(node.dataset.index), node, startY: y, start: Number(node.dataset.value), scale, id };
+  };
+  root.addEventListener('mousedown', (event) => startPluginDrag(event, event.clientX, event.clientY, null));
+  root.addEventListener('touchstart', (event) => { const t = event.touches[0]; if (t) startPluginDrag(event, t.clientX, t.clientY, null); }, { passive: true });
+  window.addEventListener('mousemove', (event) => { if (drag?.kind === 'plugin' && drag.id === null) movePlugin(event.clientY); });
+  window.addEventListener('touchmove', (event) => { const t = event.touches[0]; if (t && drag?.kind === 'plugin' && drag.id === null) movePlugin(t.clientY); }, { passive: true });
+  window.addEventListener('mouseup', () => { if (drag?.id === null) drag = null; });
+  window.addEventListener('touchend', () => { if (drag?.id === null) drag = null; });
+  function movePlugin(clientY) {
+    const dy = (drag.startY - clientY) / drag.scale;
+    store.actions.setPluginKnob(drag.strip, drag.plugin, drag.index, drag.start + dy * PLUGIN_WINDOW.perPixel);
+    const v = store.actions.pluginKnob(drag.strip, drag.plugin, drag.index);
+    drag.node.dataset.value = String(v);
+    drag.node.setAttribute('aria-valuenow', String(v));
+    drag.node.style.setProperty('--angle', `${(v / 100 - 0.5) * 270}deg`);
+    const out = drag.node.parentElement.querySelector('.lp-pwin__val');
+    if (out) out.textContent = `${v} %`;
+  }
   root.addEventListener('pointerdown', (event) => {
     const node = event.target.closest('[data-drag]');
     if (!node) return;
     const scale = content.getBoundingClientRect().height / content.offsetHeight || 1;
-    drag = { kind: node.dataset.drag, strip: node.dataset.strip, slot: node.dataset.slot, startY: event.clientY, start: Number(node.dataset.value), scale, id: event.pointerId };
+    drag = { kind: node.dataset.drag, strip: node.dataset.strip, slot: node.dataset.slot, plugin: node.dataset.plugin, index: Number(node.dataset.index), node, startY: event.clientY, start: Number(node.dataset.value), scale, id: event.pointerId };
   });
   window.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.id) return;
     const dy = (drag.startY - event.clientY) / drag.scale;
+    if (drag.kind === 'plugin') {
+      // Regler im Plugin-Fenster: Zustand merken und Anzeige direkt nachführen (Fenster wird nicht neu gezeichnet).
+      if (drag.id !== null) movePlugin(event.clientY);
+      return;
+    }
     if (drag.kind === 'pan') store.actions.setPan(drag.strip, drag.start + dy * LEVELS.panPerPixel);
     else if (drag.kind === 'send') store.actions.setSendLevel(drag.strip, drag.slot, drag.start + dy * LEVELS.dbPerPixel);
     else store.actions.setVolume(drag.strip, drag.start + dy * LEVELS.dbPerPixel);

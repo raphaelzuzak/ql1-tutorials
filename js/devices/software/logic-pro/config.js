@@ -109,7 +109,17 @@ export const PLUGIN_WINDOW = {
     compressor: ['Threshold', 'Ratio', 'Attack', 'Release', 'Make Up', 'Mix'],
     chromaverb: ['Decay', 'Size', 'Predelay', 'Damping', 'Dry', 'Wet'],
     default: ['Parameter 1', 'Parameter 2', 'Parameter 3', 'Parameter 4']
-  }
+  },
+  /** Regler im Plugin-Fenster sind bedienbar (0…100 %, nach oben/unten ziehen).
+   *  Startwerte je Regler; fehlende Werte = defaultValue.
+   *  // ANNAHME: Startwerte frei gewählt, nicht mit den Logic-Presets abgeglichen.
+   *  // UNSICHER: ChromaVerb startet hier mit Dry 100 / Wet 50 – Vorgabe von Logic nicht geprüft. */
+  defaultValue: 50,
+  defaults: {
+    chromaverb: [50, 50, 50, 50, 100, 50]
+  },
+  /** Änderung pro gezogenem Design-Pixel (Prozentpunkte). */
+  perPixel: 0.5
 };
 
 /** Send-Menü. */

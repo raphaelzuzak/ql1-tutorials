@@ -52,8 +52,8 @@ export function createLogicScreens(store, dialog) {
         const strip = store.strip(params.strip ?? 'track');
         return `<div class="lp-pwin" role="dialog" aria-label="${escapeHtml(pluginLabel(params.plugin))}" data-control="lp-plugin-window">
           <div class="lp-pwin__title"><span>${escapeHtml(strip?.name ?? '')} · ${escapeHtml(pluginLabel(params.plugin))}</span><button type="button" class="sw-btn lp-pwin__close" data-control="lp-plugin-close" data-action="layer-close" aria-label="Plugin-Fenster schließen">×</button></div>
-          <div class="lp-pwin__body">${controls.map((name) => `<div class="lp-pwin__ctl"><span class="lp-knob lp-knob--big"></span><small>${escapeHtml(name)}</small></div>`).join('')}</div>
-          <p class="lp-pwin__note">Schematische Darstellung – Regler ohne Funktion.</p>
+          <div class="lp-pwin__body">${controls.map((name, i) => { const v = store.actions.pluginKnob(params.strip ?? 'track', params.plugin, i); return `<div class="lp-pwin__ctl"><span class="lp-knob lp-knob--big" data-control="lp-plugin-knob-${i + 1}" data-drag="plugin" data-strip="${escapeHtml(params.strip ?? 'track')}" data-plugin="${escapeHtml(params.plugin)}" data-index="${i}" data-value="${v}" role="slider" aria-label="${escapeHtml(name)}" aria-valuenow="${v}" style="--angle:${(v / 100 - 0.5) * 270}deg"></span><small>${escapeHtml(name)}</small><output class="lp-pwin__val">${v} %</output></div>`; }).join('')}</div>
+          <p class="lp-pwin__note">Schematische Darstellung – Regler nach oben/unten ziehen.</p>
         </div>`;
       }
     },

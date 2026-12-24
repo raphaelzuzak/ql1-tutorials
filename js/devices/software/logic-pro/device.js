@@ -25,6 +25,7 @@ import { EXPLANATIONS } from './explanations.js';
 import { TUTORIALS } from './tutorials/index.js';
 import { ensureSoftwareStylesheet, createTutorialScreens } from '../shared/components.js';
 import { fillTemplate } from '../../../tutorials/targets.js';
+import { initLogicZoomAlign } from './zoomAlign.js';
 
 const resolve = (value, params) => (typeof value === 'string' ? fillTemplate(value, params)
   : Array.isArray(value) ? value.map((item) => resolve(item, params)) : value);
@@ -128,6 +129,7 @@ export default {
       onEnd: () => store.actions.stop()
     });
     app.onAction(createActionHandler(store, screens, dialog));
+    initLogicZoomAlign(app.root);
     store.onChange(app.render);
     app.render();
     return { screenWindows: screens.engine, store };

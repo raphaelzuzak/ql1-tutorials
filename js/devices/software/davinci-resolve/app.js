@@ -327,7 +327,7 @@ export function buildResolveApp(content, store) {
     const info = PAGE_INFO[state.page];
     return `<div class="dr-info" data-control="dr-info-${state.page}"><div class="dr-info__card">
       <h2>${attr(info.title)}</h2><p>${attr(info.text)}</p>
-      <p class="dr-info__note">Diese Seite ist im ersten Stand nur dargestellt. Die Tutorials nutzen Edit, Color und Deliver.</p>
+      <p class="dr-info__note">Diese Seite ist hier nur dargestellt. Die Tutorials nutzen Edit, Color und Deliver.</p>
       <div class="dr-info__links">${['edit', 'color', 'deliver'].map((k) => `<button type="button" class="sw-btn dr-info__link" data-control="dr-info-goto-${k}" data-action="page" data-page="${k}">Zur ${pageLabel(k)}-Seite</button>`).join('')}</div>
     </div></div>`;
   }

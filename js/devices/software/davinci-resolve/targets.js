@@ -24,5 +24,6 @@ export const TARGETS = {
   'dr-format': t('dr-format', 'Format'),
   'dr-codec': t('dr-codec', 'Codec'),
   'dr-add-to-queue': t('dr-add-to-queue', 'Add to Render Queue'),
-  'dr-render-all': t('dr-render-all', 'Render All')
+  'dr-render-all': t('dr-render-all', 'Render All'),
+  'dr-render-queue': t('dr-render-queue', 'Render Queue')
 };

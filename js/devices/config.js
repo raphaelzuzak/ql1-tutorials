@@ -18,6 +18,20 @@ export const DEVICES = [
     subcategory: 'consoles'
   },
   {
+    id: 'dm7',
+    label: 'Yamaha DM7',
+    shortLabel: 'DM7',
+    title: 'Yamaha DM7 – Interactive Tutorials',
+    subtitle: 'Digitalmischpult · 120 Kanäle, 96 kHz, Dual 12,1″ + 7″ Utility',
+    hashes: ['dm7', 'yamaha-dm7'],
+    linkHash: 'dm7',
+    category: 'audio',
+    subcategory: 'consoles',
+    manufacturer: 'Yamaha',
+    keywords: ['yamaha', 'dm7', 'mischpult', 'digital mixer', 'dante', '96khz', 'rio'],
+    module: './yamaha/dm7/device.js'
+  },
+  {
     id: 'midas-m32',
     label: 'Midas M32',
     shortLabel: 'M32',

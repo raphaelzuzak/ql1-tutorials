@@ -6,7 +6,7 @@
  * ändert (nicht bei jedem Transport-Tick). Klicks laufen über data-action,
  * Ziehen (Fader, Pan, Send-Pegel) über data-drag – beides zentral hier.
  */
-import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, MENU_BAR, LIBRARY, BROWSER } from './config.js';
+import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, MENU_BAR, LIBRARY, BROWSER } from './config.js';
 import { pluginLabel, formatDb } from './state.js';
 import { applyCssVars, escapeHtml } from '../shared/components.js';
 
@@ -57,7 +57,11 @@ export function buildLogicApp(content, store) {
   );
   const lcd = h('div', 'lp-lcd', { 'data-control': 'lp-lcd' });
   const lcdPos = h('span', 'lp-lcd__pos');
-  lcd.append(lcdPos, h('span', 'lp-lcd__item', {}, `${TRANSPORT.tempoBpm} BPM`), h('span', 'lp-lcd__item', {}, TRANSPORT.signature), h('span', 'lp-lcd__item', {}, TRANSPORT.key));
+  // LCD wie in Logic: Positionsanzeige (Takt  Beat), darunter Tempo, Taktart und Tonart mit kleinen Beschriftungen.
+  const lcdCell = (label, value) => { const cell = h('span', 'lp-lcd__item'); cell.append(h('small', 'lp-lcd__label', {}, label), h('span', '', {}, value)); return cell; };
+  const lcdPosWrap = h('span', 'lp-lcd__poswrap');
+  lcdPosWrap.append(lcdPos, h('small', 'lp-lcd__label lp-lcd__label--pos', {}, 'TAKT   BEAT'));
+  lcd.append(lcdPosWrap, lcdCell('TEMPO', `${TRANSPORT.tempoBpm}`), lcdCell('TAKTART', TRANSPORT.signature), lcdCell('TONART', TRANSPORT.key));
   const right = h('div', 'lp-cbar__group');
   right.append(btn('lp-cbtn', 'lp-metronome', 'tr-metronome', 'Metronom'), btn('lp-cbtn', 'lp-countin', 'ui-none', '1 2 3 4'), btn('lp-cbtn', 'lp-btn-browser', 'ui-browser', 'Browser'));
   cbar.append(left, transport, lcd, right);
@@ -145,7 +149,7 @@ export function buildLogicApp(content, store) {
       <div class="lp-strip__lower">
         <span class="lp-knob lp-knob--pan" data-control="${prefix}-pan" data-drag="pan" data-strip="${attr(ref)}" data-value="${s.pan ?? 0}" title="Pan ${s.pan ?? 0}" style="--angle:${panAngle(s.pan ?? 0)}deg"></span>
         <div class="lp-db">${formatDb(s.volume)}</div>
-        <div class="lp-fader" data-control="${prefix}-fader" data-drag="fader" data-strip="${attr(ref)}" data-value="${s.volume}"><span class="lp-fader__cap" style="bottom:calc(${pos} * (100% - 16px))"></span></div>
+        <div class="lp-faderbox"><i class="lp-fader__scale" aria-hidden="true">${FADER_SCALE.map((db) => `<b style="bottom:calc(${faderPos(db)} * (100% - 16px) + 8px)">${db > 0 ? '+' + db : db}</b>`).join('')}</i><div class="lp-fader" data-control="${prefix}-fader" data-drag="fader" data-strip="${attr(ref)}" data-value="${s.volume}"><span class="lp-fader__cap" style="bottom:calc(${pos} * (100% - 16px))"></span></div></div>
         ${'mute' in s ? `<div class="lp-ms"><button type="button" class="sw-btn lp-m ${s.mute ? 'is-on' : ''}" data-control="${prefix}-mute" data-action="strip-mute" data-strip="${attr(ref)}">M</button><button type="button" class="sw-btn lp-s ${s.solo ? 'is-on' : ''}" data-control="${prefix}-solo" data-action="strip-solo" data-strip="${attr(ref)}">S</button></div>` : ''}
       </div>
       <div class="lp-strip__name">${escapeHtml(o.name)}</div>`;
@@ -196,7 +200,7 @@ export function buildLogicApp(content, store) {
     if (key === keys.tracks) return;
     keys.tracks = key;
     heads.innerHTML = state.tracks.map((t) => `<div class="lp-head ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-track-${t.id}" data-action="track-select" data-track="${t.id}" role="button" tabindex="0">
-      <span class="lp-head__color" style="background:${attr(t.color)}"></span><span class="lp-head__num">${t.id}</span>
+      <span class="lp-head__color" style="background:${attr(t.color)}"></span><span class="lp-head__num">${t.id}</span><span class="lp-head__icon" style="--track:${attr(t.color)}" aria-hidden="true">${TYPE_ICON[t.type] ?? ''}</span>
       <span class="lp-head__name">${escapeHtml(t.name)}<small>${TYPE_SHORT[t.type]}${t.patch ? ` · ${escapeHtml(t.patch)}` : ''}</small></span>
       <button type="button" class="sw-btn lp-m ${t.mute ? 'is-on' : ''}" data-control="lp-track-${t.id}-mute" data-action="track-mute" data-track="${t.id}">M</button>
       <button type="button" class="sw-btn lp-s ${t.solo ? 'is-on' : ''}" data-control="lp-track-${t.id}-solo" data-action="track-solo" data-track="${t.id}">S</button>

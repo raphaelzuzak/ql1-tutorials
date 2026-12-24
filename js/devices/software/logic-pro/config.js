@@ -119,6 +119,15 @@ export const SEND_MENU = { rect: { x: 160, y: 470, width: 200 }, itemHeight: 32,
 export const NEW_TRACK_DIALOG = { rect: { x: 370, y: 150, width: 700, height: 470 } };
 
 /** Höchstzahl der gezeigten Audio-FX- und Send-Slots je Strip. */
+/** Beschriftung der Fader-Skala (dB). // ANNAHME: Auswahl der Marken frei gewählt, Lage nach der linearen dB-Skala. */
+export const FADER_SCALE = [6, 0, -6, -12, -24, -48];
+
+/**
+ * Symbol im Spurkopf je Spurtyp (Text/Unicode, keine Original-Icons).
+ * // ANNAHME: Eigene, vereinfachte Symbole.
+ */
+export const TYPE_ICON = { audio: '∿', instrument: '♪', drummer: '◫', midi: '⇥' };
+
 export const SLOTS = { fx: 4, sends: 3 };
 
 /** Menüleiste im Fenster (Text, ohne Apple-Menü). */

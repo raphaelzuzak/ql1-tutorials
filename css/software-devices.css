@@ -322,3 +322,19 @@ button.dc-xp:hover { background: #e6effa; }
 .sb-dialog__actions .sw-btn.is-primary { background: #2a7de1; border-color: #2a7de1; color: #fff; }
 .sb-dialog__actions .sw-btn:disabled { opacity: .5; }
 
+
+/* Logic Pro: Verfeinerung Control Bar (LCD mit Beschriftungen), Spurkopf-Symbol, Fader-Skala */
+.lp-lcd { gap: 14px; padding: 0 14px; }
+.lp-lcd__poswrap { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 2px; }
+.lp-lcd__label { font-size: 8px; letter-spacing: .08em; color: #5fae7c; font-family: system-ui, sans-serif; white-space: pre; }
+.lp-lcd__item { display: flex; flex-direction: column; align-items: center; line-height: 1.1; gap: 2px; font-size: 13px; }
+.lp-lcd__item > span { color: #b9f5cd; }
+.lp-transport { padding: 3px; background: #232428; border: 1px solid #1a1b1e; border-radius: 7px; gap: 3px; }
+.lp-transport .lp-tbtn { border-radius: 4px; }
+.lp-head__icon { flex: none; width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; font-size: 15px; color: #111; background: color-mix(in srgb, var(--track) 75%, #000); border: 1px solid var(--track); }
+.lp-faderbox { display: flex; align-items: stretch; gap: 3px; }
+.lp-fader__scale { position: relative; width: 20px; font-style: normal; pointer-events: none; }
+.lp-fader__scale b { position: absolute; right: 0; transform: translateY(50%); font-weight: 400; font-size: 8px; color: #8d929c; font-variant-numeric: tabular-nums; }
+.lp-fader__scale b::after { content: ""; position: absolute; right: -3px; top: 50%; width: 2px; border-top: 1px solid #6b6f78; }
+.lp-mstrip .lp-fader__scale { display: none; }
+.lp-fader__scale b:first-child, .lp-fader__scale b:last-child { display: none; }

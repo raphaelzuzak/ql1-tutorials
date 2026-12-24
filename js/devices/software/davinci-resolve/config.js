@@ -42,7 +42,9 @@ export const LAYOUT = {
   deliverSettingsWidth: 380,
   renderQueueWidth: 360,
   fontSize: 13,
-  smallFontSize: 11
+  smallFontSize: 11,
+  /** Freiraum unten (Designpixel), damit die Zoom-Leiste der App auf niedrigen, breiten Bildschirmen den Seitenumschalter nicht überdeckt. */
+  zoomBarReserve: 150
 };
 
 /** Seiten im unteren Umschalter. */
@@ -243,5 +245,6 @@ export const CSS_VARS = {
   'dr-font': L.fontSize,
   'dr-font-small': L.smallFontSize,
   'dr-sec-w': TIMELINE.pxPerSecond,
-  'dr-seconds': String(TIMELINE.seconds)
+  'dr-seconds': String(TIMELINE.seconds),
+  'dr-zoombar-reserve': L.zoomBarReserve
 };

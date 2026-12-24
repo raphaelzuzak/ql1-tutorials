@@ -217,3 +217,10 @@
 .dr-info__link { padding: 6px 12px; border-color: #555; }
 
 .dr-layer { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+
+/* Zoom-Leiste der App liegt unten rechts über der Ansicht. Auf niedrigen,
+   breiten Bildschirmen (Handy quer, kleine Fenster) überdeckt sie den
+   Seitenumschalter: Die Oberfläche hält unten Platz dafür frei. */
+@media (max-height: 650px) and (min-aspect-ratio: 4 / 3) {
+  #davinci-resolve-container .dr-app { padding-bottom: var(--dr-zoombar-reserve); }
+}

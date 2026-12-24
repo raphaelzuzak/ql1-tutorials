@@ -60,7 +60,11 @@ function createActionHandler(store, screens, dialog) {
   };
   return (action, node) => {
     switch (action) {
-      case 'ui-library': case 'ui-none': break;
+      case 'ui-library': actions.toggleUi('library'); break;
+      case 'ui-browser': actions.toggleUi('browser'); break;
+      case 'track-input': actions.toggleTrackFlag(node.dataset.track, 'inputMonitor'); break;
+      case 'lib-patch': actions.setPatch(node.dataset.patch); break;
+      case 'ui-none': break;
       case 'ui-inspector': actions.toggleUi('inspector'); break;
       case 'ui-mixer': actions.setMixer(!store.get().ui.mixer); break;
       case 'tr-play': store.get().ui.playing ? actions.stop() : actions.play(); break;

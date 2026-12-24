@@ -25,6 +25,9 @@ export const LAYOUT = {
   rulerHeight: 30,
   trackHeight: 70,
   tracksToolbarHeight: 34,
+  menuBarHeight: 22,
+  libraryWidth: 190,
+  browserWidth: 210,
   mixerHeight: 360,
   mixerStripWidth: 118,
   faderHeight: 220,
@@ -118,6 +121,22 @@ export const NEW_TRACK_DIALOG = { rect: { x: 370, y: 150, width: 700, height: 47
 /** Höchstzahl der gezeigten Audio-FX- und Send-Slots je Strip. */
 export const SLOTS = { fx: 4, sends: 3 };
 
+/** Menüleiste im Fenster (Text, ohne Apple-Menü). */
+export const MENU_BAR = ['Logic Pro', 'File', 'Edit', 'Track', 'Navigate', 'Record', 'Mix', 'View', 'Window', 'Help'];
+
+/**
+ * Library (links) und Browser (rechts), schematische Einträge.
+ * // ANNAHME: Patch- und Loop-Namen frei gewählt, keine echten Logic-Inhalte.
+ */
+export const LIBRARY = {
+  audio: [{ group: 'Vocal', items: ['Lead Vocal', 'Warm Vocal', 'Vocal Hall'] }, { group: 'Drums', items: ['Kick Punch', 'Snare Room'] }, { group: 'Guitar', items: ['Clean Guitar', 'Crunch Guitar'] }],
+  instrument: [{ group: 'Piano', items: ['Steinway-Stil Piano', 'E-Piano'] }, { group: 'Synth', items: ['Classic Poly', 'Warm Pad'] }, { group: 'Bass', items: ['Finger Bass'] }]
+};
+export const BROWSER = {
+  tabs: ['Loops', 'Projekt'],
+  loops: ['Drum Loop 120', 'Percussion 120', 'Guitar Riff Am', 'Piano Chords', 'Bass Groove'],
+};
+
 export const CSS_VARS = {
   'lp-width': DESIGN.width,
   'lp-height': DESIGN.height,
@@ -130,6 +149,9 @@ export const CSS_VARS = {
   'lp-ruler-h': LAYOUT.rulerHeight,
   'lp-track-h': LAYOUT.trackHeight,
   'lp-ttool-h': LAYOUT.tracksToolbarHeight,
+  'lp-menu-h': LAYOUT.menuBarHeight,
+  'lp-lib-w': LAYOUT.libraryWidth,
+  'lp-browser-w': LAYOUT.browserWidth,
   'lp-mixer-h': LAYOUT.mixerHeight,
   'lp-mstrip-w': LAYOUT.mixerStripWidth,
   'lp-fader-h': LAYOUT.faderHeight,

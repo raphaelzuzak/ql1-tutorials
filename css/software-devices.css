@@ -240,6 +240,26 @@ button.dc-xp:hover { background: #e6effa; }
 .lp-dialog__actions .sw-btn.is-primary { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
 
 
+
+/* Logic Pro: Menüleiste, Library, Browser, Input Monitoring (I), Regions-Wellenform – Maße aus logic-pro/config.js */
+.lp-menubar { flex: none; height: var(--lp-menu-h); display: flex; align-items: center; gap: 14px; padding: 0 12px; background: #232428; color: #b9bdc6; font-size: var(--lp-font-small); border-bottom: 1px solid #111; border-radius: 10px 10px 0 0; overflow: hidden; white-space: nowrap; }
+.lp-menubar__item.is-app { font-weight: 700; color: #e3e5ea; }
+.lp-titlebar { border-radius: 0; }
+.lp-library, .lp-browser { flex: none; background: #26272b; overflow: auto; font-size: var(--lp-font-small); }
+.lp-library { width: var(--lp-lib-w); border-right: 1px solid #111; }
+.lp-browser { width: var(--lp-browser-w); border-left: 1px solid #111; }
+.lp-library[hidden], .lp-browser[hidden] { display: none; }
+.lp-side__head { padding: 6px 10px; color: #c8ccd4; font-weight: 600; border-bottom: 1px solid #111; display: flex; gap: 10px; }
+.lp-lib__group { padding: 6px 10px 2px; color: #8d929c; text-transform: uppercase; letter-spacing: .05em; font-size: 10px; }
+.lp-lib__item { display: block; width: 100%; text-align: left; padding: 4px 10px 4px 20px; border: 0; background: transparent; border-radius: 0; }
+.lp-lib__item.is-active, .lp-lib__item:hover { background: #2f6fd6; color: #fff; }
+.lp-browser__tab { color: #8d929c; }
+.lp-browser__tab.is-active { color: #fff; }
+.lp-browser__item { padding: 4px 10px; border-bottom: 1px solid #1f2023; }
+.lp-i { width: 28px; height: 24px; padding: 0; background: #3d3f45; border-color: #4a4d54; font-size: 11px; font-weight: 700; }
+.lp-i.is-on { background: #e08a2e; color: #111; }
+.lp-region__wave { position: absolute; left: 4px; right: 4px; top: 20px; bottom: 4px; opacity: .55; background: repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 4px); -webkit-mask-image: linear-gradient(#0000, #000 35%, #000 65%, #0000); mask-image: linear-gradient(#0000, #000 35%, #000 65%, #0000); pointer-events: none; }
+
 /* --- SoundBase (schematisch) ------------------------------------------------- */
 .sb-app { width: var(--sb-width); height: var(--sb-height); background: #0f1720; color: #dbe4ee; font-size: var(--sb-font); display: flex; flex-direction: column; border-radius: 10px; border: 1px solid #22303e; }
 .sb-top { flex: none; height: var(--sb-top-h); display: flex; align-items: center; gap: 18px; padding: 0 18px; background: #131e29; border-bottom: 1px solid #22303e; border-radius: 10px 10px 0 0; }

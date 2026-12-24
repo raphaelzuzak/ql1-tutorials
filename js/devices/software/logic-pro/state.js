@@ -12,7 +12,7 @@ function defaultTracks() {
   return DEMO_TRACKS.map((track, index) => ({
     id: index + 1, name: track.name, type: track.type, input: track.input, output: 'Stereo Out', color: track.color,
     regions: track.regions.map(([start, length]) => ({ start, length })),
-    fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false
+    fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false, inputMonitor: false
   }));
 }
 
@@ -22,7 +22,7 @@ export function createLogicState() {
     tracks: defaultTracks(),
     auxes: [],
     selected: DEFAULT_SELECTED,
-    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0 },
+    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false },
     stereoOut: { volume: 0, fx: [] }
   };
   let timer = null;
@@ -49,7 +49,7 @@ export function createLogicState() {
     addTrack(type, input) {
       const id = Math.max(...state.tracks.map((t) => t.id)) + 1;
       const label = type === 'audio' ? 'Audio' : type === 'drummer' ? 'Drummer' : type === 'midi' ? 'MIDI' : 'Inst';
-      state.tracks.push({ id, name: `${label} ${id}`, type, input: type === 'audio' ? input : '–', output: 'Stereo Out', color: NEW_TRACK_COLOR, regions: [], fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false });
+      state.tracks.push({ id, name: `${label} ${id}`, type, input: type === 'audio' ? input : '–', output: 'Stereo Out', color: NEW_TRACK_COLOR, regions: [], fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false, inputMonitor: false });
       state.selected = id;
       emit();
       return id;
@@ -88,6 +88,8 @@ export function createLogicState() {
     setPan(ref, value) { const target = strip(ref); if (target) { target.pan = Math.round(Math.max(LEVELS.panMin, Math.min(LEVELS.panMax, value))); emit(); } },
     setMixer(on) { if (state.ui.mixer !== on) { state.ui.mixer = on; emit(); } },
     toggleUi(flag) { state.ui[flag] = !state.ui[flag]; emit(); },
+    /** Library-Patch antippen: zeigt den Namen an der gewählten Spur (schematisch). */
+    setPatch(name) { const t = track(state.selected); if (t && t.patch !== name) { t.patch = name; emit(); } },
     play({ record = false } = {}) {
       if (state.ui.playing) { if (record && !state.ui.recording) { state.ui.recording = true; emit(); } return; }
       state.ui.playing = true;
@@ -121,7 +123,7 @@ export function createLogicState() {
       state.auxes = [];
       state.selected = DEFAULT_SELECTED;
       state.stereoOut = { volume: 0, fx: [] };
-      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0 });
+      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false });
       emit();
     }
   };

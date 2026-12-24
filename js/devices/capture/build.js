@@ -15,7 +15,7 @@ import {
   COLOR_PRESETS, LIBRARY, LAYERS, STAGE, RANGES, TEXT, VIEW
 } from './config.js';
 import { createCaptureState, itemById, colorById } from './state.js';
-import { renderViewport, metersFromPointer } from './viewport.js';
+import { renderViewport, metersFromPointer, fitViewport } from './viewport.js';
 import { createSceneWindows } from './scenes.js';
 
 const STYLESHEET = 'css/capture.css';
@@ -209,6 +209,7 @@ export function buildCapture(content) {
       if (name === 'status' && false) return;
       sigs[name] = sig;
       slot(name).innerHTML = region.html(s);
+      if (name === 'viewport') { const svg = slot(name).querySelector('.cap-svg'); if (svg) fitViewport(svg); }
     });
   }
   store.subscribe(render);
@@ -294,9 +295,11 @@ function installFill(content, container) {
   const observer = new MutationObserver(apply);
   observer.observe(content, { attributes: true, attributeFilter: ['style'] });
   observer.observe(viewport, { attributes: true, attributeFilter: ['style'] });
-  new ResizeObserver(apply).observe(container);
-  window.addEventListener('resize', apply);
-  requestAnimationFrame(apply);
+  const fit = () => { const svg = content.querySelector('.cap-svg'); if (svg) fitViewport(svg); };
+  new ResizeObserver(() => { apply(); fit(); }).observe(container);
+  new ResizeObserver(fit).observe(content);
+  window.addEventListener('resize', () => { apply(); fit(); });
+  requestAnimationFrame(() => { apply(); fit(); });
 }
 
 /**

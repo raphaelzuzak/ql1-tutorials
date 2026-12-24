@@ -224,16 +224,39 @@ export function renderViewport(s) {
   } else {
     body += scene(s, s.camera, { x: 0, y: 0, w: W, h: H }, uid, 'live');
   }
+  // Grosser Hintergrund hinter der Szene: füllt die Fläche, wenn die viewBox über 1000 × 640 hinausgeht.
+  body = '<rect x="-4000" y="-4000" width="9000" height="9000" fill="' + COLORS.surround + '" pointer-events="none"/>' + body;
   return '<svg class="cap-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" data-control="cap-viewport">' + body + '</svg>';
+}
+
+/**
+ * Ansicht auf den Inhalt einpassen: Die viewBox bekommt das Seitenverhältnis der
+ * tatsächlichen Fläche und umschliesst VIEW.content vollständig. So nutzt die
+ * Bühne den Platz, ohne verzerrt zu werden, und es bleiben keine schwarzen Ränder.
+ */
+export function fitViewport(svg) {
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const c = VIEW.content;
+  const aspect = rect.width / rect.height;
+  let w = c.width; let h = w / aspect;
+  if (h < c.height) { h = c.height; w = h * aspect; }
+  const x = c.x + c.width / 2 - w / 2;
+  const y = c.y + c.height / 2 - h / 2;
+  const vb = [x, y, w, h].map((v) => v.toFixed(2)).join(' ');
+  if (svg.getAttribute('viewBox') !== vb) svg.setAttribute('viewBox', vb);
 }
 
 /** Bildpunkt im SVG → x in Metern (für die Platzierung). */
 export function metersFromPointer(svg, s, clientX) {
   const rect = svg.getBoundingClientRect();
   if (!rect.width || !rect.height) return STAGE.widthM / 2;
-  const k = Math.min(rect.width / VIEW.width, rect.height / VIEW.height);
-  const offX = rect.left + (rect.width - VIEW.width * k) / 2;
-  let vx = (clientX - offX) / k;
+  const vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+  const [vbX, vbY, vbW, vbH] = vb.length === 4 && vb[2] > 0 ? vb : [0, 0, VIEW.width, VIEW.height];
+  void vbY;
+  const k = Math.min(rect.width / vbW, rect.height / vbH);
+  const offX = rect.left + (rect.width - vbW * k) / 2;
+  let vx = vbX + (clientX - offX) / k;
   let cameraId = s.viewMode === 'plan' ? 'top' : s.camera;
   if (s.viewMode === 'split') {
     if (vx < VIEW.width / 2) { cameraId = 'top'; vx *= 2; }

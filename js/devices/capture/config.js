@@ -81,7 +81,8 @@ export const COLORS = {
   stageTop: '#3b3330',
   truss: '#9aa3ad',
   backdrop: '#0c0d10',
-  hall: '#15171b'
+  hall: '#15171b',
+  surround: '#1c1e22',
 };
 
 /** Menüleiste (schematisch). */
@@ -192,6 +193,12 @@ export const STAGE = {
 export const VIEW = {
   width: 1000,
   height: 640,
+  /**
+   * Bereich der Zeichenfläche, in dem Bühne, Traversen und Scheinwerfer liegen
+   * (alle Kameras). Die Ansicht wird darauf eingepasst und die übrige Fläche mit
+   * dem Hintergrund gefüllt, damit keine schwarzen Ränder entstehen.
+   */
+  content: { x: 50, y: 0, width: 850, height: 630 },
   cameras: {
     foh: { cx: 500, horizon: 250, floorY: 560, scaleX: 62, depthK: 0.55, heightK: 46, skew: 0 },
     top: { cx: 500, horizon: 70, floorY: 590, scaleX: 62, depthK: 62, heightK: 0, skew: 0 },

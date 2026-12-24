@@ -1,0 +1,700 @@
+/* midas/m32/m32.css – Schematische Oberfläche für das Midas M32. */
+
+.m32-console {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--m32-pad, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--m32-gap, 8px);
+  background: linear-gradient(180deg, #1b1f26 0%, #14171c 100%);
+  border: 2px solid #2e3440;
+  border-radius: 10px;
+  color: #e4e8ef;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  user-select: none;
+  position: relative;
+}
+
+.m32-console *, .m32-console *::before, .m32-console *::after {
+  box-sizing: border-box;
+}
+
+/* Obere Chassis-Leiste */
+.m32-header {
+  height: var(--m32-header-h, 30px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: linear-gradient(90deg, #242933 0%, #1d222b 55%, #242933 100%);
+  border: 1px solid #353c4a;
+  border-radius: 6px;
+}
+
+.m32-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.m32-brand__maker {
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  font-size: 13px;
+  color: #e0ad48;
+}
+
+.m32-brand__model {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: #d6dce6;
+}
+
+.m32-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  color: #9aa5b6;
+}
+
+.m32-status-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #141820;
+  border: 1px solid #323a48;
+  color: #cbd4e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.m32-status-pill--accent {
+  border-color: #6b5424;
+  color: #f0c368;
+}
+
+/* Oberer Bereich: Selected Channel | Display | Scenes & Assign */
+.m32-upper {
+  height: var(--m32-upper-h, 326px);
+  display: grid;
+  grid-template-columns: 1fr var(--m32-screen-w, 446px) var(--m32-right-w, 226px);
+  gap: var(--m32-gap, 8px);
+  min-height: 0;
+}
+
+.m32-panel {
+  background: #1f242d;
+  border: 1px solid #323946;
+  border-radius: 7px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.m32-panel__title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9aa5b6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #2e3542;
+  padding-bottom: 3px;
+}
+
+/* Selected Channel Grid */
+.m32-sc-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.78fr 0.85fr 1.25fr 0.95fr;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+}
+
+.m32-subsec {
+  background: #181c23;
+  border: 1px solid #2c3340;
+  border-radius: 5px;
+  padding: 6px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.m32-subsec__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.m32-subsec__label {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #d9a441;
+  text-transform: uppercase;
+}
+
+.m32-knob-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.m32-knob-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.m32-knob {
+  width: var(--m32-knob, 28px);
+  height: var(--m32-knob, 28px);
+  border-radius: 50%;
+  border: 2px solid #4c566a;
+  background: radial-gradient(circle at 35% 30%, #4b5260 0%, #232832 70%);
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+  color: transparent;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+.m32-knob--sm {
+  width: var(--m32-knob-sm, 24px);
+  height: var(--m32-knob-sm, 24px);
+}
+
+.m32-knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 2px;
+  height: 8px;
+  background: #e0ad48;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.m32-knob:hover {
+  border-color: #e0ad48;
+}
+
+.m32-knob__lbl {
+  font-size: 8px;
+  color: #a9b4c4;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+.m32-knob__val {
+  font-size: 8px;
+  color: #79b8ff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* M32 Tasten */
+.m32-btn {
+  border: 1px solid #434c5e;
+  background: linear-gradient(180deg, #323947 0%, #242934 100%);
+  color: #d8dee9;
+  border-radius: 4px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 3px 5px;
+  min-height: 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+  transition: filter 80ms ease;
+}
+
+.m32-btn:hover {
+  filter: brightness(1.16);
+}
+
+.m32-btn.is-flash {
+  filter: brightness(1.45);
+}
+
+.m32-btn--view {
+  font-size: 7.5px;
+  padding: 2px 4px;
+  min-height: 16px;
+  background: #272d39;
+  border-color: #4f5b70;
+  color: #b7c2d4;
+}
+
+.m32-btn--on {
+  background: linear-gradient(180deg, #3278b8 0%, #21578a 100%);
+  border-color: #6ab5ff;
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(82, 168, 255, 0.45);
+}
+
+.m32-btn--amber {
+  background: linear-gradient(180deg, #c98e27 0%, #996917 100%);
+  border-color: #f3c669;
+  color: #14120c;
+  box-shadow: 0 0 6px rgba(240, 195, 104, 0.45);
+}
+
+.m32-btn--red {
+  background: linear-gradient(180deg, #c93b3b 0%, #962424 100%);
+  border-color: #ff7b7b;
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 92, 92, 0.5);
+}
+
+.m32-btn--green {
+  background: linear-gradient(180deg, #2d8a4e 0%, #1f6438 100%);
+  border-color: #65d68a;
+  color: #ffffff;
+}
+
+.m32-btn-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.m32-btn-row > .m32-btn {
+  flex: 1 1 auto;
+}
+
+.m32-btn-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+/* 7" TFT Display-Bereich */
+.m32-screen-panel {
+  background: #171b22;
+  border: 1px solid #384152;
+  border-radius: 7px;
+  padding: 7px;
+  display: grid;
+  grid-template-columns: 1fr 68px;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+}
+
+.m32-tft-frame {
+  position: relative;
+  background: #0d121a;
+  border: 2px solid #090c11;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #283344;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.m32-tft-live {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 8px;
+  gap: 6px;
+  font-size: 10px;
+}
+
+.m32-tft-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #182334;
+  border-bottom: 1px solid #2b3f5c;
+  padding: 4px 7px;
+  margin: -7px -8px 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #dce8f8;
+}
+
+.m32-tft-bar__tag {
+  color: #f0c368;
+  font-size: 9px;
+}
+
+.m32-tft-layer {
+  position: absolute;
+  inset: 0;
+  background: #0e141e;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  padding: 7px 8px;
+  gap: 6px;
+}
+
+.m32-tft-layer[hidden] {
+  display: none;
+}
+
+.m32-screen-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m32-screen-nav .m32-btn {
+  flex: 1;
+  font-size: 8px;
+  padding: 2px 3px;
+}
+
+.m32-screen-encoders {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding-top: 2px;
+  border-top: 1px solid #272f3d;
+}
+
+/* Live TFT Widgets */
+.m32-tft-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.m32-tft-card {
+  background: #131c29;
+  border: 1px solid #26354a;
+  border-radius: 4px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.m32-tft-card__k {
+  font-size: 8px;
+  color: #879ab3;
+  text-transform: uppercase;
+}
+
+.m32-tft-card__v {
+  font-size: 11px;
+  font-weight: 700;
+  color: #eaf2ff;
+  font-variant-numeric: tabular-nums;
+}
+
+.m32-eq-svg {
+  width: 100%;
+  height: 92px;
+  background: #0a1018;
+  border: 1px solid #243347;
+  border-radius: 4px;
+  display: block;
+}
+
+.m32-screen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.m32-screen-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: #141e2c;
+  border: 1px solid #26364c;
+  border-radius: 4px;
+  color: #dbe6f5;
+  font-size: 9.5px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.m32-screen-row.is-selected {
+  background: #1d3554;
+  border-color: #6ab5ff;
+  color: #ffffff;
+}
+
+.m32-screen-tabs {
+  display: flex;
+  gap: 3px;
+}
+
+.m32-screen-tab {
+  flex: 1;
+  background: #162030;
+  border: 1px solid #2a3c55;
+  color: #9fb3cc;
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 3px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.m32-screen-tab.is-active {
+  background: #274a75;
+  border-color: #7cc0ff;
+  color: #ffffff;
+}
+
+/* Rechtes Panel: Scenes, Monitor, Mute Groups */
+.m32-scene-box {
+  background: #0d131c;
+  border: 1px solid #2c3a4f;
+  border-radius: 4px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.m32-scene-box__num {
+  font-size: 9px;
+  color: #f0c368;
+  font-weight: 700;
+}
+
+.m32-scene-box__name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #eef4ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m32-muteg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+/* Unterer Bereich: Fader-Bänke */
+.m32-lower {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--m32-layer-w, 58px) 16fr var(--m32-layer-w, 58px) 8fr 1.25fr;
+  gap: 6px;
+  min-height: 0;
+}
+
+.m32-layer-col {
+  background: #1a1f27;
+  border: 1px solid #303745;
+  border-radius: 6px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.m32-layer-col__title {
+  font-size: 7.5px;
+  font-weight: 700;
+  text-align: center;
+  color: #8f9bad;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.m32-layer-col .m32-btn {
+  flex: 1;
+  font-size: 7.5px;
+  padding: 3px 2px;
+}
+
+.m32-bank {
+  display: grid;
+  gap: 3px;
+  background: #181c24;
+  border: 1px solid #303745;
+  border-radius: 6px;
+  padding: 5px 4px;
+  min-height: 0;
+}
+
+.m32-bank--inputs {
+  grid-template-columns: repeat(16, 1fr);
+}
+
+.m32-bank--buses {
+  grid-template-columns: repeat(8, 1fr);
+}
+
+.m32-bank--main {
+  grid-template-columns: 1fr;
+  border-color: #6b5424;
+  background: #1d1c19;
+}
+
+/* Einzelner Kanalzug */
+.m32-strip {
+  background: #20252f;
+  border: 1px solid #2f3644;
+  border-radius: 4px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.m32-strip.is-selected {
+  border-color: #63b3ff;
+  background: #232c3b;
+}
+
+.m32-strip--main {
+  background: #26221c;
+  border-color: #85682e;
+}
+
+.m32-strip .m32-btn {
+  width: 100%;
+  min-height: 18px;
+  font-size: 7.5px;
+  padding: 2px 1px;
+}
+
+/* Meter */
+.m32-meter {
+  width: 100%;
+  height: 10px;
+  background: #0d1016;
+  border: 1px solid #2a313e;
+  border-radius: 2px;
+  padding: 1px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+}
+
+.m32-meter__fill {
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #2ecc71 0%, #2ecc71 65%, #f1c40f 85%, #e74c3c 100%);
+}
+
+/* Scribble Strip LCD */
+.m32-scribble {
+  width: 100%;
+  min-height: 34px;
+  border-radius: 3px;
+  padding: 2px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  color: #10141a;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+.m32-scribble__num {
+  font-size: 7.5px;
+  opacity: 0.78;
+}
+
+.m32-scribble__name {
+  font-size: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.m32-scribble--red     { background: #e87a7a; }
+.m32-scribble--yellow  { background: #ebd271; }
+.m32-scribble--green   { background: #7fd49a; }
+.m32-scribble--cyan    { background: #7ad3e8; }
+.m32-scribble--blue    { background: #7aa8eb; }
+.m32-scribble--magenta { background: #da8de0; }
+.m32-scribble--white   { background: #dce2ec; }
+.m32-scribble--gold    { background: #e8bf66; }
+
+/* 100mm Fader */
+.m32-fader {
+  position: relative;
+  width: 100%;
+  height: var(--m32-fader-h, 152px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.m32-fader__slot {
+  width: 4px;
+  height: 100%;
+  background: #0a0d12;
+  border: 1px solid #2c3340;
+  border-radius: 2px;
+}
+
+.m32-fader__zero {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 25%;
+  height: 1px;
+  background: rgba(224, 173, 72, 0.45);
+  pointer-events: none;
+}
+
+.m32-fader__cap {
+  position: absolute;
+  width: var(--m32-cap-w, 20px);
+  height: var(--m32-cap-h, 26px);
+  left: 50%;
+  transform: translate(-50%, 50%);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #cfd6e0 0%, #8f99a8 45%, #b8c0cc 55%, #6d7685 100%);
+  border: 1px solid #20252d;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.m32-fader__cap::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 2px;
+  background: #141820;
+  transform: translateY(-50%);
+}
+
+.m32-fader__cap--main {
+  background: linear-gradient(180deg, #f3cd7a 0%, #b58429 50%, #e0b356 58%, #8f651a 100%);
+}

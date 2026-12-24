@@ -38,11 +38,15 @@ function clipAtPlayhead(state) {
 }
 
 /** Stilisierter Viewer-Inhalt (Farbstimmung aus der Color-Seite). */
-function pictureHtml(clip, wheels, control) {
+function pictureFilter(wheels) {
   const w = wheels ?? { lift: 0, gamma: 0, gain: 0, offset: 0 };
   const brightness = 1 + w.offset * 0.6 + w.gamma * 0.35 + w.gain * 0.25 + w.lift * 0.1;
   const contrast = 1 + w.gain * 0.3 - w.lift * 0.3;
-  const style = `filter:brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)})`;
+  return `brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)})`;
+}
+
+function pictureHtml(clip, wheels, control) {
+  const style = `filter:${pictureFilter(wheels)}`;
   const scene = clip?.kind === 'title' ? 'title' : (clip?.id ?? 'none').split('-')[0];
   return `<div class="dr-picture dr-picture--${attr(scene)}" data-control="${attr(control)}" style="${style}">
     <div class="dr-picture__sky"></div><div class="dr-picture__ground"></div>
@@ -303,8 +307,9 @@ export function buildResolveApp(content, store) {
     const shown = clipAtPlayhead(state);
     const viewer = `<section class="dr-deliver-viewer" data-control="dr-deliver-viewer">
       <div class="dr-viewer__title"><span>${attr(TIMELINE.name)}</span><span class="dr-viewer__tc dr-tc">${timecode(state.playhead)}</span></div>
-      ${pictureHtml(shown, state.color.wheels, 'dr-deliver-picture')}
-      <div class="dr-deliver-range" data-control="dr-deliver-range"><span>In ${timecode(0)}</span><span class="dr-scrub"></span><span>Out ${timecode(30)}</span></div>
+      <div class="dr-deliver-stage">${pictureHtml(shown, state.color.wheels, 'dr-deliver-picture')}</div>
+      <div class="dr-deliver-mini" data-control="dr-deliver-timeline">${state.clips.filter((c) => c.track === 'v1').map((c) => `<span class="dr-deliver-mini__clip" style="flex:${c.length};--clip:${c.color}">${attr(c.name)}</span>`).join('')}</div>
+      <div class="dr-deliver-range" data-control="dr-deliver-range"><span>In ${timecode(0)}</span><span class="dr-scrub"><i style="left:${(state.playhead / TIMELINE.seconds * 100).toFixed(1)}%"></i></span><span>Out ${timecode(30)}</span></div>
     </section>`;
     const jobs = d.queue.map((j) => `<div class="dr-job ${j.status === 'Fertig' ? 'is-done' : ''}" data-control="dr-job-${j.id}">
         <div class="dr-job__title"><b>Job ${j.id}</b><span>${attr(j.name)}</span></div>
@@ -343,7 +348,19 @@ export function buildResolveApp(content, store) {
       b.setAttribute('aria-pressed', String(on));
     });
     root.dataset.page = state.page;
-    const key = JSON.stringify([state.page, state.tool, state.bin, state.inspector, state.mediaPool, state.selectedClip, state.clips, state.color, state.deliver, state.playing]);
+    const deliverStruct = {
+      preset: state.deliver.preset, format: state.deliver.format, codec: state.deliver.codec,
+      resolution: state.deliver.resolution, frameRate: state.deliver.frameRate,
+      fileName: state.deliver.fileName, location: state.deliver.location,
+      singleClip: state.deliver.singleClip, formatMenu: state.deliver.formatMenu,
+      queueIds: state.deliver.queue.map((j) => j.id)
+    };
+    const key = JSON.stringify([
+      state.page, state.tool, state.bin, state.inspector, state.mediaPool,
+      state.selectedClip, state.clips,
+      state.color.node, state.color.scope, state.color.palette,
+      deliverStruct
+    ]);
     if (key !== lastKey) {
       lastKey = key;
       const builders = { edit: editHtml, color: colorHtml, deliver: deliverHtml };
@@ -351,10 +368,52 @@ export function buildResolveApp(content, store) {
       workspace.className = `dr-workspace dr-workspace--${state.page}`;
       lastPage = state.page;
     }
-    // Laufende Werte
+    // Laufende Werte (ohne innerHTML-Neuaufbau, damit Ziehen und Tutorial-Ziele stabil bleiben)
     root.querySelectorAll('.dr-tc').forEach((n) => { n.textContent = timecode(state.playhead); });
     const ph = root.querySelector('.dr-playhead');
     if (ph) ph.style.left = `calc(${state.playhead} * var(--dr-sec-w))`;
+    root.querySelectorAll('[data-action="play"]').forEach((b) => {
+      b.classList.toggle('is-on', state.playing);
+      b.textContent = state.playing ? '❚❚' : '▶';
+    });
+    if (state.page === 'color') {
+      const pic = root.querySelector('[data-control="dr-color-picture"]');
+      if (pic) pic.style.filter = pictureFilter(state.color.wheels);
+      WHEELS.forEach((wh) => {
+        const v = state.color.wheels[wh.key];
+        const valEl = root.querySelector(`[data-control="dr-wheel-${wh.key}-value"]`);
+        if (valEl) valEl.textContent = fmt(v);
+        const pct = ((v - WHEEL_VALUES.min) / (WHEEL_VALUES.max - WHEEL_VALUES.min)) * 100;
+        const thumb = root.querySelector(`[data-control="dr-wheel-${wh.key}-master"] i`);
+        if (thumb) thumb.style.left = `${pct.toFixed(1)}%`;
+        const puck = root.querySelector(`[data-control="dr-wheel-${wh.key}-dial"] .dr-wheel__puck`);
+        if (puck) puck.style.transform = `translateY(${(-v * 22).toFixed(1)}px)`;
+      });
+      const scopesEl = root.querySelector('[data-control="dr-scopes"]');
+      if (scopesEl) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = scopesHtml(state);
+        const nextDisplay = tmp.querySelector('[data-control="dr-scope-display"]');
+        const curDisplay = scopesEl.querySelector('[data-control="dr-scope-display"]');
+        if (nextDisplay && curDisplay) curDisplay.replaceWith(nextDisplay);
+      }
+    }
+    if (state.page === 'deliver') {
+      const renderBtn = root.querySelector('[data-control="dr-render-all"]');
+      if (renderBtn) {
+        renderBtn.classList.toggle('is-on', state.deliver.rendering);
+        renderBtn.textContent = state.deliver.rendering ? 'Rendering …' : 'Render All';
+      }
+      state.deliver.queue.forEach((j) => {
+        const jobEl = root.querySelector(`[data-control="dr-job-${j.id}"]`);
+        if (!jobEl) return;
+        jobEl.classList.toggle('is-done', j.status === 'Fertig');
+        const bar = jobEl.querySelector('.dr-job__progress i');
+        if (bar) bar.style.width = `${j.progress.toFixed(1)}%`;
+        const stEl = jobEl.querySelector(`[data-control="dr-job-${j.id}-status"]`);
+        if (stEl) stEl.textContent = `${j.status}${j.status === 'Rendert' ? ' ' + Math.round(j.progress) + ' %' : ''}`;
+      });
+    }
   }
 
   return { root, layer, render, onAction(fn) { actionHandler = fn; } };

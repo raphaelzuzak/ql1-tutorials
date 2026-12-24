@@ -54,8 +54,8 @@ function applyStep(store, p) {
   if (p.format && state.deliver.format !== p.format) actions.setFormat(p.format);
   if (p.codec && state.deliver.codec !== p.codec) actions.setCodec(p.codec);
   if (p.queued && state.deliver.queue.length === 0) actions.addToQueue();
-  if (p.rendered && state.deliver.queue.length && state.deliver.queue.some((j) => j.status !== 'Fertig')) {
-    state.deliver.queue.forEach((j) => { j.progress = 100; j.status = 'Fertig'; });
+  if (p.rendered && state.deliver.queue.length && (state.deliver.rendering || state.deliver.queue.some((j) => j.status !== 'Fertig'))) {
+    actions.finishRender();
   }
   actions.closeMenu();
 }

@@ -168,6 +168,11 @@ export function createResolveState() {
       }, RENDER.tickMs);
       emit();
     },
+    finishRender() {
+      stopRender();
+      state.deliver.queue.forEach((j) => { j.progress = RENDER.percent; j.status = 'Fertig'; });
+      emit();
+    },
     clearQueue() { stopRender(); state.deliver.queue = []; emit(); },
 
     reset() {

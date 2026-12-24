@@ -346,6 +346,19 @@ export const DEVICES = [
     category: 'video',
     subcategory: 'software',
     keywords: ['objektiv', 'objektiv-simulator', 'kamera', 'kameratechnik', 'blende', 'brennweite', 'fokus', 'schärfentiefe', 'schaerfentiefe', 'camera', 'lens', 'simulator', 'belichtung', 'iso']
+  },
+  {
+    id: 'davinci-resolve',
+    label: 'DaVinci Resolve',
+    title: 'DaVinci Resolve – Interactive Tutorials',
+    subtitle: 'Software · Schnitt (Edit), Farbkorrektur (Color), Export (Deliver)',
+    hashes: ['davinci-resolve', 'davinci', 'resolve'],
+    linkHash: 'davinci-resolve',
+    module: './software/davinci-resolve/device.js',
+    category: 'video',
+    subcategory: 'software',
+    manufacturer: 'Blackmagic Design',
+    keywords: ['davinci', 'davinci resolve', 'resolve', 'blackmagic', 'schnitt', 'timeline', 'edit', 'color', 'farbkorrektur', 'grading', 'export', 'deliver', 'render']
   }
 ];
 

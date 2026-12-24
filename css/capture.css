@@ -157,3 +157,37 @@
 
 /* Platz für die Zoom-Leiste unten rechts, damit sie keine Listeneinträge verdeckt. */
 @media (max-width: 768px) { .cap-panel__body { padding-bottom: 200px; } }
+
+
+/*
+ * Tablet hoch: Bühne oben, Panel darunter (volle Breite), vergrößerte Bedienelemente.
+ * Werte aus config.js (METRICS.tabletPortrait → --cap-tablet-portrait-*).
+ */
+@media (min-width: 769px) and (max-width: 1100px) and (orientation: portrait) {
+  .cap-root { font-size: var(--cap-tablet-portrait-font-size); }
+  .cap-menu { height: var(--cap-tablet-portrait-menu-height); }
+  .cap-menu__item { min-height: var(--cap-tablet-portrait-menu-item-height); font-size: var(--cap-tablet-portrait-menu-font); }
+  .cap-logo { font-size: var(--cap-tablet-portrait-logo-font); }
+  .cap-toolbar { min-height: var(--cap-tablet-portrait-toolbar-min-height); }
+  .cap-btn { min-height: var(--cap-tablet-portrait-button-height); min-width: var(--cap-tablet-portrait-button-min-width); font-size: var(--cap-tablet-portrait-button-font); border-radius: var(--cap-tablet-portrait-button-radius); }
+  .cap-ico { font-size: var(--cap-tablet-portrait-icon-size); }
+  .cap-main { flex-direction: column; }
+  .cap-slot--view { flex: var(--cap-tablet-portrait-stage-fraction) 1 0; min-height: 0; }
+  .cap-side { width: auto; flex: var(--cap-tablet-portrait-side-fraction) 1 0; border-left: 0; border-top: 1px solid var(--cap-c-line); }
+  .cap-tabs { height: var(--cap-tablet-portrait-tabs-height); }
+  .cap-tab { font-size: var(--cap-tablet-portrait-tab-font); }
+  .cap-panel__body { padding: var(--cap-tablet-portrait-panel-pad); gap: var(--cap-tablet-portrait-panel-gap); }
+  .cap-chip { font-size: var(--cap-tablet-portrait-chip-font); }
+  .cap-hint { font-size: var(--cap-tablet-portrait-hint-font); }
+  .cap-h { font-size: var(--cap-tablet-portrait-title-font); }
+  .cap-lib-item { min-height: var(--cap-tablet-portrait-library-item-height); }
+  .cap-lib-icon { width: var(--cap-tablet-portrait-library-icon); height: var(--cap-tablet-portrait-library-icon); }
+  .cap-slider { grid-template-columns: var(--cap-tablet-portrait-slider-label-width) 1fr var(--cap-tablet-portrait-slider-value-width); min-height: var(--cap-tablet-portrait-slider-height); }
+  .cap-slider input[type=range] { height: var(--cap-tablet-portrait-slider-height); }
+  .cap-slider input[type=number] { min-height: var(--cap-tablet-portrait-number-height); font-size: var(--cap-tablet-portrait-font-size); }
+  .cap-swatch { width: var(--cap-tablet-portrait-swatch); height: var(--cap-tablet-portrait-swatch); }
+  .cap-row { min-height: var(--cap-tablet-portrait-row-height); }
+  .cap-patch table { font-size: var(--cap-tablet-portrait-patch-font); }
+  .cap-status { height: var(--cap-tablet-portrait-status-height); font-size: var(--cap-tablet-portrait-status-font); }
+  .cap-menu__project, .cap-dmx { display: none; }
+}

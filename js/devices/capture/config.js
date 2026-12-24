@@ -48,7 +48,20 @@ export const METRICS = {
   iconSize: 18,
   viewportRadius: 8,
   compactMaxWidth: 900,
-  narrowMaxWidth: 620
+  narrowMaxWidth: 620,
+  /**
+   * Tablet hoch (769–1100 px Fensterbreite, Chat rechts): Die Fläche wird auf
+   * ~1200 Einheiten Breite verkleinert (Faktor ~0.44). Größen wie auf dem Handy
+   * vergrößert, damit Schrift und Bedienelemente lesbar bleiben.
+   */
+  tabletPortrait: {
+    fontSize: 28, menuHeight: 62, menuItemHeight: 54, menuFont: 26, logoFont: 30,
+    toolbarMinHeight: 88, buttonHeight: 74, buttonMinWidth: 74, buttonFont: 28, buttonRadius: 12, iconSize: 36,
+    tabsHeight: 84, tabFont: 30, panelPad: 16, panelGap: 14, chipFont: 26, hintFont: 24, titleFont: 26,
+    libraryItemHeight: 104, libraryIcon: 66, sliderLabelWidth: 210, sliderValueWidth: 110, sliderHeight: 68,
+    numberHeight: 68, swatch: 66, rowHeight: 68, patchFont: 26, statusHeight: 52, statusFont: 24,
+    stageFraction: 40, sideFraction: 60
+  }
 };
 
 /** Farben der Oberfläche. */

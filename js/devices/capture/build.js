@@ -28,10 +28,19 @@ function ensureStylesheet() {
   document.head.append(link);
 }
 
+/** Anteilswerte ohne Einheit (Flex-Anteile). */
+const UNITLESS = new Set(['stageFraction', 'sideFraction']);
+
 const kebab = (key) => key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
 
 function applyVariables(node) {
-  Object.entries(METRICS).forEach(([key, value]) => node.style.setProperty(FILL.cssPrefix + kebab(key), value + 'px'));
+  Object.entries(METRICS).forEach(([key, value]) => {
+    if (value && typeof value === 'object') {
+      Object.entries(value).forEach(([sub, v]) => node.style.setProperty(FILL.cssPrefix + kebab(key) + '-' + kebab(sub), typeof v === 'number' && !UNITLESS.has(sub) ? v + 'px' : String(v)));
+      return;
+    }
+    node.style.setProperty(FILL.cssPrefix + kebab(key), value + 'px');
+  });
   Object.entries(COLORS).forEach(([key, value]) => node.style.setProperty(FILL.cssPrefix + 'c-' + kebab(key), value));
 }
 

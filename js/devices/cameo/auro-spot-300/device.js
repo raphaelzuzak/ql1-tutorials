@@ -6,5 +6,8 @@
 import { createFixtureDevice } from '../../fixtures/deviceKit.js';
 import { buildCameoTutorials } from '../moving-head/tutorials.js';
 import { MODEL } from './config.js';
+import { applyCameoLayout } from '../moving-head/layout.js';
+
+applyCameoLayout();
 
 export default createFixtureDevice(MODEL, buildCameoTutorials(MODEL));

@@ -47,3 +47,13 @@ export const KEY_SLOTS = {
 export function keyExplain(title, text, tip) {
   return tip ? { title, text, tip } : { title, text };
 }
+
+/**
+ * Bildschirmabhängige Abstände (layout.js).
+ * shortLandscape: Auf niedrigen Querformat-Bildschirmen (Handy quer, Höhe bis
+ * maxHeightPx) bleibt unter der Leuchte Platz frei, damit die Zoom-Leiste der App
+ * den DMX-Kasten nicht überdeckt.
+ */
+export const RESPONSIVE = {
+  shortLandscape: { maxHeightPx: 500, reserveBottomPx: 56 }
+};

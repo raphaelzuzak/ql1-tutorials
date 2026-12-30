@@ -13,7 +13,7 @@
  */
 import {
   CSS_VARS, FRAME, MENUS, TOOLBAR, TABS, FILTER_PANE, ROUTING, CROSSPOINT, CLOCK, INFO_COLUMNS, NETWORK_COLUMNS,
-  DEVICE_VIEW, DEVICE_CONFIG, STATUS_BAR
+  DEVICE_VIEW, DEVICE_CONFIG, STATUS_BAR, ROUTING_FOOT
 } from './config.js';
 import { pad } from './state.js';
 import { applyCssVars, escapeHtml } from '../shared/components.js';
@@ -81,7 +81,27 @@ export function buildDanteApp(content, store) {
   filter.children[2].after(filterLists.rx);
   filter.append(filterLists.tx);
   const gridWrap = h('div', 'dc-grid-wrap', { 'data-control': 'dc-routing-grid' });
-  panels.get('routing').append(filter, gridWrap);
+  // Unter dem Raster: Legende der Kreuzungssymbole und Liste der aktiven Abos
+  // (füllt die sonst leere Fläche unter dem Raster).
+  const routingMain = h('div', 'dc-routing-main');
+  const routingFoot = h('div', 'dc-routing-foot');
+  const legend = h('div', 'dc-legend', { 'data-control': 'dc-legend' });
+  legend.append(h('div', 'dc-legend__title', {}, ROUTING_FOOT.legendTitle));
+  const legendItems = h('div', 'dc-legend__items');
+  ROUTING_FOOT.legend.forEach((item) => {
+    const row = h('div', 'dc-legend__item', { 'data-control': 'dc-legend-' + item.state });
+    const swatch = h('span', 'dc-legend__swatch dc-xp', { 'data-state': item.state }, CROSSPOINT.symbols[item.state]);
+    row.append(swatch, h('span', '', {}, item.text));
+    legendItems.append(row);
+  });
+  legend.append(legendItems);
+  const subs = h('div', 'dc-subs', { 'data-control': 'dc-subs' });
+  subs.append(h('div', 'dc-subs__title', {}, ROUTING_FOOT.subsTitle));
+  const subsList = h('ul', 'dc-subs__list');
+  subs.append(subsList);
+  routingFoot.append(legend, subs);
+  routingMain.append(gridWrap, routingFoot);
+  panels.get('routing').append(filter, routingMain);
 
   const tableHost = (key, control) => {
     const host = h('div', 'dc-table-host', { 'data-control': control });
@@ -311,6 +331,23 @@ export function buildDanteApp(content, store) {
     filterLists.tx.innerHTML = list('tx');
   }
 
+  /** Aktive Abos als Liste „Empfänger ← Sender“, sortiert nach Empfänger. */
+  function renderSubscriptions(state) {
+    const rows = Object.entries(state.subscriptions).map(([key, sub]) => {
+      const [rxId, rxCh] = key.split(':');
+      const rx = state.devices[rxId];
+      const tx = state.devices[sub.txDevice];
+      const value = store.status(rxId, Number(rxCh));
+      return { rxId, rxCh: Number(rxCh), text: rx.name + ' ' + rx.rxLabels[Number(rxCh) - 1] + ' ← ' + tx.txLabels[sub.txChannel - 1] + '@' + tx.name, value };
+    }).sort((a, b) => a.rxId.localeCompare(b.rxId) || a.rxCh - b.rxCh);
+    subsList.replaceChildren(...rows.map((row) => {
+      const li = h('li', 'dc-subs__item', { 'data-state': row.value, 'data-control': 'dc-subs-' + row.rxId + '-' + row.rxCh });
+      li.append(h('span', 'dc-subs__sym', {}, CROSSPOINT.symbols[row.value]), h('span', '', {}, row.text));
+      return li;
+    }));
+    if (!rows.length) subsList.replaceChildren(h('li', 'dc-empty', {}, ROUTING_FOOT.subsEmpty));
+  }
+
   function renderDeviceView(state) {
     const view = state.ui.deviceView;
     dv.hidden = !view.open;
@@ -368,6 +405,7 @@ export function buildDanteApp(content, store) {
     cells.forEach(({ node, value }) => setCellState(node, value(store)));
     renderFilterLists(state);
     renderTables(state);
+    renderSubscriptions(state);
     const errors = store.errorCount();
     const allLocked = Object.keys(state.devices).every((id) => store.isLocked(id));
     statusClock.dataset.state = allLocked ? 'ok' : 'error';

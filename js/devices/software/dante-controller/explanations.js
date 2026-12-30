@@ -27,7 +27,27 @@ function crosspointExplanations() {
   return table;
 }
 
+
+/** Kanal-Beschriftungen und Gerätezeilen: genaue Schlüssel mit Gerätenamen statt IDs. */
+function labelExplanations() {
+  const table = {};
+  DEVICES.forEach((device) => {
+    for (let ch = 1; ch <= device.rx; ch += 1) {
+      table['dc-rx-' + device.id + '-' + ch] = { title: 'Empfangskanal ' + ch + ' (' + device.name + ')', text: 'Eine Zeile = ein Eingang des Geräts, der Audio aus dem Netz empfängt.' };
+    }
+    for (let ch = 1; ch <= device.tx; ch += 1) {
+      table['dc-tx-' + device.id + '-' + ch] = { title: 'Sendekanal ' + ch + ' (' + device.name + ')', text: 'Eine Spalte = ein Signal, das dieses Gerät ins Netz schickt (z. B. ein Mikrofoneingang der Stagebox).' };
+    }
+    table['dc-xp-' + device.id + '-' + device.id] = { title: device.name + ' ← ' + device.name, text: 'Kreuzungen eines Geräts mit sich selbst sind ausgegraut und lassen sich hier nicht abonnieren.' };
+    table['dc-info-row-' + device.id] = { title: 'Gerät ' + device.name, text: 'Zeile mit Modell, Sample Rate, Latenz, IP-Adresse und MAC-Adresse von ' + device.name + '.' };
+    table['dc-clock-row-' + device.id] = { title: 'Clock von ' + device.name, text: 'Zeile von ' + device.name + ': Sync, Mute, Clock-Quelle, Primary Status und Preferred Leader.' };
+    table['dc-network-row-' + device.id] = { title: 'Netzwerk ' + device.name, text: 'Verbindung, Bandbreite und Fehler von ' + device.name + '.' };
+  });
+  return table;
+}
+
 export const EXPLANATIONS = {
+  ...labelExplanations(),
   ...crosspointExplanations(),
   'dc-titlebar': { title: 'Dante Controller', text: 'Software von Audinate zum Verwalten eines Dante-Netzes: Wer empfängt welches Signal, Clock, Sample Rate, Latenz, Namen.', tip: 'Kostenlos für Mac und Windows. Der Rechner muss im selben Netz wie die Dante-Geräte sein.' },
   'dc-menu-file': { title: 'Menü File', text: 'Presets speichern und laden: Ein Preset sichert das komplette Routing mit allen Namen und Einstellungen.' },
@@ -54,8 +74,16 @@ export const EXPLANATIONS = {
   'dc-routing-grid': { title: 'Routing-Raster', text: 'Jede Kreuzung verbindet einen Empfangskanal (Zeile) mit einem Sendekanal (Spalte). Antippen legt ein Abo an oder löscht es.', tip: 'Ein Empfangskanal kann nur eine Quelle haben, ein Sendekanal darf an viele gehen.' },
   'dc-rx-device-*': { title: 'Empfänger {1}', text: 'Antippen klappt die Empfangskanäle dieses Geräts auf oder zu.' },
   'dc-tx-device-*': { title: 'Sender {1}', text: 'Antippen klappt die Sendekanäle dieses Geräts auf oder zu.' },
-  'dc-rx-*-*': { title: 'Empfangskanal {2} ({1})', text: 'Eine Zeile = ein Eingang des Geräts, der Audio aus dem Netz empfängt.' },
-  'dc-tx-*-*': { title: 'Sendekanal {2} ({1})', text: 'Eine Spalte = ein Signal, das dieses Gerät ins Netz schickt (z. B. ein Mikrofoneingang der Stagebox).' },
+
+
+  'dc-legend': { title: 'Legende', text: 'Bedeutung der Symbole im Routing-Raster: grün verbunden, gelb wird verbunden, orange Warnung, rot Fehler.' },
+  'dc-legend-ok': { title: 'Verbunden', text: 'Grünes Häkchen: Das Abo steht und Audio kommt an.' },
+  'dc-legend-pending': { title: 'Wird verbunden', text: 'Gelb: Das Abo wird gerade aufgebaut, kurz nach dem Antippen.' },
+  'dc-legend-warn': { title: 'Warnung', text: 'Orange: verbunden, aber mit Warnung, z. B. ungewöhnliche Latenz.' },
+  'dc-legend-error': { title: 'Fehler', text: 'Rotes ✕: Abo angelegt, aber kein Audio. Häufigste Ursache: unterschiedliche Sample Rate.' },
+  'dc-legend-none': { title: 'Nicht abonniert', text: 'Leere Kreuzung: kein Abo. Antippen legt eines an.' },
+  'dc-subs': { title: 'Aktive Abos', text: 'Liste aller Abos als Empfänger ← Sender. Das Symbol zeigt den Status wie im Raster.' },
+  'dc-subs-*-*': { title: 'Abo', text: 'Ein aktives Abo: Der Empfangskanal links empfängt den Sendekanal rechts.' },
   'dc-info-table': { title: 'Device Info', text: 'Alle Geräte auf einen Blick. Sample Rate und Latenz müssen zwischen Sender und Empfänger passen.' },
   'dc-info-sr-*': { title: 'Sample Rate', text: 'Abtastrate des Geräts. Alle Geräte, die Audio austauschen, brauchen dieselbe Rate (meist 48 kHz).' },
   'dc-clock-table': { title: 'Clock Status', text: 'Ein Gerät ist Leader und gibt den Takt vor; alle anderen sind Follower und müssen Locked anzeigen.' },

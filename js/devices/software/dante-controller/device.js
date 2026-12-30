@@ -9,7 +9,7 @@
  * (Oberfläche) · screens.js (Menü/Dialoge) · scenarios.js (Tutorial-Zustände) ·
  * targets.js · intents.js · explanations.js · tutorials/.
  */
-import { DESIGN } from './config.js';
+import { DESIGN, DEVICES } from './config.js';
 import { createDanteState } from './state.js';
 import { buildDanteApp } from './app.js';
 import { createDanteScreens } from './screens.js';
@@ -60,6 +60,11 @@ function applyStep(store, raw) {
     const [device, channel, label] = p.txLabelDefault;
     const index = num(channel) - 1;
     if (state.devices[device]?.txLabels[index] === String(num(channel)).padStart(2, '0')) actions.renameTxChannel(device, num(channel), label);
+  }
+  if (p.deviceNameIf) {
+    const [device, name] = p.deviceNameIf;
+    const original = DEVICES.find((item) => item.id === device);
+    if (original && state.devices[device]?.name === original.name) actions.renameDevice(device, name);
   }
   if (p.savePresetIf && state.savedPreset?.file !== p.savePresetIf) actions.savePreset(p.savePresetIf);
   if ('deviceView' in p) {

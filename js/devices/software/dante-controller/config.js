@@ -107,6 +107,23 @@ export const ROUTING = {
   narrowHeaderFontSize: 11
 };
 
+/** Bereich unter dem Routing-Raster: Legende und Liste der aktiven Abos. */
+export const ROUTING_FOOT = {
+  legendTitle: 'Legende',
+  legend: [
+    { state: 'ok', text: 'Verbunden (grünes Häkchen)' },
+    { state: 'pending', text: 'Wird verbunden (gelb)' },
+    { state: 'warn', text: 'Verbunden mit Warnung' },
+    { state: 'error', text: 'Fehler – kein Audio (rotes ✕)' },
+    { state: 'none', text: 'Nicht abonniert (leer)' }
+  ],
+  subsTitle: 'Aktive Abos (Empfänger ← Sender)',
+  subsEmpty: 'Keine Abos.',
+  legendMinWidth: 250,
+  footMaxHeight: 230,
+  swatchSize: 20
+};
+
 /** Kreuzungspunkte: Zeichen und Text je Status (Farbe über CSS-Klasse). */
 export const CROSSPOINT = {
   symbols: { ok: '✓', pending: '…', warn: '!', error: '✕', none: '' },
@@ -238,6 +255,9 @@ export const CSS_VARS = {
   'dc-chrow-h': ROUTING.channelRowHeight,
   'dc-cell': ROUTING.cell,
   'dc-narrow-head-font': ROUTING.narrowHeaderFontSize,
+  'dc-legend-min-w': ROUTING_FOOT.legendMinWidth,
+  'dc-foot-max-h': ROUTING_FOOT.footMaxHeight,
+  'dc-swatch': ROUTING_FOOT.swatchSize,
   'dc-menu-x': FILE_MENU.rect.x,
   'dc-menu-y': FILE_MENU.rect.y,
   'dc-menu-w': FILE_MENU.rect.width,

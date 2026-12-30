@@ -45,6 +45,15 @@ export const INTENTS = [
     tutorial: 'dc-rename'
   },
   {
+    id: 'dc-device-rename',
+    keywords: [
+      { words: ['geraet umbenennen', 'gerät umbenennen', 'geraetenamen', 'gerätenamen', 'device rename', 'geraet benennen', 'gerät benennen', 'stagebox umbenennen', 'rio umbenennen'], weight: 5 },
+      { words: ['umbenennen', 'name'], weight: 1 }
+    ],
+    reply: 'Gerätenamen änderst du im Device View, Reiter Device Config, unter „Rename Device“. Ich zeige es dir am Rio1608-D2.',
+    tutorial: 'dc-device-rename'
+  },
+  {
     id: 'dc-preset',
     keywords: [
       { words: ['preset', 'presets', 'speichern', 'sichern', 'save', 'backup', 'laden', 'load'], weight: 3 },
@@ -72,7 +81,8 @@ export const INTENTS = [
       { tutorial: 'dc-samplerate', label: 'Sample Rate & Latenz' },
       { tutorial: 'dc-rename', label: 'Kanal umbenennen' },
       { tutorial: 'dc-preset', label: 'Preset speichern' },
-      { tutorial: 'dc-red', label: 'Rote Abos beheben' }
+      { tutorial: 'dc-red', label: 'Rote Abos beheben' },
+      { tutorial: 'dc-device-rename', label: 'Gerät umbenennen' }
     ]
   }
 ];

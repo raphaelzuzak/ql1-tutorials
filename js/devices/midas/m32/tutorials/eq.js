@@ -8,8 +8,8 @@ export default {
   params: { channel: 11 },
   steps: [
     { text: 'Wähle Kanal {channel} mit SELECT aus.', target: 'm32-ch-sel', advance: 'click', screen: null },
-    { text: 'Drücke VIEW im EQUALIZER-Bereich, damit die 4-Band-EQ-Kurve im Display erscheint.', target: 'm32-sc-eq-view', advance: 'click', screen: 'eq' },
-    { text: 'Schalte den Equalizer mit der Taste EQ ein.', target: 'm32-sc-eq-on', advance: 'click' },
+    { text: 'Drücke VIEW im EQUALIZER-Bereich, damit die 4-Band-EQ-Kurve im Display erscheint.', target: 'm32-sc-eq-view', advance: 'click', screen: null },
+    { text: 'Schalte den Equalizer mit der Taste EQ ein.', target: 'm32-sc-eq-on', advance: 'click', screen: 'eq' },
     { text: 'Wähle das Band LO MID (z. B. um störendes Dröhnen oder Mulm bei 250–400 Hz zu reduzieren).', target: 'm32-sc-eq-lomid', advance: 'click' },
     { text: 'Prüfe mit MODE die Filterform (PEQ Glocke für Mitten, Shelf für Bass/Höhen). Dann „Weiter“.', target: 'm32-sc-eq-mode', advance: 'next' },
     { text: 'Suche mit FREQ die störende Frequenz und stelle mit Q die passende Bandbreite ein. Dann „Weiter“.', target: 'm32-sc-eq-freq', advance: 'next' },

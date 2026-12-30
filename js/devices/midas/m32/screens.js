@@ -205,7 +205,7 @@ export const SCREENS = {
         <button type="button" class="m32-screen-tab is-active">AES50-A</button>
       </div>
       <div class="m32-screen-list">
-        <div class="m32-screen-row is-selected"><span>Outputs 1–8</span><span>Out 1–8 (Monitore auf Bühne)</span></div>
+        <div class="m32-screen-row is-selected" data-control="m32-screen-routing-aes50-ok"><span>Outputs 1–8</span><span>Out 1–8 (Monitore auf Bühne)</span></div>
         <div class="m32-screen-row"><span>Outputs 9–16</span><span>Out 9–16 (inkl. Main L/R 15/16)</span></div>
       </div>
     `

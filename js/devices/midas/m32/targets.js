@@ -34,5 +34,7 @@ export const TARGETS = {
   'm32-screen-routing-in1': t('m32-screen-routing-in1', 'Inputs 1–8 (Local / AES50)'),
   'm32-screen-routing-tab-out': t('m32-screen-routing-tab-out', 'Tab OUT 1–16'),
   'm32-screen-routing-out15': t('m32-screen-routing-out15', 'Out 15/16 (Main L/R)'),
-  'm32-screen-routing-tab-aes50': t('m32-screen-routing-tab-aes50', 'Tab AES50-A')
+  'm32-scenes-go': t('m32-scenes-go', 'SCENE GO'),
+  'm32-screen-routing-tab-aes50': t('m32-screen-routing-tab-aes50', 'Tab AES50-A'),
+  'm32-screen-routing-aes50-ok': t('m32-screen-routing-aes50-ok', 'AES50-A Ausgänge 1–8')
 };

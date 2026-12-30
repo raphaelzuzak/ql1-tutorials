@@ -9,10 +9,10 @@ export default {
   params: { channel: 1 },
   steps: [
     { text: 'Drücke SELECT auf Kanal {channel}, um ihn für den Channel Strip auszuwählen.', target: 'm32-ch-sel', advance: 'click', screen: null },
-    { text: 'Drücke VIEW im Bereich CONFIG / PREAMP, um die Preamp-Übersicht im Display zu öffnen.', target: 'm32-sc-preamp-view', advance: 'click', screen: 'preamp' },
-    { text: 'Nur bei Kondensatormikrofonen oder aktiven DI-Boxen: +48V aktivieren (dynamische Mikros brauchen kein +48V). Dann „Weiter“.', target: 'm32-sc-48v', advance: 'next' },
+    { text: 'Drücke VIEW im Bereich CONFIG / PREAMP, um die Preamp-Übersicht im Display zu öffnen.', target: 'm32-sc-preamp-view', advance: 'click', screen: null },
+    { text: 'Nur bei Kondensatormikrofonen oder aktiven DI-Boxen: +48V aktivieren (dynamische Mikros brauchen kein +48V). Dann „Weiter“.', target: 'm32-sc-48v', advance: 'next', screen: 'preamp' },
     { text: 'Drücke SOLO auf Kanal {channel}, um das Signal im Kopfhörer vorzuhören.', target: 'm32-ch-solo', advance: 'click' },
-    { text: 'Drehe GAIN im CONFIG/PREAMP-Bereich, bis das Signal kräftig im grünen/gelben Bereich liegt (ca. -18 dBFS). Dann „Weiter“.', target: 'm32-sc-gain', advance: 'next' },
+    { text: 'Drehe GAIN im CONFIG/PREAMP-Bereich (hoch/runter ziehen), bis das Signal kräftig im grünen/gelben Bereich liegt (ca. -18 dBFS). Dann „Weiter“.', target: 'm32-sc-gain', advance: 'next' },
     { text: 'Prüfe die Pegelanzeige (Meter) am Kanal {channel}: Die rote CLIP-LED darf nie leuchten. Dann „Weiter“.', target: 'm32-ch-meter', advance: 'next' },
     { text: 'Schalte SOLO auf Kanal {channel} wieder aus.', target: 'm32-ch-solo', advance: 'click' },
     { text: 'Aktiviere LOW CUT (Hochpassfilter), um tieffrequenten Trittschall und Rumpeln zu entfernen.', target: 'm32-sc-lowcut', advance: 'click' },

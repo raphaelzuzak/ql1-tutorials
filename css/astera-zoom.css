@@ -1,0 +1,16 @@
+/* astera-zoom.css – Freiraum unten für die Zoom-Leiste der App (Astera App und
+   Astera-Leuchten). Werte: js/devices/astera/zoomReserve.js.
+   Die Oberfläche wird oben ausgerichtet, damit der freigehaltene Platz ganz
+   unten liegt. Hochformat (Handy, Tablet hoch) bleibt unverändert. */
+
+/* Desktop und Tablet quer: große, breite Fenster. */
+@media (min-width: 1100px) and (min-height: 651px) and (min-aspect-ratio: 4 / 3) {
+  body[data-device][data-layout] .view-container.device-view.astera-zoom-reserve { padding-bottom: var(--astera-zoom-reserve-desktop); }
+  body[data-device][data-layout] .view-container.device-view.astera-zoom-reserve > .device-viewport { margin-top: 0; margin-bottom: auto; }
+}
+
+/* Niedrige, breite Fenster (Handy quer). */
+@media (max-height: 650px) and (min-aspect-ratio: 4 / 3) {
+  body[data-device][data-layout] .view-container.device-view.astera-zoom-reserve { padding-bottom: var(--astera-zoom-reserve-short); }
+  body[data-device][data-layout] .view-container.device-view.astera-zoom-reserve > .device-viewport { margin-top: 0; margin-bottom: auto; }
+}

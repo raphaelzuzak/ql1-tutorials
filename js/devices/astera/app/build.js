@@ -7,6 +7,7 @@
  * mit `screen: '<szene>'` versetzen die App in den passenden Zustand.
  */
 import { el } from '../../../dom.js';
+import { applyZoomReserve } from '../zoomReserve.js';
 import { DESIGN, METRICS, TABS, TEXT } from './config.js';
 import { createAppState } from './state.js';
 import { createButton, createIconButton, setControl } from './components.js';
@@ -124,6 +125,7 @@ export function buildAsteraApp(content) {
   const screen = el('div', 'aa-screen');
   tablet.append(camera, screen);
   content.append(tablet);
+  applyZoomReserve(content);
 
   // Bereiche mit Signatur: nur neu zeichnen, wenn sich ihre Eingaben geändert haben
   // (so bleiben z. B. Erklärfenster-Anker und Eingabefokus erhalten).

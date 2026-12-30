@@ -234,3 +234,12 @@
   .cap-status { height: var(--cap-phone-landscape-status-height); font-size: var(--cap-phone-landscape-status-font); }
   .cap-menu__project, .cap-dmx { display: none; }
 }
+
+/*
+ * Handy quer: Die Zoom-Leiste der App sitzt unten links über der Bühnenfläche
+ * oberhalb der Statusleiste statt unten rechts über Listeneinträgen und Statusleiste.
+ * Werte: config.js METRICS.phoneLandscape.
+ */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 950px) {
+  #stage:has(#capture-container) .zoom-bar { right: auto; left: var(--cap-phone-landscape-zoom-bar-left); bottom: var(--cap-phone-landscape-zoom-bar-bottom); }
+}

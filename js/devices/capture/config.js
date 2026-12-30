@@ -85,7 +85,13 @@ export const METRICS = {
     panelWidth: 520, tabsHeight: 70, tabFont: 30, panelPad: 12, panelGap: 10, chipFont: 26, hintFont: 24, titleFont: 26,
     libraryItemHeight: 84, libraryPadX: 12, libraryGap: 12, librarySmallFont: 22, libraryIcon: 56,
     sliderLabelWidth: 190, sliderValueWidth: 90, sliderHeight: 60, sliderGap: 10, numberHeight: 56,
-    swatch: 60, rowHeight: 56, checkSize: 36, patchFont: 26, statusHeight: 48, statusFont: 24
+    swatch: 60, rowHeight: 56, checkSize: 36, patchFont: 26, statusHeight: 48, statusFont: 24,
+    /**
+     * Zoom-Leiste der App: unten rechts verdeckt sie Listeneinträge und Statusleiste.
+     * Sie sitzt deshalb unten links über der Bühnenfläche, oberhalb der Statusleiste
+     * (Bildschirm-Pixel, Abstand vom Rand der Ansicht).
+     */
+    zoomBarLeft: 10, zoomBarBottom: 30
   }
 };
 

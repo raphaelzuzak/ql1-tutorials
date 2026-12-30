@@ -23,7 +23,7 @@ import { getZoom } from './zoom.js';
  * @param {number} [options.maxScale]      Obergrenze der Anpassung (ohne Zoom)
  * @returns {(() => void) & { info: () => { fit: number, factor: number } }} scale-Funktion
  */
-export function createScaler({ container, viewport, content, width, height, maxScale = LAYOUT.scale.fitMax }) {
+export function createScaler({ container, viewport, content, width, height, maxScale = LAYOUT.scale.fitMax, designFor }) {
   let fit = 1;
   let factor = 1;
 
@@ -32,6 +32,15 @@ export function createScaler({ container, viewport, content, width, height, maxS
     const availableWidth = container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const availableHeight = container.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     if (availableWidth <= 0 || availableHeight <= 0) return;
+    if (designFor) {
+      const design = designFor({ width: availableWidth, height: availableHeight });
+      if (design && (design.width !== width || design.height !== height)) {
+        width = design.width;
+        height = design.height;
+        content.style.width = `${width}px`;
+        content.style.height = `${height}px`;
+      }
+    }
     fit = Math.max(LAYOUT.scale.min, Math.min(availableWidth / width, availableHeight / height, maxScale));
     factor = Math.min(fit * getZoom(), Math.max(fit, LAYOUT.scale.totalMax));
     content.style.transform = `scale(${factor})`;

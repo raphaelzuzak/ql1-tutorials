@@ -6,8 +6,14 @@
 import { createFixtureDevice } from '../../fixtures/deviceKit.js';
 import { buildCameoTutorials } from '../moving-head/tutorials.js';
 import { MODEL } from './config.js';
-import { applyCameoLayout } from '../moving-head/layout.js';
+import { applyCameoLayout, applyPortraitLayout } from '../moving-head/layout.js';
+import { PORTRAIT } from '../moving-head/config.js';
 
 applyCameoLayout();
 
-export default createFixtureDevice(MODEL, buildCameoTutorials(MODEL));
+const device = createFixtureDevice(MODEL, buildCameoTutorials(MODEL));
+
+/** Optionale Hochformat-Fläche (siehe PORTRAIT in moving-head/config.js). */
+device.portrait = { design: PORTRAIT.design, apply: applyPortraitLayout };
+
+export default device;

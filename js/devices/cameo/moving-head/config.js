@@ -57,3 +57,25 @@ export function keyExplain(title, text, tip) {
 export const RESPONSIVE = {
   shortLandscape: { maxHeightPx: 500, reserveBottomPx: 56 }
 };
+
+/**
+ * Hochformat-Fläche (Handy/Tablet hoch): nur Cameo 300/600 schalten sie ein
+ * (portrait in device.js, ausgewertet von js/devices/index.js und js/scaling.js).
+ * Anordnung von oben nach unten: Gesamtansicht, Bedienfeld, DMX-Kasten.
+ * Maße in Designpixeln. Bedienfeld und DMX-Kasten behalten ihre Größe aus dem
+ * Querformat (652 breit), damit Display und Tasten unverändert bleiben.
+ * Die Gesamtansicht wird breit und niedriger; die Leuchten-Zeichnung darin wird
+ * proportional eingepasst (layout.js).
+ * reserveTopPx: Im Hochformat liegt die Zoom-Leiste der App oben rechts über der
+ * Fläche; darüber bleibt dieser Abstand frei, damit sie die Gesamtansicht nicht
+ * überdeckt.
+ */
+export const PORTRAIT = {
+  design: { width: 684, height: 1148 },
+  gap: 12,
+  margin: 16,
+  reserveTopPx: 80,
+  overview: { x: 16, y: 16, width: 652, height: 500 },
+  panel: { x: 16, y: 528, width: 652, height: 412 },
+  info: { x: 16, y: 952, width: 652, height: 180 }
+};

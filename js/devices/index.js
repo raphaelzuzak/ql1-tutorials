@@ -43,6 +43,22 @@ function ensureStylesheet() {
   document.head.append(link);
 }
 
+/**
+ * Designgröße für diese Skalierung: die Hochformat-Fläche (module.portrait.design),
+ * wenn das Gerät sie mitbringt, das Fenster im Hochformat ist (höher als breit) und der Bereich keine
+ * Setup-Fläche ist; sonst die normale Fläche (module.design).
+ */
+function chooseDesign(module, container, available) {
+  const portrait = window.innerHeight > window.innerWidth && !container.classList.contains('is-setup-pane');
+  const design = portrait ? module.portrait.design : module.design;
+  module.portrait.apply?.(fixtureContent(container), portrait);
+  return design;
+}
+
+function fixtureContent(container) {
+  return container.querySelector('.device-console');
+}
+
 function mountDevice(device, module, viewAnchor, panelAnchor, zoom) {
   const design = module?.design ?? { width: 1000, height: 600 };
   const container = el('div', 'view-container device-view');
@@ -76,7 +92,9 @@ function mountDevice(device, module, viewAnchor, panelAnchor, zoom) {
     container, viewport, content,
     width: design.width,
     height: design.height,
-    maxScale: DEVICE_VIEW.maxScale
+    maxScale: DEVICE_VIEW.maxScale,
+    // Optionale Hochformat-Fläche (module.portrait): nur Geräte, die sie mitbringen.
+    designFor: module?.portrait ? (available) => chooseDesign(module, container, available) : undefined
   });
 
   const panel = el('aside', 'device-panel');

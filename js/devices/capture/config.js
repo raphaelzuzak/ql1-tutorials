@@ -281,6 +281,7 @@ export const INITIAL = {
     { id: 'f5', type: 'led-par', x: 3.6, y: 6.8, z: 6.2, intensity: 55, color: 'orange', pan: 50, tilt: 70, beam: 26, address: 61, layer: 'fixtures' },
     { id: 'f6', type: 'led-par', x: 8.4, y: 6.8, z: 6.2, intensity: 55, color: 'orange', pan: 50, tilt: 70, beam: 26, address: 67, layer: 'fixtures' }
   ],
+  activeSnapshot: null,
   props: [
     { id: 'p1', type: 'riser', x: 6, y: 5.6 }
   ],
@@ -349,8 +350,17 @@ export const TEXT = {
   delete: 'Löschen',
   unit: 'Unit',
   propsNote: 'Nur Deko in dieser Demo.',
-  snapshotList: ['Grundlicht', 'Show Blau', 'Finale'],
   placedStatus: 'platziert auf',
   trussName: 'Traverse',
   stageName: 'Bühne'
 };
+
+/**
+ * Szenen / Snapshots (Reiter „Design“): Ein Klick ruft die Szene auf.
+ * fixture: Werte für alle Scheinwerfer; colors: Farbe je Scheinwerfer der Reihe nach (wiederholt sich).
+ */
+export const SNAPSHOTS = [
+  { id: 'basic', label: 'Grundlicht', fixture: { intensity: 70 }, colors: ['white'], haze: 15, ambient: 55, exposure: 55 },
+  { id: 'blue', label: 'Show Blau', fixture: { intensity: 90 }, colors: ['blue', 'cyan'], haze: 45, ambient: 20, exposure: 50 },
+  { id: 'finale', label: 'Finale', fixture: { intensity: 100 }, colors: ['red', 'orange', 'magenta', 'yellow'], haze: 60, ambient: 10, exposure: 60 }
+];

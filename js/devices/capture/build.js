@@ -12,7 +12,7 @@ import { el } from '../../dom.js';
 import { LAYOUT } from '../../config.js';
 import {
   DESIGN, FILL, METRICS, COLORS, MENUS, TOOLS, VIEW_MODES, CAMERAS, PANEL_TABS, MOBILE_STAGE_TAB,
-  COLOR_PRESETS, LIBRARY, LAYERS, STAGE, RANGES, TEXT, VIEW
+  COLOR_PRESETS, LIBRARY, LAYERS, STAGE, RANGES, TEXT, SNAPSHOTS, VIEW
 } from './config.js';
 import { createCaptureState, itemById, colorById } from './state.js';
 import { renderViewport, metersFromPointer, fitViewport } from './viewport.js';
@@ -127,7 +127,7 @@ function designPanel(s) {
     out += '<tr class="' + (f.id === s.selectedId ? 'is-selected' : '') + '" data-control="cap-patch-row" data-fixture="' + f.id + '"><td>' + (i + 1) + '</td><td>' + esc(itemById(f.type)?.label ?? f.type) + '</td><td>' + STAGE.universe + '.' + String(f.address).padStart(3, '0') + '</td></tr>';
   });
   out += '</tbody></table></div><h3 class="cap-h">' + TEXT.snapshots + '</h3><div class="cap-list" data-control="cap-snapshots">';
-  TEXT.snapshotList.forEach((n, i) => { out += '<div class="cap-row" data-control="cap-snapshot-' + i + '">▸ ' + n + '</div>'; });
+  SNAPSHOTS.forEach((n, i) => { out += '<button type="button" class="cap-row cap-snapshot' + (s.activeSnapshot === n.id ? ' is-active' : '') + '" data-control="cap-snapshot-' + i + '" data-snapshot="' + n.id + '">▸ ' + n.label + '</button>'; });
   return out + '</div></div>';
 }
 
@@ -197,7 +197,7 @@ export function buildCapture(content) {
     viewport: { sig: (s) => JSON.stringify([s.fixtures, s.props, s.selectedId, s.viewMode, s.camera, s.wireframe, s.haze, s.ambient, s.exposure, s.quality, s.layersVisible, s.armedType]), html: viewportArea },
     tabs: { sig: (s) => s.panelTab, html: (s) => sideTabs(s, false) },
     mobiletabs: { sig: (s) => s.mobileTab, html: (s) => sideTabs(s, true) },
-    panel: { sig: (s) => JSON.stringify([s.panelTab, s.libraryCategory, s.armedType, s.fixtures, s.selectedId, s.layersVisible, s.haze, s.ambient, s.exposure, s.quality]), html: (s) => ({ library: libraryPanel, design: designPanel, live: livePanel }[s.panelTab] ?? libraryPanel)(s) },
+    panel: { sig: (s) => JSON.stringify([s.panelTab, s.libraryCategory, s.armedType, s.fixtures, s.selectedId, s.layersVisible, s.haze, s.ambient, s.exposure, s.quality, s.activeSnapshot]), html: (s) => ({ library: libraryPanel, design: designPanel, live: livePanel }[s.panelTab] ?? libraryPanel)(s) },
     status: { sig: (s) => JSON.stringify([s.fixtures, s.selectedId, s.snap]), html: statusBar }
   };
   const sigs = {};
@@ -234,6 +234,7 @@ export function buildCapture(content) {
     if ((node = hit('[data-cat]'))) return store.setLibraryCategory(node.dataset.cat);
     if ((node = hit('[data-lib]'))) return store.armLibraryItem(node.dataset.lib);
     if ((node = hit('[data-color]'))) return store.setColor(node.dataset.color);
+    if ((node = hit('[data-snapshot]'))) return store.applySnapshot(node.dataset.snapshot);
     if ((node = hit('[data-quality]'))) return store.setQuality(node.dataset.quality);
     if (hit('[data-delete]')) return store.deleteSelected();
     if ((node = hit('[data-fixture]')) && !hit('input')) return store.select(node.dataset.fixture);

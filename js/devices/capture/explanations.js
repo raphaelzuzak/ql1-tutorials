@@ -66,7 +66,7 @@ export default {
   'cap-patch': { title: 'Patch-Übersicht', text: 'Alle Scheinwerfer mit Unit-Nummer, Typ und DMX-Adresse. Eine Zeile antippen wählt den Scheinwerfer.' },
   'cap-patch-row': { title: 'Patch-Zeile', text: 'Ein Scheinwerfer mit seiner DMX-Adresse. Antippen wählt ihn aus.' },
   'cap-snapshots': 'Gespeicherte Szenen (Snapshots) des Projekts.',
-  'cap-snapshot-*': { title: 'Snapshot', text: 'Eine gespeicherte Lichtstimmung (in dieser Demo nur zur Ansicht).' },
+  'cap-snapshot-*': { title: 'Snapshot', text: 'Eine gespeicherte Lichtstimmung. Antippen ruft sie auf: Farbe und Intensität aller Scheinwerfer, Haze, Umgebungslicht und Exposure.' },
   'cap-live': 'Steuerung und Visualisierung.',
   'cap-no-selection': 'Es ist kein Scheinwerfer gewählt. Tippe einen auf der Bühne an.',
   'cap-selected': { title: 'Auswahl', text: 'Zeigt, welcher Scheinwerfer gerade gewählt ist.' },

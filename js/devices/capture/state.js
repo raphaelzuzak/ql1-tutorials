@@ -2,7 +2,7 @@
  * capture/state.js – Zustand und Aktionen des Capture-Moduls.
  * Reine Datenhaltung mit subscribe/notify; die Darstellung macht build.js.
  */
-import { INITIAL, LIBRARY, STAGE, PLACEMENT, RANGES, COLOR_PRESETS } from './config.js';
+import { INITIAL, LIBRARY, STAGE, PLACEMENT, RANGES, COLOR_PRESETS, SNAPSHOTS } from './config.js';
 
 export const LIBRARY_ITEMS = LIBRARY.flatMap((category) => category.items);
 export const itemById = (id) => LIBRARY_ITEMS.find((item) => item.id === id) ?? null;
@@ -116,6 +116,18 @@ export function createCaptureState() {
       if (!state.selectedId) return;
       state.fixtures = state.fixtures.filter((f) => f.id !== state.selectedId);
       state.selectedId = state.fixtures[0]?.id ?? null;
+      notify();
+    },
+
+    /** Snapshot aufrufen: setzt Farbe und Intensität aller Scheinwerfer sowie Haze, Umgebungslicht und Exposure. */
+    applySnapshot(id) {
+      const snap = SNAPSHOTS.find((x) => x.id === id);
+      if (!snap) return;
+      state.fixtures = state.fixtures.map((f, i) => ({ ...f, ...snap.fixture, color: snap.colors[i % snap.colors.length] }));
+      state.haze = snap.haze;
+      state.ambient = snap.ambient;
+      state.exposure = snap.exposure;
+      state.activeSnapshot = id;
       notify();
     },
 

@@ -245,3 +245,6 @@
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 950px) {
   #stage:has(#capture-container) .zoom-bar { right: auto; left: var(--cap-phone-landscape-zoom-bar-left); bottom: var(--cap-phone-landscape-zoom-bar-bottom); }
 }
+
+.cap-snapshot { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cap-snapshot.is-active { background: var(--cap-c-panel-alt); outline: 1px solid var(--cap-c-accent, #3aa0ff); }

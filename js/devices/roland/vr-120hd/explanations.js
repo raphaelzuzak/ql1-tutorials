@@ -12,7 +12,7 @@ export default {
   'vr120-bus-aux2': { title: 'AUX 2', text: 'Pegel des Ausgangsbusses AUX 2.' },
   'vr120-bus-usb': { title: 'USB OUT', text: 'Pegel des Tons, der über USB STREAM an den Computer geht (z. B. Zoom, OBS).' },
   'vr120-bus-stream': { title: 'STREAMING/RECORD', text: 'Pegel des Tons für das direkte Streaming und die Aufnahme.' },
-  'vr120-gain-*': { title: 'GAIN {1}', text: 'Eingangsverstärkung von Kanal {1}. So einstellen, dass die SIG/PEAK-Anzeige grün und nie rot leuchtet.' },
+  'vr120-gain-*': { title: 'GAIN {1}', text: 'Eingangsverstärkung von Kanal {1}. So einstellen, dass die SIG/PEAK-Anzeige gelb leuchtet (passender Pegel) und nie rot. Grün heißt: Pegel zu niedrig.' },
   'vr120-ch-*-setup': { title: 'SETUP Kanal {1}', text: 'Öffnet die Audioeinstellungen von Kanal {1} im Touchscreen (Phantomspeisung, EQ, Kompressor …).' },
   'vr120-ch-*-solo': { title: 'SOLO Kanal {1}', text: 'Hört Kanal {1} allein auf dem Kopfhörer ab, ohne den Mix zu verändern.' },
   'vr120-ch-*-mute': { title: 'MUTE Kanal {1}', text: 'Schaltet Kanal {1} stumm; die Taste leuchtet dann rot.' },

@@ -13,7 +13,7 @@ export default {
   'v1hd-trans-b': { title: 'TRANSFORMER ▼', text: 'Schaltet ohne Fader auf das Bild von Bus B, mit der gewählten Übergangsart. Im Menü: Zeile nach unten.' },
   'v1hd-bpm-sync': { title: 'BPM SYNC', text: 'Wenn an, schaltet der V-1HD im Takt der Musik (BPM) automatisch zwischen Bus A und B hin und her.' },
   'v1hd-output-fade': { title: 'OUTPUT FADE', text: 'Blendet das Ausgangsbild nach links zu Schwarz oder nach rechts zu Weiß aus. Mitte = normales Bild.' },
-  'v1hd-freeze': { title: 'FREEZE', text: 'Friert das Ausgangsbild ein, solange die Taste leuchtet.' },
+  'v1hd-freeze': { title: 'FREEZE', text: 'Friert das Eingangsbild ein; die Taste leuchtet, solange das Bild eingefroren ist.' },
   'v1hd-memory': { title: 'MEMORY', text: 'Zeigt das MEMORY-Menü; A-1 bis B-4 sind dann Speicherplätze 1–8 (kurz = abrufen, lange = speichern).' },
   'v1hd-bpm': { title: '(TAP) BPM', text: 'Im Takt antippen setzt das Tempo für BPM SYNC. Zwei Sekunden halten öffnet das SETUP-Menü.' },
   'v1hd-audio': { title: 'AUDIO', text: 'Öffnet das AUDIO-Menü für Pegel der HDMI-Eingänge, AUDIO IN, MIC und MASTER OUT.' },

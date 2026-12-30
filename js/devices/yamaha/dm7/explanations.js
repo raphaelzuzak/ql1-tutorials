@@ -38,5 +38,11 @@ export const EXPLANATIONS = {
   'dm7-cue-*': { title: 'CUE Kanal $1', text: 'Schaltet Kanal $1 auf den Kopfhörer-/Monitor-Abhörbus (PFL/AFL).' },
   'dm7-fader-*': { title: 'Motorfader Kanal $1', text: '100-mm-Motorfader zur Pegelregelung von Kanal $1. Tippen auf die Skala setzt den Fader.' },
   'dm7-scribble-*': { title: 'Kanal-Display (CH $1)', text: 'Zeigt Kanalnummer, Name und Farbcodierung. Antippen wählt den Kanal ebenfalls aus.' },
+  'dm7-card-gain': { title: 'HA / Gain & +48V', text: 'Öffnet die Vorverstärker- und HPF-Einstellungen für den ausgewählten Kanal.' },
+  'dm7-card-eq': { title: '4-Band EQ Übersicht', text: 'Zeigt die aktuellen Band-Werte und öffnet den grafischen 4-Band-Equalizer.' },
+  'dm7-card-dante': { title: 'Dante / Input Patch', text: 'Zeigt die aktuelle Dante-Quelle des Kanals und öffnet die Dante-Input-Patch-Matrix.' },
+  'dm7-card-scene': { title: 'Scene Memory Übersicht', text: 'Zeigt die aktive Szene und öffnet die SCENE LIST zum Speichern und Abrufen.' },
+  'dm7-scr-*': { title: 'Touchscreen-Steuerelement (DM7)', text: 'Direkte Touch-Bedienung im aktiven DM7-Fenster (Werte ändern, aktivieren oder speichern).' },
+  'dm7-patch-*': { title: 'Dante-Patch-Kreuzung', text: 'Weist dem ausgewählten DM7-Eingangskanal den entsprechenden Dante-Kanal der Stagebox zu.' },
   'dm7-ov-ch-*': { title: 'Overview CH $1', text: 'Kompaktansicht von Kanal $1 auf dem zweiten 12,1″-Touchscreen mit Gain und Pegelanzeige.' }
 };

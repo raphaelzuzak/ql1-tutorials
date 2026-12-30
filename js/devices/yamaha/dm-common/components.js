@@ -272,7 +272,7 @@ export function createDmScreens({ layer, screens, onScenario, onStep, onEnd }) {
         activeScenario = params.scenario;
         onScenario?.(params.scenario, params);
       }
-      onStep?.(params);
+      onStep?.(params, id);
       base.show(id, params);
     },
     hide() {

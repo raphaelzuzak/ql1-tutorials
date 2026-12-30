@@ -169,7 +169,8 @@ export function buildDm7Console(root, store) {
     Object.entries(tabButtons).forEach(([id, btn]) => btn.classList.toggle('is-active', state.activeTab === id));
     const activeSceneObj = state.scenes.find((s) => s.num === state.activeScene);
     const sceneText = `SCENE ${String(state.activeScene).padStart(3, '0')}`;
-    sceneBadge.textContent = `${sceneText} · ${activeSceneObj?.title ?? ''}`;
+    sceneBadge.textContent = `SCN ${String(state.activeScene).padStart(3, '0')}`;
+    sceneBadge.title = `${sceneText} · ${activeSceneObj?.title ?? ''}`;
 
     const utilScene = chassis.querySelector('#dm7-util-scene');
     const utilCh = chassis.querySelector('#dm7-util-ch');

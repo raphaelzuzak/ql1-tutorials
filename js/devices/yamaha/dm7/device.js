@@ -24,9 +24,15 @@ export default {
       layer: ui.layer,
       screens: createDm7Screens(store),
       onScenario: () => store.actions.reset(),
-      onStep: (params) => {
+      onStep: (params, screenId) => {
         if (params.channel) store.actions.selectChannel(params.channel);
         if (params.scene) store.actions.selectScene(params.scene);
+        currentScreen = screenId ?? null;
+        store.actions.setTab(screenId ?? 'ch-view');
+      },
+      onEnd: () => {
+        currentScreen = null;
+        store.actions.setTab('ch-view');
       }
     });
 

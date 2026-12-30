@@ -1,0 +1,48 @@
+/* l-acoustics-lnm.css – schematische Oberfläche LA Network Manager. Masse als CSS-Variablen aus config.js. */
+.lnm-root { display: flex; flex-direction: column; background: #1a1c20; color: #e6e7ea; font-family: system-ui, sans-serif; overflow: hidden; user-select: none; }
+.lnm-title { height: var(--lnm-title-h); display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #0f1013; font-size: var(--lnm-title-font); font-weight: 700; }
+.lnm-title__sub { font-weight: 400; color: #9a9ea6; font-size: 14px; }
+.lnm-toolbar { height: var(--lnm-toolbar-h); display: flex; align-items: center; gap: var(--lnm-toolbar-gap); padding: 0 var(--lnm-toolbar-pad); background: #24272c; border-bottom: 1px solid #0c0d0f; font-size: var(--lnm-toolbar-font); }
+.lnm-btn { min-height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid #0c0d0f; background: #34383f; color: #e6e7ea; font: inherit; cursor: pointer; }
+.lnm-btn:active { background: #2a2d33; }
+.lnm-online { height: var(--lnm-toolbar-btn-h); font-weight: 700; background: #3b4a3a; }
+.lnm-online.is-online { background: #2f6b3a; }
+.lnm-mode { padding: 4px 10px; border-radius: 12px; background: #111215; }
+.lnm-root[data-mode="online"] .lnm-mode { color: #7ed321; }
+.lnm-toolbar__hint { margin-left: auto; color: #9a9ea6; letter-spacing: .1em; }
+.lnm-body { flex: 1; display: flex; min-height: 0; }
+.lnm-units { width: var(--lnm-units-w); background: #202328; border-right: 1px solid #0c0d0f; font-size: var(--lnm-units-font); }
+.lnm-units__header { height: var(--lnm-units-header-h); display: flex; align-items: center; padding: 0 var(--lnm-units-pad); font-weight: 700; border-bottom: 1px solid #0c0d0f; }
+.lnm-unit-row { width: 100%; height: var(--lnm-unit-row-h); display: grid; grid-template-columns: 18px 1fr; grid-template-rows: 1fr 1fr 1fr; align-items: center; column-gap: 8px; padding: 6px var(--lnm-units-pad); border: 0; border-bottom: 1px solid #15171a; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.lnm-unit-row.is-selected, .lnm-card.is-selected { outline: 3px solid #f5c542; outline-offset: -3px; }
+.lnm-dot { grid-row: 1 / span 3; width: 14px; height: 14px; border-radius: 50%; background: #555; }
+.lnm-dot.is-found { background: #7ed321; box-shadow: 0 0 6px #7ed321; }
+.lnm-unit-row__name { font-weight: 700; }
+.lnm-unit-row__meta, .lnm-unit-row__state { color: #aeb2ba; }
+.lnm-workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #16181c; }
+.lnm-cards { flex: 1; display: grid; grid-template-columns: repeat(var(--lnm-card-cols), var(--lnm-card-w)); gap: var(--lnm-card-gap); padding: var(--lnm-ws-pad); align-content: start; justify-content: start; }
+.lnm-card { height: var(--lnm-card-h); display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; border: 1px solid #0c0d0f; background: #262a30; color: inherit; font: inherit; font-size: var(--lnm-card-font); text-align: left; cursor: pointer; opacity: .7; }
+.lnm-card.is-online { opacity: 1; border-color: #3d6b45; }
+.lnm-card__name { font-weight: 700; font-size: 20px; }
+.lnm-card__type { color: #aeb2ba; }
+.lnm-card__preset { padding: 4px 8px; border-radius: 4px; background: #1d2330; font-family: "DejaVu Sans Mono", monospace; }
+.lnm-card__outs, .lnm-mutes { display: flex; gap: 8px; }
+.lnm-out { width: 34px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #3a6b3f; }
+.lnm-out.is-muted { background: #b3322c; }
+.lnm-groups { display: flex; gap: var(--lnm-group-gap); padding: 12px var(--lnm-ws-pad); border-top: 1px solid #0c0d0f; background: #3a2326; font-size: var(--lnm-group-font); }
+.lnm-group { height: var(--lnm-group-h); display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 8px; background: #4a2c30; }
+.lnm-group.is-selected { outline: 3px solid #f5c542; }
+.lnm-group__name { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.lnm-group__mute.is-muted, .lnm-mute.is-muted { background: #c0392b; }
+.lnm-gain { display: inline-flex; align-items: center; gap: 6px; }
+.lnm-gain__value { min-width: 84px; text-align: center; font-family: "DejaVu Sans Mono", monospace; }
+.lnm-inspector { width: var(--lnm-insp-w); padding: var(--lnm-insp-pad); background: #202328; border-left: 1px solid #0c0d0f; font-size: var(--lnm-insp-font); }
+.lnm-inspector__empty { color: #aeb2ba; line-height: 1.5; }
+.lnm-inspector__title { font-size: 22px; font-weight: 700; }
+.lnm-inspector__meta { color: #aeb2ba; margin-bottom: 16px; }
+.lnm-field { position: relative; min-height: var(--lnm-insp-row-h); display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.lnm-field--col { flex-direction: column; align-items: flex-start; }
+.lnm-field__label { color: #c9ccd2; }
+.lnm-preset-menu { position: absolute; right: 0; top: 100%; z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #15171a; border: 1px solid #0c0d0f; border-radius: 6px; }
+.lnm-mute { width: 56px; height: 44px; background: #3a6b3f; font-weight: 700; }
+.lnm-status { height: var(--lnm-status-h); display: flex; align-items: center; padding: 0 16px; background: #0f1013; font-size: var(--lnm-status-font); color: #c9ccd2; }

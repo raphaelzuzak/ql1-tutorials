@@ -74,6 +74,20 @@ export const DEVICES = [
     module: './l-acoustics/la4x/device.js'
   },
   {
+    id: 'la-network-manager',
+    label: 'LA Network Manager',
+    shortLabel: 'LA Network Manager',
+    title: 'L-Acoustics LA Network Manager – Interactive Tutorials',
+    subtitle: 'Software · Geräte im L-NET finden, Presets, Gruppen, Mute und Gain (schematisch)',
+    hashes: ['la-network-manager', 'lanm'],
+    linkHash: 'la-network-manager',
+    category: 'audio',
+    subcategory: 'software',
+    manufacturer: 'L-Acoustics',
+    keywords: ['l-acoustics', 'lacoustics', 'la network manager', 'network manager', 'lnet', 'l-net', 'la4x', 'la12x', 'software', 'gruppe', 'preset'],
+    module: './l-acoustics/la-network-manager/device.js'
+  },
+  {
     id: 'dante-controller',
     label: 'Dante Controller',
     title: 'Dante Controller – Interactive Tutorials',

@@ -32,6 +32,20 @@ export const DEVICES = [
     module: './yamaha/dm7/device.js'
   },
   {
+    id: 'dm3',
+    label: 'Yamaha DM3',
+    shortLabel: 'DM3',
+    title: 'Yamaha DM3 – Interactive Tutorials',
+    subtitle: 'Kompakt-Digitalmischpult · 22 Kanäle, 96 kHz, 9″-Touchscreen, 8+1 Fader',
+    hashes: ['dm3', 'yamaha-dm3'],
+    linkHash: 'dm3',
+    category: 'audio',
+    subcategory: 'consoles',
+    manufacturer: 'Yamaha',
+    keywords: ['yamaha', 'dm3', 'dm3s', 'dm3d', 'mischpult', 'digital mixer', 'dante', '96khz', 'tio'],
+    module: './yamaha/dm3/device.js'
+  },
+  {
     id: 'midas-m32',
     label: 'Midas M32',
     shortLabel: 'M32',

@@ -1,9 +1,9 @@
 /**
  * cameo/opus-sp6-ip/config.js – Cameo OPUS SP6 IP (id: cameo-600).
  *
- * Modellwahl „Cameo 600“ = OPUS SP6 IP (600-W-LED-Profil-Moving-Head, CMY + Farbrad).
- * UNSICHER: Ob Raphael dieses Modell meint (Alternativen: OPUS H6 IP – ebenfalls 600-W-Klasse,
- * OPUS SP5 FC, OPUS S5). Quellen: cameolight.com („OPUS 600 W class“) und GDTF-Profil
+ * Modellwahl „Cameo 600“ = OPUS SP6 IP (600-W-LED-Profil-Moving-Head, CMY + Farbrad),
+ * von Raphael bestätigt.
+ * Quellen: cameolight.com („OPUS 600 W class“) und GDTF-Profil
  * (DMX-Modi 34CH Basic, 39CH Standard, 56CH Extended).
  * UNSICHER: Das Menü ist vom OPUS SP5 FC (Handbuch: ENTER → Control → DMX Address / DMX Mode /
  * Stand-Alone → Static; Werte mit LEFT/RIGHT) übernommen; für den SP6 IP liegt kein Handbuch vor.
@@ -30,9 +30,8 @@ export const MODEL = {
   short: 'OPUS SP6 IP',
   name: 'Cameo OPUS SP6 IP',
   manufacturer: CAMEO_MANUFACTURER,
-  unsureShort: 'Modellwahl „Cameo 600“ = OPUS SP6 IP; Menü vom SP5 FC übernommen.',
+  unsureShort: 'Menü vom OPUS SP5 FC übernommen.',
   unsure: [
-    'Modellwahl: „Cameo 600“ als OPUS SP6 IP gedeutet (Alternativen: OPUS H6 IP, OPUS SP5 FC, OPUS S5).',
     'Menü und Tasten stammen vom OPUS SP5 FC (kein SP6-Handbuch gefunden); der SP6 IP hat ein Touch-Display, hier nachgezeichnet.',
     'DMX-Modi (34/39/56) stammen aus dem GDTF-Profil, nicht aus dem Hersteller-Handbuch.'
   ],

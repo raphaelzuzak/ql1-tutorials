@@ -1,8 +1,8 @@
 /**
  * cameo/auro-spot-300/config.js – Cameo AURO SPOT 300 (id: cameo-300).
  *
- * Modellwahl „Cameo 300“ = AURO SPOT 300 (CLAS300, LED-Moving-Head, weißes LED, Farbrad).
- * UNSICHER: Ob Raphael genau dieses Modell meint (Alternativen: OPUS SP5 FC, OPUS S5, AURO BEAM 300).
+ * Modellwahl „Cameo 300“ = AURO SPOT 300 (CLAS300, LED-Moving-Head, weißes LED, Farbrad),
+ * von Raphael bestätigt.
  *
  * Quellen: Cameo-Bedienungsanleitung AURO SPOT 300 (Bedienelemente MODE/ENTER/Pfeiltasten/+/−,
  * Kapitel „Setting the DMX start address“, „Setting the operating mode“, „Static mode“,
@@ -32,9 +32,8 @@ export const MODEL = {
   short: 'Auro Spot 300',
   name: 'Cameo AURO SPOT 300',
   manufacturer: CAMEO_MANUFACTURER,
-  unsureShort: 'Modellwahl „Cameo 300“ = AURO SPOT 300; Menü nachgezeichnet.',
+  unsureShort: 'Menü, Tastenform und Display-Layout nachgezeichnet.',
   unsure: [
-    'Modellwahl: „Cameo 300“ als AURO SPOT 300 gedeutet (Alternativen: OPUS SP5 FC, OPUS S5, AURO BEAM 300).',
     'Tastenform und Display-Layout sind nachgezeichnet; Reihenfolge der Untermenüs (Settings) vereinfacht.',
     'Kanalbelegung stammt aus der Open Fixture Library, nicht direkt aus dem Handbuch.'
   ],

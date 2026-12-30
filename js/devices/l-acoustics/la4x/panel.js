@@ -53,8 +53,9 @@ export function lcdLines(state) {
     case 'menu': {
       const top = MAIN_MENU[state.menuIndex];
       const next = MAIN_MENU[state.menuIndex + 1];
-      const marker = state.menuIndex === 0 ? '‾' : state.menuIndex >= MAIN_MENU.length - 2 ? '‿' : '‽';
-      const row = (item, first) => (item ? `${first ? marker : ' '}${item.label}`.padEnd(LCD.columns - 2) + (item.submenu ? '►' : ' ') : '');
+      // ASCII-Marken statt der Handbuch-Pfeile ‾/‽/‿, die in der Monospace-Schrift mit dem Text kollidieren.
+      const marker = state.menuIndex === 0 ? '^' : state.menuIndex >= MAIN_MENU.length - 2 ? 'v' : ':';
+      const row = (item, first) => (item ? `${first ? marker : ' '} ${item.label}`.padEnd(LCD.columns - 2) + (item.submenu ? '►' : ' ') : '');
       return [row(top, true), row(next, false)];
     }
     case 'load-user': return ['NO PRESETS', 'AVAILABLE!']; // ANNAHME: keine User-Presets gespeichert
@@ -65,14 +66,14 @@ export function lcdLines(state) {
     case 'confirm': case 'confirm-reset': return ['LOAD PRESET', 'ARE YOU SURE?'];
     case 'preset-params': {
       const param = PRESET_PARAMS[state.paramIndex];
-      const marker = state.paramIndex === 0 ? '‾' : state.paramIndex >= PRESET_PARAMS.length - 2 ? '‿' : '‽';
+      const marker = state.paramIndex === 0 ? '^' : state.paramIndex >= PRESET_PARAMS.length - 2 ? 'v' : ':';
       let values;
       if (param.id === 'gain') values = cols(outs.map((out) => out.gain.toFixed(1)));
       else if (param.id === 'delay') values = cols(outs.map(() => '0.00'));
       else if (param.id === 'polarity') values = cols(outs.map(() => '+'));
       else if (param.id === 'input-selection') values = cols(outs.map((out) => out.input));
       else values = '';
-      return [`${marker}${param.label}`.padEnd(LCD.columns - 2) + (param.id === 'reset' ? ' ' : '►'), values];
+      return [`${marker} ${param.label}`.padEnd(LCD.columns - 2) + (param.id === 'reset' ? ' ' : '►'), values];
     }
     default: return ['', ''];
   }

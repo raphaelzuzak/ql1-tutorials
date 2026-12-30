@@ -36,5 +36,13 @@ export const TARGETS = {
   'm32-screen-routing-out15': t('m32-screen-routing-out15', 'Out 15/16 (Main L/R)'),
   'm32-scenes-go': t('m32-scenes-go', 'SCENE GO'),
   'm32-screen-routing-tab-aes50': t('m32-screen-routing-tab-aes50', 'Tab AES50-A'),
-  'm32-screen-routing-aes50-ok': t('m32-screen-routing-aes50-ok', 'AES50-A Ausgänge 1–8')
+  'm32-screen-routing-aes50-ok': t('m32-screen-routing-aes50-ok', 'AES50-A Ausgänge 1–8'),
+
+  'm32-buslayer-bus1-8': t('m32-buslayer-bus1-8', 'Bus-Layer BUS 1–8'),
+  'm32-bus-1-sel': t('m32-bus-1-sel', 'SELECT Bus 1 (Mon 1)'),
+  'm32-btn-sof': t('m32-btn-sof', 'SENDS ON FADER'),
+
+  'm32-btn-muteg': t('m32-btn-muteg', 'MUTE GRP-Taste'),
+  'm32-screen-muteg-1': t('m32-screen-muteg-1', 'Mute Group 1 im Display'),
+  'm32-muteg-1': t('m32-muteg-1', 'Mute Group 1 (MG 1)')
 };

@@ -6,7 +6,9 @@ export const EXAMPLES = [
   'Wie stelle ich Gain und Low Cut ein?',
   'EQ auf Kanal 11 einstellen',
   'Wie speichere ich eine Scene?',
-  'Stagebox AES50 Routing einrichten'
+  'Stagebox AES50 Routing einrichten',
+  'Monitormix mit Sends on Fader',
+  'Mute Group einrichten'
 ];
 
 export const INTENTS = [
@@ -45,6 +47,24 @@ export const INTENTS = [
     ],
     reply: 'Routing am M32: ROUTING drücken, im Tab INPUT die 8er-Blöcke (Local vs. AES50) wählen und unter OUT 1–16 / AES50-A die Ausgänge zuordnen. Los geht’s!',
     tutorial: 'm32-routing'
+  },
+  {
+    id: 'm32-sends-on-fader',
+    keywords: [
+      { words: ['monitor', 'monitormix', 'sends', 'fader', 'sof', 'inear', 'iem', 'buehne', 'mixbus', 'bus', 'aux'], weight: 3 },
+      { words: ['saenger', 'mischen', 'schicken', 'weg', 'kanal'], weight: 1 }
+    ],
+    reply: 'Monitormix mit SENDS ON FADER: BUS 1–8 wählen, Monitor-Bus selektieren, SENDS ON FADER drücken, Kanal {channel} mischen und SOF danach wieder ausschalten. Ich zeige es dir.',
+    tutorial: 'm32-sends-on-fader'
+  },
+  {
+    id: 'm32-mute-group',
+    keywords: [
+      { words: ['mute', 'mutegroup', 'mutegruppe', 'gruppe', 'stummschalten', 'pause', 'mg'], weight: 3 },
+      { words: ['zuweisen', 'einrichten', 'erstellen', 'alle', 'gesang'], weight: 1 }
+    ],
+    reply: 'Mute Group einrichten: MUTE GRP drücken, Gruppe wählen, Kanäle per SELECT zuweisen und mit MG 1 testen. Ich führe dich Schritt für Schritt durch.',
+    tutorial: 'm32-mute-group'
   }
 ];
 

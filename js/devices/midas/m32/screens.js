@@ -209,5 +209,63 @@ export const SCREENS = {
         <div class="m32-screen-row"><span>Outputs 9–16</span><span>Out 9–16 (inkl. Main L/R 15/16)</span></div>
       </div>
     `
+  },
+
+  'sends-on-fader': {
+    title: 'SENDS ON FADER · MON 1',
+    render: (p) => `
+      <div class="m32-tft-bar">
+        <span>SENDS ON FADER · BUS 01 „Mon 1“</span>
+        <span class="m32-tft-bar__tag">PRE FADER</span>
+      </div>
+      <div class="m32-tft-cards">
+        <div class="m32-tft-card"><span class="m32-tft-card__k">Aktiver Bus</span><span class="m32-tft-card__v">Bus 01 · Mon 1</span></div>
+        <div class="m32-tft-card"><span class="m32-tft-card__k">Kanal ${String(p.channel ?? 11).padStart(2, '0')}</span><span class="m32-tft-card__v">Fader = Send</span></div>
+        <div class="m32-tft-card"><span class="m32-tft-card__k">Hinweis</span><span class="m32-tft-card__v">Danach SOF aus!</span></div>
+      </div>
+      <div class="m32-screen-list">
+        <div class="m32-screen-row is-selected">
+          <span>Alle 16 Input-Fader regeln jetzt den Send auf Monitor 1</span>
+          <span>SOF AKTIV</span>
+        </div>
+      </div>
+    `
+  },
+
+  'muteg-assign': {
+    title: 'MUTE GROUPS · ZUWEISUNG',
+    render: (p) => `
+      <div class="m32-tft-bar">
+        <span>MUTE GROUPS · KANÄLE ZUWEISEN</span>
+        <span class="m32-tft-bar__tag">SETUP</span>
+      </div>
+      <div class="m32-screen-list">
+        <button type="button" class="m32-screen-row is-selected" data-control="m32-screen-muteg-1">
+          <span>MG 1 · Gesang / Moderation</span><span>CH 11–14</span>
+        </button>
+        <div class="m32-screen-row"><span>MG 2 · Drums</span><span>CH 01–05</span></div>
+        <div class="m32-screen-row"><span>MG 3 · Effekte (FX Returns)</span><span>FX 1–4</span></div>
+      </div>
+    `
+  },
+
+  'muteg-ready': {
+    title: 'MUTE GROUP 1 BEREIT',
+    render: (p) => `
+      <div class="m32-tft-bar">
+        <span>MUTE GROUP 1 · ZUGEWIESEN</span>
+        <span class="m32-tft-bar__tag">CH ${String(p.channel ?? 11).padStart(2, '0')} AKTIV</span>
+      </div>
+      <div class="m32-screen-list">
+        <div class="m32-screen-row is-selected">
+          <span>✓ Kanal ${String(p.channel ?? 11).padStart(2, '0')} liegt jetzt auf Mute Group 1</span>
+          <span>OK</span>
+        </div>
+        <div class="m32-screen-row">
+          <span>Taste MG 1 rechts im Hauptfeld schaltet die ganze Gruppe stumm.</span>
+          <span>Bereit</span>
+        </div>
+      </div>
+    `
   }
 };

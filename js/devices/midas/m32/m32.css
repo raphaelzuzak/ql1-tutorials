@@ -701,3 +701,79 @@
 .m32-fader__cap--main {
   background: linear-gradient(180deg, #f3cd7a 0%, #b58429 50%, #e0b356 58%, #8f651a 100%);
 }
+
+
+/* Task 4: Realistischere Details (LED-Meter-Segmente, dB-Skala, Display-Encoder-Leiste, SOF-Indikator) */
+.m32-meter__fill {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 4px, #0d1016 4px 5px),
+    linear-gradient(90deg, #27c96b 0%, #27c96b 62%, #f1c40f 82%, #e74c3c 100%);
+}
+
+.m32-fader__ticks {
+  position: absolute;
+  inset: 8px 2px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(160, 174, 196, 0.28) 0 1px,
+    transparent 1px 12px
+  );
+  opacity: 0.7;
+}
+
+.m32-fader__zero {
+  height: 2px;
+  background: rgba(224, 173, 72, 0.75);
+}
+
+.m32-tft-softkeys {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 3px;
+  padding-top: 4px;
+  border-top: 1px solid #223247;
+}
+
+.m32-tft-softkey {
+  background: #142030;
+  border: 1px solid #293d57;
+  border-radius: 3px;
+  text-align: center;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #9ec5ef;
+  padding: 2px 1px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.m32-tft-sof-banner {
+  background: #7a4b0b;
+  border: 1px solid #f0b64d;
+  color: #fff6df;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+
+.m32-scribble__badges {
+  display: flex;
+  gap: 3px;
+  margin-top: 1px;
+}
+
+.m32-scribble__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(16, 20, 26, 0.35);
+}
+
+.m32-scribble__dot.is-on {
+  background: #10141a;
+}

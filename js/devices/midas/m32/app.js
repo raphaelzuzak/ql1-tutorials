@@ -140,6 +140,7 @@ function renderLiveTft(container, state, selected) {
         <span class="m32-tft-card__v">${eqStatus} · ${formatFreq(activeBand.freq)} · ${activeBand.gain >= 0 ? '+' : ''}${activeBand.gain.toFixed(1)} dB</span>
       </div>
     </div>
+    ${state.sendsOnFader ? '<div class="m32-tft-sof-banner">SENDS ON FADER AKTIV · FADER REGELN MONITOR-SEND</div>' : ''}
     <svg class="m32-eq-svg" viewBox="0 0 340 90" aria-label="EQ-Kurve" data-control="m32-screen-eq-curve">
       <line x1="0" y1="45" x2="340" y2="45" stroke="#293b54" stroke-width="1" />
       <line x1="85" y1="0" x2="85" y2="90" stroke="#1b283b" stroke-width="1" />
@@ -150,7 +151,18 @@ function renderLiveTft(container, state, selected) {
             fill="none" stroke="#58b4ff" stroke-width="2.2" />
       <circle cx="${loX}" cy="${selected.eqOn ? loY : 45}" r="4" fill="#f0c368" />
       <circle cx="${hiX}" cy="${selected.eqOn ? hiY : 45}" r="3.5" fill="#58b4ff" />
+      <text x="40" y="86" fill="#637b99" font-size="7">100 Hz</text>
+      <text x="155" y="86" fill="#637b99" font-size="7">1 kHz</text>
+      <text x="275" y="86" fill="#637b99" font-size="7">10 kHz</text>
     </svg>
+    <div class="m32-tft-softkeys">
+      <span class="m32-tft-softkey">GAIN</span>
+      <span class="m32-tft-softkey">HPF</span>
+      <span class="m32-tft-softkey">GATE</span>
+      <span class="m32-tft-softkey">COMP</span>
+      <span class="m32-tft-softkey">EQ FREQ</span>
+      <span class="m32-tft-softkey">EQ GAIN</span>
+    </div>
   `;
 }
 
@@ -418,7 +430,7 @@ export function buildM32Console(content, store) {
     const zero = el('div', 'm32-fader__zero');
     const cap = el('div', 'm32-fader__cap');
     cap.style.bottom = `${ch.fader}%`;
-    fader.append(slot, zero, cap);
+    fader.append(el('div', 'm32-fader__ticks'), slot, zero, cap);
 
     strip.append(sel, solo, meter, scribble, mute, fader);
     inputBank.append(strip);
@@ -478,7 +490,7 @@ export function buildM32Console(content, store) {
       fader.setAttribute('aria-valuenow', String(item.fader));
       const cap = el('div', 'm32-fader__cap');
       cap.style.bottom = `${item.fader}%`;
-      fader.append(el('div', 'm32-fader__slot'), el('div', 'm32-fader__zero'), cap);
+      fader.append(el('div', 'm32-fader__ticks'), el('div', 'm32-fader__slot'), el('div', 'm32-fader__zero'), cap);
       strip.append(sel, solo, meter, scribble, mute, fader);
       busBank.append(strip);
       busStripRefs.push({ idx, solo, mute, fader, cap });
@@ -512,7 +524,7 @@ export function buildM32Console(content, store) {
   mainFader.setAttribute('aria-valuenow', String(store.get().mainFader));
   const mainCap = el('div', 'm32-fader__cap m32-fader__cap--main');
   mainCap.style.bottom = `${store.get().mainFader}%`;
-  mainFader.append(el('div', 'm32-fader__slot'), el('div', 'm32-fader__zero'), mainCap);
+  mainFader.append(el('div', 'm32-fader__ticks'), el('div', 'm32-fader__slot'), el('div', 'm32-fader__zero'), mainCap);
   mainStrip.append(mainSel, mainSolo, mainMeter, mainScribble, mainMute, mainFader);
   mainBank.append(mainStrip);
 

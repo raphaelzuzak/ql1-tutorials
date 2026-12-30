@@ -51,14 +51,21 @@ export const METRICS = {
   /**
    * Handy hochkant (bis 768 px Fensterbreite): Die Zoom-Leiste der App liegt
    * normalerweise unten rechts und verdeckt Listeneinträge und Statusleiste.
-   * Sie wird in die freie rechte Seite der Werkzeugleiste verschoben; die
-   * Werkzeugleiste hält dort Platz frei, ihre Knöpfe stehen links davon in
-   * zwei Reihen. Panels und Statusleiste behalten ihre Grösse.
+   * Sie wird unten rechts in die Bühnenfläche verschoben, knapp über die
+   * Panel-Reiter. Panels und Statusleiste behalten ihre Grösse.
    */
   mobilePortrait: {
-    toolbarReserveRight: 620, toolbarGap: 4, buttonMinWidth: 64, buttonPadX: 4,
-    /** Abstand der Zoom-Leiste vom oberen Rand der Ansicht (Bildschirm-Pixel). */
-    zoomBarTop: 28
+    /**
+     * Abstand der Zoom-Leiste vom unteren Rand der Ansicht (Bildschirm-Pixel):
+     * unten rechts in der Bühnenfläche, knapp über den Panel-Reitern. Dort
+     * verdeckt sie weder Listen, Statusleiste noch den Hinweis
+     * „Antippen zum Vergrößern“, der über der roten Zoom-Zone sitzt.
+     */
+    /** Abstand der Zoom-Leiste vom unteren Rand der Bühnenfläche (.cap-viewport), Bildschirm-Pixel. */
+    zoomBarGap: 4,
+    zoomBarRight: 8,
+    /** Nur Handy hochkant: Fenster bis zu dieser Breite und Hochformat. */
+    maxWidth: 768
   },
   narrowMaxWidth: 620,
   /**

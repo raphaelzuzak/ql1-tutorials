@@ -305,11 +305,32 @@ function installFill(content, container) {
   const observer = new MutationObserver(apply);
   observer.observe(content, { attributes: true, attributeFilter: ['style'] });
   observer.observe(viewport, { attributes: true, attributeFilter: ['style'] });
-  const fit = () => { const svg = content.querySelector('.cap-svg'); if (svg) fitViewport(svg); };
+  const fit = () => { const svg = content.querySelector('.cap-svg'); if (svg) fitViewport(svg); placeZoomBar(content); };
   new ResizeObserver(() => { apply(); fit(); }).observe(container);
   new ResizeObserver(fit).observe(content);
   window.addEventListener('resize', () => { apply(); fit(); });
   requestAnimationFrame(() => { apply(); fit(); });
+}
+
+/**
+ * Handy hochkant: Die Zoom-Leiste der App sitzt unten rechts in der Bühnenfläche.
+ * Die Höhe der Ansicht ändert sich (Tutorial-Karte unten), deshalb wird die Lage
+ * am unteren Rand der Bühnenfläche (.cap-viewport) ausgerichtet statt am
+ * unteren Rand von #stage. Werte: METRICS.mobilePortrait.
+ */
+function placeZoomBar(content) {
+  const stage = content.closest('#stage');
+  const bar = stage && stage.querySelector(':scope > .zoom-bar');
+  const vp = content.querySelector('.cap-viewport');
+  if (!bar || !vp) return;
+  const cfg = METRICS.mobilePortrait;
+  const portrait = window.innerWidth <= cfg.maxWidth && window.innerHeight > window.innerWidth;
+  if (!portrait || !bar.offsetHeight) { bar.style.top = ''; bar.style.bottom = ''; return; }
+  const stageRect = stage.getBoundingClientRect();
+  const vpRect = vp.getBoundingClientRect();
+  const top = vpRect.bottom - stageRect.top - bar.offsetHeight - cfg.zoomBarGap;
+  bar.style.bottom = 'auto';
+  bar.style.top = Math.round(top) + 'px';
 }
 
 /**

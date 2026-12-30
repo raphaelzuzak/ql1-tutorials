@@ -13,8 +13,10 @@ export const ZOOM_RESERVE = {
   containerClass: 'astera-zoom-reserve',
   /** Freiraum unten (Bildschirmpixel): Höhe der Zoom-Leiste plus ihr Abstand zum Rand und etwas Luft. */
   desktopPx: 64,
-  /** Dasselbe auf niedrigen Bildschirmen (Handy quer), wo die Leiste näher am Rand sitzt. */
-  shortPx: 58
+  /** Dasselbe auf niedrigen Bildschirmen (Handy quer): dort sitzt die Zoom-Leiste
+   * (durch eine Regel für Capture) unten links und etwas höher, über der
+   * Gesamtansicht der Leuchten bzw. der Vorschau der App. */
+  shortPx: 90
 };
 
 /** Lädt css/astera-zoom.css einmalig und markiert den Gerätebereich. */

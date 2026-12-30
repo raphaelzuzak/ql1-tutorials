@@ -155,8 +155,17 @@
   .cap-side { flex-basis: 50%; }
 }
 
-/* Platz für die Zoom-Leiste unten rechts, damit sie keine Listeneinträge verdeckt. */
-@media (max-width: 768px) { .cap-panel__body { padding-bottom: 200px; } }
+/*
+ * Handy hochkant: Die Zoom-Leiste der App sitzt in der freien rechten Seite der
+ * Werkzeugleiste statt unten rechts über Liste und Statusleiste. Die Panels
+ * behalten ihre Grösse. Werte: config.js METRICS.mobilePortrait.
+ */
+@media (max-width: 768px) and (orientation: portrait) {
+  .cap-toolbar { padding-right: var(--cap-mobile-portrait-toolbar-reserve-right); gap: var(--cap-mobile-portrait-toolbar-gap); }
+  .cap-toolbar .cap-group { display: contents; }
+  .cap-toolbar .cap-btn { min-width: var(--cap-mobile-portrait-button-min-width); padding: 0 var(--cap-mobile-portrait-button-pad-x); }
+  #stage:has(#capture-container) .zoom-bar { bottom: auto; top: var(--cap-mobile-portrait-zoom-bar-top); }
+}
 
 
 /*

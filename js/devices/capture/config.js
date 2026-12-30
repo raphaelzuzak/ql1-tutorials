@@ -48,6 +48,18 @@ export const METRICS = {
   iconSize: 18,
   viewportRadius: 8,
   compactMaxWidth: 900,
+  /**
+   * Handy hochkant (bis 768 px Fensterbreite): Die Zoom-Leiste der App liegt
+   * normalerweise unten rechts und verdeckt Listeneinträge und Statusleiste.
+   * Sie wird in die freie rechte Seite der Werkzeugleiste verschoben; die
+   * Werkzeugleiste hält dort Platz frei, ihre Knöpfe stehen links davon in
+   * zwei Reihen. Panels und Statusleiste behalten ihre Grösse.
+   */
+  mobilePortrait: {
+    toolbarReserveRight: 620, toolbarGap: 4, buttonMinWidth: 64, buttonPadX: 4,
+    /** Abstand der Zoom-Leiste vom oberen Rand der Ansicht (Bildschirm-Pixel). */
+    zoomBarTop: 28
+  },
   narrowMaxWidth: 620,
   /**
    * Tablet hoch (769–1100 px Fensterbreite, Chat rechts): Die Fläche wird auf

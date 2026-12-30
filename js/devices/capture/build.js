@@ -181,6 +181,9 @@ export function buildCapture(content) {
 
   const root = el('div', 'cap-root');
   applyVariables(root);
+  // Die Zoom-Leiste liegt ausserhalb des Moduls (in #stage); ihre Position kommt trotzdem aus config.js.
+  const stageEl = container?.closest('#stage');
+  if (stageEl) applyVariables(stageEl);
   root.innerHTML = '<div class="cap-slot" data-slot="menu"></div><div class="cap-slot" data-slot="toolbar"></div>' +
     '<div class="cap-main"><div class="cap-slot cap-slot--view" data-slot="viewport"></div>' +
     '<aside class="cap-side"><div class="cap-slot" data-slot="tabs"></div><div class="cap-slot cap-slot--panel" data-slot="panel"></div></aside></div>' +

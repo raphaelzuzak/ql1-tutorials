@@ -73,6 +73,19 @@ export const METRICS = {
     libraryItemHeight: 104, libraryIcon: 66, sliderLabelWidth: 210, sliderValueWidth: 110, sliderHeight: 68,
     numberHeight: 68, swatch: 66, rowHeight: 68, patchFont: 26, statusHeight: 52, statusFont: 24,
     stageFraction: 40, sideFraction: 60
+  },
+  /**
+   * Handy quer (z. B. 844 × 390): Die Fläche ist ~1330 Einheiten breit und wird
+   * auf ~550 px verkleinert (Faktor ~0.41). Desktop-Grössen ergäben ~5 px Schrift.
+   * Deshalb grössere Schrift und Bedienelemente, Seitenpanel breiter.
+   */
+  phoneLandscape: {
+    fontSize: 30, menuHeight: 56, menuItemHeight: 48, menuFont: 28, logoFont: 32,
+    toolbarMinHeight: 70, buttonHeight: 60, buttonMinWidth: 60, buttonFont: 28, buttonPadX: 12, buttonRadius: 10, iconSize: 34, toolbarGap: 6,
+    panelWidth: 520, tabsHeight: 70, tabFont: 30, panelPad: 12, panelGap: 10, chipFont: 26, hintFont: 24, titleFont: 26,
+    libraryItemHeight: 84, libraryPadX: 12, libraryGap: 12, librarySmallFont: 22, libraryIcon: 56,
+    sliderLabelWidth: 190, sliderValueWidth: 90, sliderHeight: 60, sliderGap: 10, numberHeight: 56,
+    swatch: 60, rowHeight: 56, checkSize: 36, patchFont: 26, statusHeight: 48, statusFont: 24
   }
 };
 

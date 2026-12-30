@@ -200,3 +200,37 @@
   .cap-status { height: var(--cap-tablet-portrait-status-height); font-size: var(--cap-tablet-portrait-status-font); }
   .cap-menu__project, .cap-dmx { display: none; }
 }
+
+/*
+ * Handy quer (niedrige, breite Fenster bis 950 px Breite): Schrift und
+ * Bedienelemente vergrössert, Seitenpanel breiter.
+ * Werte: config.js METRICS.phoneLandscape.
+ */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 950px) {
+  .cap-root { font-size: var(--cap-phone-landscape-font-size); }
+  .cap-menu { height: var(--cap-phone-landscape-menu-height); }
+  .cap-menu__item { min-height: var(--cap-phone-landscape-menu-item-height); font-size: var(--cap-phone-landscape-menu-font); }
+  .cap-logo { font-size: var(--cap-phone-landscape-logo-font); }
+  .cap-toolbar { min-height: var(--cap-phone-landscape-toolbar-min-height); gap: var(--cap-phone-landscape-toolbar-gap); }
+  .cap-btn { min-height: var(--cap-phone-landscape-button-height); min-width: var(--cap-phone-landscape-button-min-width); font-size: var(--cap-phone-landscape-button-font); padding: 0 var(--cap-phone-landscape-button-pad-x); border-radius: var(--cap-phone-landscape-button-radius); }
+  .cap-ico { font-size: var(--cap-phone-landscape-icon-size); }
+  .cap-side { width: var(--cap-phone-landscape-panel-width); }
+  .cap-tabs { height: var(--cap-phone-landscape-tabs-height); }
+  .cap-tab { font-size: var(--cap-phone-landscape-tab-font); }
+  .cap-panel__body { padding: var(--cap-phone-landscape-panel-pad); gap: var(--cap-phone-landscape-panel-gap); }
+  .cap-chip { font-size: var(--cap-phone-landscape-chip-font); }
+  .cap-hint { font-size: var(--cap-phone-landscape-hint-font); }
+  .cap-h { font-size: var(--cap-phone-landscape-title-font); }
+  .cap-lib-item { min-height: var(--cap-phone-landscape-library-item-height); padding: 6px var(--cap-phone-landscape-library-pad-x); gap: var(--cap-phone-landscape-library-gap); }
+  .cap-lib-item small { font-size: var(--cap-phone-landscape-library-small-font); }
+  .cap-lib-icon { width: var(--cap-phone-landscape-library-icon); height: var(--cap-phone-landscape-library-icon); }
+  .cap-slider { grid-template-columns: var(--cap-phone-landscape-slider-label-width) 1fr var(--cap-phone-landscape-slider-value-width); min-height: var(--cap-phone-landscape-slider-height); gap: var(--cap-phone-landscape-slider-gap); }
+  .cap-slider input[type=range] { height: var(--cap-phone-landscape-slider-height); }
+  .cap-slider input[type=number] { min-height: var(--cap-phone-landscape-number-height); font-size: var(--cap-phone-landscape-font-size); }
+  .cap-swatch { width: var(--cap-phone-landscape-swatch); height: var(--cap-phone-landscape-swatch); }
+  .cap-row { min-height: var(--cap-phone-landscape-row-height); }
+  .cap-row input { width: var(--cap-phone-landscape-check-size); height: var(--cap-phone-landscape-check-size); }
+  .cap-patch table { font-size: var(--cap-phone-landscape-patch-font); }
+  .cap-status { height: var(--cap-phone-landscape-status-height); font-size: var(--cap-phone-landscape-status-font); }
+  .cap-menu__project, .cap-dmx { display: none; }
+}

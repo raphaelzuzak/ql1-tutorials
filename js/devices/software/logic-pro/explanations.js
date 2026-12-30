@@ -31,6 +31,13 @@ const table = (prefix, who) => {
 export const EXPLANATIONS = {
   'lp-menubar': { title: 'Menüleiste', text: 'Menüs von Logic Pro (File, Edit, Track, Mix …) – hier nur schematisch dargestellt.' },
   'lp-menu-*': { title: 'Menü', text: 'Menü von Logic Pro – in dieser Nachbildung ohne Untermenüs.' },
+  'lp-menu-track': { title: 'Menü Track', text: 'Öffnet das Track-Menü: neue Spur über den Dialog „Neue Spur“ oder direkt eine neue Audio- bzw. Software-Instrument-Spur.' },
+  'lp-menu-mix': { title: 'Menü Mix', text: 'Öffnet das Mix-Menü, z. B. um den Mixer ein- oder auszublenden (Taste X).' },
+  'lp-menu-track-new': { title: 'Neue Spur …', text: 'Öffnet den Dialog „Neue Spur“: Spurtyp wählen, Eingang setzen, Erstellen.', tip: 'Tastenkürzel: Option-Cmd-N. Gleich wie „+“ über den Spurköpfen.' },
+  'lp-menu-track-new-audio': { title: 'Neue Audiospur', text: 'Legt sofort eine neue Audiospur mit Input 1 an, ohne Dialog.', tip: 'Tastenkürzel: Option-Cmd-A.' },
+  'lp-menu-track-new-instrument': { title: 'Neue Software-Instrument-Spur', text: 'Legt sofort eine neue Software-Instrument-Spur an, ohne Dialog.', tip: 'Tastenkürzel: Option-Cmd-S.' },
+  'lp-menu-mix-mixer': { title: 'Mixer ein-/ausblenden', text: 'Zeigt oder versteckt den Mixer unter dem Spurbereich.', tip: 'Tastenkürzel: X.' },
+  'lp-dropdown-*': { title: 'Menü', text: 'Aufgeklapptes Menü der Menüleiste (schematisch).' },
   'lp-library': { title: 'Library', text: 'Bibliothek mit Patches (Kanaleinstellungen und Sounds) für die gewählte Spur. Ein Patch antippen zeigt ihn am Spurkopf.' },
   'lp-library-group': { title: 'Library-Kategorie', text: 'Gruppe von Patches, z. B. Vocal oder Piano.' },
   'lp-library-patch': { title: 'Patch', text: 'Gespeicherte Kanaleinstellung mit Plugins und Sound. Antippen zeigt den Patch an der gewählten Spur (schematisch).' },

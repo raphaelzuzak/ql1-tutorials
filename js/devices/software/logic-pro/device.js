@@ -50,6 +50,8 @@ function applyStep(store, raw) {
   if (p.arm) actions.setTrackFlag(p.arm[0], 'rec', p.arm[1]);
   if (p.stop) actions.stop();
   if ('mixer' in p) actions.setMixer(Boolean(p.mixer));
+  // menu: 'track' | 'mix' öffnet das Menü, null schließt es; ohne Angabe wird ein offenes Menü geschlossen
+  actions.setMenu(p.menu ?? null);
 }
 
 function createActionHandler(store, screens, dialog) {
@@ -60,14 +62,18 @@ function createActionHandler(store, screens, dialog) {
     return /^\d+$/.test(ref) ? Number(ref) : ref;
   };
   return (action, node) => {
+    if (action !== 'menu-open' && store.get().ui.menu) actions.setMenu(null);
     switch (action) {
+      case 'menu-open': actions.setMenu(store.get().ui.menu === node.dataset.menu ? null : node.dataset.menu); break;
+      case 'menu-new-audio': actions.addTrack('audio', INPUTS[0]); actions.setMenu(null); break;
+      case 'menu-new-instrument': actions.addTrack('instrument', INPUTS[0]); actions.setMenu(null); break;
       case 'ui-library': actions.toggleUi('library'); break;
       case 'ui-browser': actions.toggleUi('browser'); break;
       case 'track-input': actions.toggleTrackFlag(node.dataset.track, 'inputMonitor'); break;
       case 'lib-patch': actions.setPatch(node.dataset.patch); break;
       case 'ui-none': break;
       case 'ui-inspector': actions.toggleUi('inspector'); break;
-      case 'ui-mixer': actions.setMixer(!store.get().ui.mixer); break;
+      case 'ui-mixer': actions.setMixer(!store.get().ui.mixer); actions.setMenu(null); break;
       case 'tr-play': store.get().ui.playing ? actions.stop() : actions.play(); break;
       case 'tr-stop': actions.stop(); break;
       case 'tr-record': actions.play({ record: true }); break;
@@ -75,7 +81,7 @@ function createActionHandler(store, screens, dialog) {
       case 'tr-forward': actions.forward(); break;
       case 'tr-cycle': actions.toggleUi('cycle'); break;
       case 'tr-metronome': actions.toggleUi('metronome'); break;
-      case 'track-new': screens.user.show('new-track', { type: dialog.type, inputIndex: dialog.input }); break;
+      case 'track-new': actions.setMenu(null); screens.user.show('new-track', { type: dialog.type, inputIndex: dialog.input }); break;
       case 'track-select': actions.select(node.dataset.track); break;
       case 'track-mute': actions.toggleTrackFlag(node.dataset.track, 'mute'); break;
       case 'track-solo': actions.toggleTrackFlag(node.dataset.track, 'solo'); break;

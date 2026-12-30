@@ -6,7 +6,8 @@
  * ändert (nicht bei jedem Transport-Tick). Klicks laufen über data-action,
  * Ziehen (Fader, Pan, Send-Pegel) über data-drag – beides zentral hier.
  */
-import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, PLUGIN_WINDOW, MENU_BAR, LIBRARY, BROWSER } from './config.js';
+import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, PLUGIN_WINDOW, MENU_BAR, MENU_DROPDOWNS, LIBRARY, BROWSER } from './config.js';
+import { ensureLogicStyles } from './style.js';
 import { pluginLabel, formatDb } from './state.js';
 import { applyCssVars, escapeHtml } from '../shared/components.js';
 
@@ -30,11 +31,21 @@ const panAngle = (pan) => (pan / LEVELS.panMax) * 135;
  */
 export function buildLogicApp(content, store) {
   content.innerHTML = '';
+  ensureLogicStyles();
   const root = h('div', 'sw-app lp-app');
   applyCssVars(root, CSS_VARS);
   const menubar = h('div', 'lp-menubar', { 'data-control': 'lp-menubar' });
-  MENU_BAR.forEach((name, i) => menubar.append(h('span', i === 0 ? 'lp-menubar__item is-app' : 'lp-menubar__item', { 'data-control': `lp-menu-${name.toLowerCase().replace(/\s+/g, '-')}` }, name)));
+  const menuKey = (name) => name.toLowerCase().replace(/\s+/g, '-');
+  MENU_BAR.forEach((name, i) => {
+    const key = menuKey(name);
+    const control = `lp-menu-${key}`;
+    if (MENU_DROPDOWNS[key]) menubar.append(h('button', 'sw-btn lp-menubar__item is-menu', { type: 'button', 'data-control': control, 'data-action': 'menu-open', 'data-menu': key, 'aria-haspopup': 'menu' }, name));
+    else menubar.append(h('span', i === 0 ? 'lp-menubar__item is-app' : 'lp-menubar__item', { 'data-control': control }, name));
+  });
   root.append(menubar);
+  const dropdown = h('div', 'lp-dropdown', { role: 'menu', 'data-control': 'lp-dropdown' });
+  dropdown.hidden = true;
+  root.append(dropdown);
   root.append(h('div', 'lp-titlebar', { 'data-control': 'lp-titlebar' }, 'Demo-Projekt – Spuren'));
 
   // --- Control Bar ------------------------------------------------------------
@@ -184,7 +195,7 @@ export function buildLogicApp(content, store) {
       <div class="lp-strip__name">${escapeHtml(o.name)}</div>`;
   }
 
-  let keys = { inspector: '', tracks: '', mixer: '', library: '', browser: '' };
+  let keys = { inspector: '', tracks: '', mixer: '', library: '', browser: '', dropdown: '' };
 
   function renderLibrary(state) {
     const t = store.track(state.selected);
@@ -252,6 +263,20 @@ export function buildLogicApp(content, store) {
     mixer.innerHTML = `<div class="lp-mixer__strips">${strips.join('')}</div>`;
   }
 
+  function renderDropdown(state) {
+    const key = state.ui.menu;
+    menubar.querySelectorAll('.lp-menubar__item.is-menu').forEach((b) => b.classList.toggle('is-open', b.dataset.menu === key));
+    const dkey = JSON.stringify([key]);
+    if (dkey === keys.dropdown) return;
+    keys.dropdown = dkey;
+    dropdown.hidden = !key;
+    if (!key) { dropdown.innerHTML = ''; return; }
+    const button = menubar.querySelector(`[data-menu="${key}"]`);
+    dropdown.style.left = `${button ? button.offsetLeft : 0}px`;
+    dropdown.dataset.control = `lp-dropdown-${key}`;
+    dropdown.innerHTML = MENU_DROPDOWNS[key].map((item) => `<button type="button" class="sw-btn lp-dropdown__item" role="menuitem" data-control="lp-menu-${key}-${item.key}" data-action="${item.action}"><span>${escapeHtml(item.label)}</span>${item.shortcut ? `<span class="lp-dropdown__key">${escapeHtml(item.shortcut)}</span>` : ''}</button>`).join('');
+  }
+
   function render() {
     const state = store.get();
     const bar = Math.floor(state.ui.position) + 1;
@@ -265,6 +290,7 @@ export function buildLogicApp(content, store) {
     root.querySelector('[data-control="lp-btn-mixer"]').classList.toggle('is-on', state.ui.mixer);
     root.querySelector('[data-control="lp-btn-inspector"]').classList.toggle('is-on', state.ui.inspector);
     cycle.hidden = !state.ui.cycle;
+    renderDropdown(state);
     renderLibrary(state);
     renderBrowser(state);
     root.querySelector('[data-control="lp-btn-library"]').classList.toggle('is-on', state.ui.library);

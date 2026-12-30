@@ -156,6 +156,28 @@ export const BROWSER = {
   loops: ['Drum Loop 120', 'Percussion 120', 'Guitar Riff Am', 'Piano Chords', 'Bass Groove'],
 };
 
+/**
+ * Aufklappbare Menüs der Menüleiste (schematisch, Text ohne Original-Icons).
+ * key = Menüname klein; action = data-action des Eintrags (siehe device.js).
+ * // ANNAHME: Auswahl und Reihenfolge der Einträge vereinfacht nach dem Logic-Pro-Menü.
+ */
+export const MENU_DROPDOWNS = {
+  track: [
+    { key: 'new', label: 'Neue Spur …', shortcut: '⌥⌘N', action: 'track-new' },
+    { key: 'new-audio', label: 'Neue Audiospur', shortcut: '⌥⌘A', action: 'menu-new-audio' },
+    { key: 'new-instrument', label: 'Neue Software-Instrument-Spur', shortcut: '⌥⌘S', action: 'menu-new-instrument' }
+  ],
+  mix: [
+    { key: 'mixer', label: 'Mixer ein-/ausblenden', shortcut: 'X', action: 'ui-mixer' },
+  ]
+};
+export const MENU_DROPDOWN_LAYOUT = {
+  width: 300,
+  itemHeight: 30,
+  /** Abstand unter der Menüleiste (Design-px). */
+  offsetY: 1
+};
+
 export const CSS_VARS = {
   'lp-width': DESIGN.width,
   'lp-height': DESIGN.height,
@@ -196,5 +218,8 @@ export const CSS_VARS = {
   'lp-nt-x': NEW_TRACK_DIALOG.rect.x,
   'lp-nt-y': NEW_TRACK_DIALOG.rect.y,
   'lp-nt-w': NEW_TRACK_DIALOG.rect.width,
-  'lp-nt-h': NEW_TRACK_DIALOG.rect.height
+  'lp-nt-h': NEW_TRACK_DIALOG.rect.height,
+  'lp-dd-w': MENU_DROPDOWN_LAYOUT.width,
+  'lp-dd-item-h': MENU_DROPDOWN_LAYOUT.itemHeight,
+  'lp-dd-y': LAYOUT.menuBarHeight + MENU_DROPDOWN_LAYOUT.offsetY
 };

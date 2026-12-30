@@ -22,7 +22,7 @@ export function createLogicState() {
     tracks: defaultTracks(),
     auxes: [],
     selected: DEFAULT_SELECTED,
-    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false },
+    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false, menu: null },
     stereoOut: { id: "out", volume: 0, fx: [] },
     pluginKnobs: {}
   };
@@ -103,6 +103,8 @@ export function createLogicState() {
       emit();
     },
     setMixer(on) { if (state.ui.mixer !== on) { state.ui.mixer = on; emit(); } },
+    /** Menüleiste: Menü key öffnen/schließen, null = alle zu. */
+    setMenu(key) { if (state.ui.menu !== key) { state.ui.menu = key; emit(); } },
     toggleUi(flag) { state.ui[flag] = !state.ui[flag]; emit(); },
     /** Library-Patch antippen: zeigt den Namen an der gewählten Spur (schematisch). */
     setPatch(name) { const t = track(state.selected); if (t && t.patch !== name) { t.patch = name; emit(); } },
@@ -140,7 +142,7 @@ export function createLogicState() {
       state.selected = DEFAULT_SELECTED;
       state.stereoOut = { id: "out", volume: 0, fx: [] };
       state.pluginKnobs = {};
-      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false });
+      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false, menu: null });
       emit();
     }
   };

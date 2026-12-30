@@ -166,8 +166,10 @@
   border: 2px solid #4c566a;
   background: radial-gradient(circle at 35% 30%, #4b5260 0%, #232832 70%);
   position: relative;
-  cursor: pointer;
+  cursor: ns-resize;
+  touch-action: none;
   padding: 0;
+  transform: rotate(var(--m32-angle, 0deg));
   color: transparent;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.14);
 }
@@ -651,7 +653,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: ns-resize;
+  touch-action: none;
 }
 
 .m32-fader__slot {

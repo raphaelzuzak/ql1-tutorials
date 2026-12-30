@@ -1,7 +1,17 @@
 /**
- * midas/m32/state.js – Demo-Zustand der Midas-M32-Konsole.
+ * midas/m32/state.js – Demo-Zustand der Midas-M32-Konsole inkl. Fader- und Reglerwerte.
  */
-import { DEMO_CHANNELS, DEMO_SCENES, ROUTING_DEFAULTS } from './config.js';
+import {
+  DEMO_CHANNELS, DEMO_BUSES, DEMO_SCENES, ROUTING_DEFAULTS,
+  EQ_BANDS, FADER_CFG, KNOB_RANGES, MONITOR_DEFAULTS
+} from './config.js';
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const snap = (v, step) => (step ? Math.round(v / step) * step : v);
+
+function cloneEqBands() {
+  return Object.fromEntries(EQ_BANDS.map((b) => [b.id, { ...b }]));
+}
 
 export function createM32State() {
   const listeners = new Set();
@@ -14,18 +24,28 @@ export function createM32State() {
     sendsOnFader: false,
     mainMuted: false,
     mainSolo: false,
-    mainFader: 75,
+    mainFader: FADER_CFG.zeroPos,
+    phonesLevel: MONITOR_DEFAULTS.phones,
+    monLevel: MONITOR_DEFAULTS.monitor,
+    screenEncoders: [...MONITOR_DEFAULTS.screenEncoders],
     currentSceneIndex: 1,
     scenes: DEMO_SCENES.map((s) => ({ ...s })),
     routing: { ...ROUTING_DEFAULTS },
     muteGroups: [false, false, false, false, false, false],
+    buses: Object.fromEntries(
+      Object.entries(DEMO_BUSES).map(([layer, list]) => [
+        layer,
+        list.map((b) => ({ ...b, solo: false, mute: false }))
+      ])
+    ),
     channels: DEMO_CHANNELS.map((ch) => ({
       ...ch,
       solo: false,
       mute: false,
       phase: false,
       gateOn: false,
-      compOn: ch.id === 1 || ch.id === 11
+      compOn: ch.id === 1 || ch.id === 11,
+      eqBands: cloneEqBands()
     }))
   };
 
@@ -41,74 +61,115 @@ export function createM32State() {
         notify();
       }
     },
-    toggleSolo(id) {
+    toggleSolo(id) { const ch = getChannel(id); ch.solo = !ch.solo; notify(); },
+    toggleMute(id) { const ch = getChannel(id); ch.mute = !ch.mute; notify(); },
+    togglePhantom() { const ch = getChannel(); ch.phantom = !ch.phantom; notify(); },
+    togglePhase() { const ch = getChannel(); ch.phase = !ch.phase; notify(); },
+    toggleLowCut() { const ch = getChannel(); ch.lowCut = !ch.lowCut; notify(); },
+    toggleGate() { const ch = getChannel(); ch.gateOn = !ch.gateOn; notify(); },
+    toggleComp() { const ch = getChannel(); ch.compOn = !ch.compOn; notify(); },
+    toggleEq() { const ch = getChannel(); ch.eqOn = !ch.eqOn; notify(); },
+    setEqBand(bandId) { state.activeEqBand = bandId; notify(); },
+    setScreenTab(tabId) { state.screenTab = tabId; notify(); },
+    setInputLayer(layerId) { state.inputLayer = layerId; notify(); },
+    setBusLayer(layerId) { state.busLayer = layerId; notify(); },
+    toggleSendsOnFader() { state.sendsOnFader = !state.sendsOnFader; notify(); },
+    toggleMainMute() { state.mainMuted = !state.mainMuted; notify(); },
+    toggleMainSolo() { state.mainSolo = !state.mainSolo; notify(); },
+
+    setChannelFader(id, pos) {
       const ch = getChannel(id);
-      ch.solo = !ch.solo;
+      ch.fader = Math.round(clamp(pos, FADER_CFG.min, FADER_CFG.max));
       notify();
     },
-    toggleMute(id) {
-      const ch = getChannel(id);
-      ch.mute = !ch.mute;
+    setBusFader(layerId, index, pos) {
+      const item = state.buses[layerId]?.[index];
+      if (!item) return;
+      item.fader = Math.round(clamp(pos, FADER_CFG.min, FADER_CFG.max));
       notify();
     },
-    togglePhantom() {
-      const ch = getChannel();
-      ch.phantom = !ch.phantom;
+    toggleBusMute(layerId, index) {
+      const item = state.buses[layerId]?.[index];
+      if (!item) return;
+      item.mute = !item.mute;
       notify();
     },
-    togglePhase() {
-      const ch = getChannel();
-      ch.phase = !ch.phase;
+    toggleBusSolo(layerId, index) {
+      const item = state.buses[layerId]?.[index];
+      if (!item) return;
+      item.solo = !item.solo;
       notify();
     },
-    toggleLowCut() {
-      const ch = getChannel();
-      ch.lowCut = !ch.lowCut;
+    setMainFader(pos) {
+      state.mainFader = Math.round(clamp(pos, FADER_CFG.min, FADER_CFG.max));
       notify();
     },
-    toggleGate() {
-      const ch = getChannel();
-      ch.gateOn = !ch.gateOn;
+
+    setGain(val) {
+      const r = KNOB_RANGES.gain;
+      getChannel().gain = snap(clamp(val, r.min, r.max), r.step);
       notify();
     },
-    toggleComp() {
-      const ch = getChannel();
-      ch.compOn = !ch.compOn;
+    setLowCutFreq(val) {
+      const r = KNOB_RANGES.lowCutFreq;
+      getChannel().lowCutFreq = snap(clamp(val, r.min, r.max), r.step);
       notify();
     },
-    toggleEq() {
-      const ch = getChannel();
-      ch.eqOn = !ch.eqOn;
+    setGateThresh(val) {
+      const r = KNOB_RANGES.gateThresh;
+      getChannel().gateThresh = snap(clamp(val, r.min, r.max), r.step);
       notify();
     },
-    setEqBand(bandId) {
-      state.activeEqBand = bandId;
+    setCompThresh(val) {
+      const r = KNOB_RANGES.compThresh;
+      getChannel().compThresh = snap(clamp(val, r.min, r.max), r.step);
       notify();
     },
-    setScreenTab(tabId) {
-      state.screenTab = tabId;
+    setEqGain(val) {
+      const r = KNOB_RANGES.eqGain;
+      const band = getChannel().eqBands[state.activeEqBand];
+      if (!band) return;
+      band.gain = snap(clamp(val, r.min, r.max), r.step);
       notify();
     },
-    setInputLayer(layerId) {
-      state.inputLayer = layerId;
+    setEqFreq(val) {
+      const r = KNOB_RANGES.eqFreq;
+      const band = getChannel().eqBands[state.activeEqBand];
+      if (!band) return;
+      band.freq = Math.round(clamp(val, r.min, r.max));
       notify();
     },
-    setBusLayer(layerId) {
-      state.busLayer = layerId;
+    setEqQ(val) {
+      const r = KNOB_RANGES.eqQ;
+      const band = getChannel().eqBands[state.activeEqBand];
+      if (!band) return;
+      band.q = Number(snap(clamp(val, r.min, r.max), r.step).toFixed(1));
       notify();
     },
-    toggleSendsOnFader() {
-      state.sendsOnFader = !state.sendsOnFader;
+    setBusSend(busNum, val) {
+      const r = KNOB_RANGES.busSend;
+      const key = busNum === 2 ? 'bus2' : 'bus1';
+      getChannel()[key] = Math.round(clamp(val, r.min, r.max));
       notify();
     },
-    toggleMainMute() {
-      state.mainMuted = !state.mainMuted;
+    setPhonesLevel(val) {
+      const r = KNOB_RANGES.monLevel;
+      state.phonesLevel = Math.round(clamp(val, r.min, r.max));
       notify();
     },
-    toggleMainSolo() {
-      state.mainSolo = !state.mainSolo;
+    setMonLevel(val) {
+      const r = KNOB_RANGES.monLevel;
+      state.monLevel = Math.round(clamp(val, r.min, r.max));
       notify();
     },
+    setScreenEncoder(idx, val) {
+      const r = KNOB_RANGES.screenEnc;
+      if (idx >= 0 && idx < state.screenEncoders.length) {
+        state.screenEncoders[idx] = Math.round(clamp(val, r.min, r.max));
+        notify();
+      }
+    },
+
     stepScene(delta) {
       const next = Math.max(0, Math.min(state.scenes.length - 1, state.currentSceneIndex + delta));
       state.currentSceneIndex = next;

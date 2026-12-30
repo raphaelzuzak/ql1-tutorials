@@ -30,7 +30,7 @@ export const EXPLANATIONS = {
   },
   'm32-ch-*-fader': {
     title: 'Motorfader · Kanal {1}',
-    text: '100-mm-Motorfader für den Mischpegel von Kanal {1}. Beim Layer- oder Szenenwechsel fährt er automatisch mit.',
+    text: '100-mm-Motorfader für den Mischpegel von Kanal {1}. Zum Ändern nach oben oder unten ziehen.',
     tip: 'Die 0-dB-Markierung ist der optimale Arbeitsbereich für feine Lautstärkekorrekturen.'
   },
 
@@ -38,11 +38,13 @@ export const EXPLANATIONS = {
   'm32-bus-*-sel': { title: 'SELECT · Gruppe/Bus {1}', text: 'Wählt Bus/DCA {1} zur Bearbeitung im Display und Channel Strip aus.' },
   'm32-bus-*-solo': { title: 'SOLO · Gruppe/Bus {1}', text: 'Hört Bus oder DCA {1} über Kopfhörer vor.' },
   'm32-bus-*-mute': { title: 'MUTE · Gruppe/Bus {1}', text: 'Schaltet Gruppe/Bus {1} stumm.' },
-  'm32-bus-*-fader': { title: 'Fader · Gruppe/Bus {1}', text: 'Regelt den Summenpegel von DCA/Bus {1} (je nach gewählter Gruppen-Ebene).' },
+  'm32-bus-*-meter': { title: 'Pegelanzeige · Gruppe/Bus {1}', text: 'Zeigt den Summenpegel von Gruppe/Bus {1} an.' },
+  'm32-bus-*-fader': { title: 'Fader · Gruppe/Bus {1}', text: 'Regelt den Summenpegel von DCA/Bus {1} (nach oben/unten ziehen).' },
   'm32-main-sel': { title: 'SELECT · MAIN LR', text: 'Wählt den Stereo-Masterbus (Main LR) für EQ, Kompressor und Routing aus.' },
   'm32-main-solo': { title: 'SOLO · MAIN LR', text: 'Schaltet die Stereo-Summe auf den Kopfhörer.' },
   'm32-main-mute': { title: 'MUTE · MAIN LR', text: 'Schaltet die gesamte PA-Summe stumm – mit Bedacht verwenden.' },
-  'm32-main-fader': { title: 'MAIN LR Masterfader', text: 'Hauptlautstärke der Stereo-Summe (Main Left/Right) zur PA.' },
+  'm32-main-meter': { title: 'Pegelanzeige · MAIN LR', text: 'Zeigt den Summenpegel der Stereo-PA (Main L/R) an.' },
+  'm32-main-fader': { title: 'MAIN LR Masterfader', text: 'Hauptlautstärke der Stereo-Summe (Main Left/Right) zur PA. Nach oben/unten ziehen.' },
 
   // Layer-Tasten
   'm32-layer-*': { title: 'Input-Layer', text: 'Wechselt die 16 linken Fader zwischen CH 1–16, CH 17–32, Aux/USB und Bus-Mastern.' },
@@ -52,7 +54,7 @@ export const EXPLANATIONS = {
   'm32-sc-preamp-view': { title: 'VIEW · CONFIG / PREAMP', text: 'Öffnet die Preamp- und Konfigurationsansicht des gewählten Kanals im 7"-Display.' },
   'm32-sc-gain': {
     title: 'GAIN (Midas Pro Preamp)',
-    text: 'Stellt die analoge Vorverstärkung des gewählten Kanals ein.',
+    text: 'Stellt die analoge Vorverstärkung des gewählten Kanals ein (zum Ändern nach oben/unten ziehen).',
     tip: 'Bei maximaler Quellenlautstärke so einstellen, dass der Pegel um -18 dBFS liegt und CLIP aus bleibt.'
   },
   'm32-sc-48v': {
@@ -66,14 +68,14 @@ export const EXPLANATIONS = {
     text: 'Schaltet das Trittschall- und Bassfilter ein, um tiefe Störgeräusche sauber abzuschneiden.',
     tip: 'Für Sprache und Gesang fast immer aktivieren (ca. 80–100 Hz).'
   },
-  'm32-sc-lowcut-freq': { title: 'LOW CUT FREQ', text: 'Bestimmt die Grenzfrequenz des Hochpassfilters (20–400 Hz).' },
+  'm32-sc-lowcut-freq': { title: 'LOW CUT FREQ', text: 'Bestimmt die Grenzfrequenz des Hochpassfilters (20–400 Hz, nach oben/unten ziehen).' },
 
   // Gate & Dynamics
   'm32-sc-gate-on': { title: 'GATE Ein/Aus', text: 'Schließt den Kanal unterhalb des Schwellwerts – blendet Übersprechen in Spielpausen aus.' },
-  'm32-sc-gate-thresh': { title: 'GATE THRESHOLD', text: 'Legt fest, ab welchem Pegel das Noise Gate öffnet.' },
+  'm32-sc-gate-thresh': { title: 'GATE THRESHOLD', text: 'Legt fest, ab welchem Pegel das Noise Gate öffnet (nach oben/unten ziehen).' },
   'm32-sc-gate-view': { title: 'VIEW · GATE', text: 'Zeigt alle Gate-Parameter (Range, Attack, Hold, Release) im Display.' },
   'm32-sc-comp-on': { title: 'COMP Ein/Aus', text: 'Aktiviert den Kompressor für gleichmäßigere Dynamik (z. B. bei Gesang oder Bass).' },
-  'm32-sc-comp-thresh': { title: 'COMP THRESHOLD', text: 'Pegelschwelle, ab der der Kompressor laute Spitzen herunterregelt.' },
+  'm32-sc-comp-thresh': { title: 'COMP THRESHOLD', text: 'Pegelschwelle, ab der der Kompressor laute Spitzen herunterregelt (nach oben/unten ziehen).' },
   'm32-sc-comp-view': { title: 'VIEW · DYNAMICS', text: 'Öffnet Kompressor-Kennlinie, Ratio, Attack, Release und Make-up-Gain im Display.' },
 
   // Equalizer
@@ -84,12 +86,18 @@ export const EXPLANATIONS = {
   'm32-sc-eq-lomid': { title: 'EQ-Band LO MID', text: 'Wählt die tiefen Mitten (typisch 200–500 Hz zum Entmulmen).' },
   'm32-sc-eq-himid': { title: 'EQ-Band HI MID', text: 'Wählt die oberen Mitten (typisch 2–5 kHz für Präsenz und Sprachverständlichkeit).' },
   'm32-sc-eq-high': { title: 'EQ-Band HIGH', text: 'Wählt das Höhen-Band (Glanz und Luftigkeit).' },
-  'm32-sc-eq-gain': { title: 'EQ GAIN', text: 'Hebt das gewählte Frequenzband an oder senkt es ab (±15 dB).' },
-  'm32-sc-eq-freq': { title: 'EQ FREQ', text: 'Verschiebt die Zielfrequenz des aktiven EQ-Bands.' },
+  'm32-sc-eq-gain': { title: 'EQ GAIN', text: 'Hebt das gewählte Frequenzband an oder senkt es ab (±15 dB, nach oben/unten ziehen).' },
+  'm32-sc-eq-freq': { title: 'EQ FREQ', text: 'Verschiebt die Zielfrequenz des aktiven EQ-Bands (20 Hz–20 kHz, nach oben/unten ziehen).' },
   'm32-sc-eq-q': { title: 'EQ Q (Bandbreite)', text: 'Steuert, wie schmal oder breit das Filter greift – hoher Q-Wert = sehr schmal.' },
+  'm32-screen-eq-curve': { title: '4-Band-EQ-Kurve', text: 'Zeigt die aktuelle Filterkurve des gewählten Kanals inkl. Low Cut live im 7"-Display.' },
 
   // Bus Sends & Main
   'm32-sc-sends-view': { title: 'VIEW · BUS SENDS', text: 'Öffnet alle 16 Bus-Sends des gewählten Kanals im Display.' },
+  'm32-sc-bus-*': {
+    title: 'BUS {1} Send-Regler',
+    text: 'Regelt, wie viel Signal des gewählten Kanals auf MixBus {1} (z. B. Bühnenmonitor oder Hall) geschickt wird.',
+    tip: 'Nach oben/unten ziehen oder SENDS ON FADER drücken, um direkt mit den Fadern zu mischen.'
+  },
   'm32-btn-sof': {
     title: 'SENDS ON FADER',
     text: 'Legt die Monitor- oder Effekt-Sends direkt auf die Motorfader – super schnell für Monitormixe.',
@@ -118,8 +126,8 @@ export const EXPLANATIONS = {
   'm32-scenes-next': { title: 'SCENE NEXT', text: 'Wählt die nächste Szene in der Liste vor.' },
   'm32-scenes-go': { title: 'SCENE GO', text: 'Ruft die vorgewählte Szene sofort ab – Motorfader und Parameter springen auf die gespeicherten Werte.' },
   'm32-scenes-undo': { title: 'SCENE UNDO', text: 'Macht den letzten Szenenabruf rückgängig.' },
-  'm32-mon-phones': { title: 'PHONES Pegel', text: 'Lautstärkeregler für die Kopfhörerbuchsen des Pults.' },
-  'm32-mon-level': { title: 'MONITOR Pegel', text: 'Lautstärke der Control-Room-/Nahfeld-Monitore.' },
+  'm32-mon-phones': { title: 'PHONES Pegel', text: 'Lautstärkeregler für die Kopfhörerbuchsen des Pults (nach oben/unten ziehen).' },
+  'm32-mon-level': { title: 'MONITOR Pegel', text: 'Lautstärke der Control-Room-/Nahfeld-Monitore (nach oben/unten ziehen).' },
   'm32-talk-a': { title: 'TALK A', text: 'Aktiviert das Talkback-Mikrofon (z. B. auf die Bühnenmonitore).' },
   'm32-muteg-*': { title: 'Mute-Gruppe {1}', text: 'Schaltet alle der Mute-Gruppe {1} zugewiesenen Kanäle gleichzeitig stumm (z. B. alle Gesangsmikros in der Pause).' }
 };

@@ -27,6 +27,6 @@ export default {
     { device: 'ql1', text: 'Tippe auf WORD CLOCK/SLOT SETUP.', target: 'xd-setup-word-clock', advance: 'click', screen: 'xd-setup' },
     { device: 'ql1', text: 'Wähle unter MASTER CLOCK SELECT {clockLabel}. Das QL1 nutzt dann seine interne Clock und gibt sie über Dante an die Rio weiter.', target: 'xd-wc-source', advance: 'click', screen: 'xd-word-clock' },
     { device: 'ql1', text: 'Status LOCKED: Das QL1 läuft synchron.', target: 'xd-wc-status', advance: 'next', screen: 'xd-word-clock', screenParams: { selected: 'int48' } },
-    ...segment('dante-controller', danteClock, { from: 4, replace: { 4: { text: 'Zurück im Dante Controller: „Clock Status“ unten rechts bleibt grün, das QL1 steht als Leader. Fertig.' } } })
+    ...segment('dante-controller', danteClock, { from: 4, replace: { 4: { text: 'Zurück im Dante Controller: „Clock Status“ unten links bleibt grün, das QL1 steht als Leader. Fertig.' } } })
   ]
 };

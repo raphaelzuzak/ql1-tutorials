@@ -198,7 +198,7 @@
 .dr-deliver-mini__clip { min-width: 0; background: var(--clip); border-radius: 2px; padding: 0 5px; font-size: calc(var(--dr-font-small) * 0.9); color: #eee; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dr-deliver-range { flex: none; display: flex; align-items: center; gap: var(--dr-pad); padding: 6px var(--dr-pad); font-size: var(--dr-font-small); color: var(--dr-muted); background: #1c1c1c; border-top: 1px solid var(--dr-line); }
 .dr-queue { flex: none; width: var(--dr-queue-w); display: flex; flex-direction: column; background: var(--dr-panel); border: 1px solid var(--dr-line); }
-.dr-queue__list { flex: 1; min-height: 0; overflow: auto; padding: var(--dr-pad); display: flex; flex-direction: column; gap: var(--dr-pad); }
+.dr-queue__list { flex: 0 1 auto; min-height: 0; overflow: auto; padding: var(--dr-pad); display: flex; flex-direction: column; gap: var(--dr-pad); }
 .dr-queue__empty { color: var(--dr-muted); font-size: var(--dr-font-small); }
 .dr-job { padding: var(--dr-pad); background: #2c2c2c; border: 1px solid #3a3a3a; border-radius: var(--dr-radius); display: flex; flex-direction: column; gap: 3px; }
 .dr-job__title { display: flex; gap: var(--dr-pad); }
@@ -226,5 +226,5 @@
    breiten Bildschirmen (Handy quer, kleine Fenster) überdeckt sie den
    Seitenumschalter: Die Oberfläche hält unten Platz dafür frei. */
 @media (max-height: 650px) and (min-aspect-ratio: 4 / 3) {
-  #davinci-resolve-container .dr-app { padding-bottom: var(--dr-zoombar-reserve); }
+  body[data-layout="wide"] #davinci-resolve-container .dr-app { padding-bottom: var(--dr-zoombar-reserve); }
 }

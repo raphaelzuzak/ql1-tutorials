@@ -341,6 +341,8 @@ function installFill(content, container) {
   new ResizeObserver(() => { apply(); fit(); }).observe(container);
   new ResizeObserver(fit).observe(content);
   window.addEventListener('resize', () => { apply(); fit(); });
+  // Gerätewechsel blendet #capture-container per hidden aus bzw. ein: Zoom-Leiste nachführen.
+  if (container.id === 'capture-container') new MutationObserver(fit).observe(container, { attributes: true, attributeFilter: ['hidden'] });
   requestAnimationFrame(() => { apply(); fit(); });
 }
 
@@ -357,12 +359,20 @@ function placeZoomBar(content) {
   if (!bar || !vp) return;
   const cfg = METRICS.mobilePortrait;
   const portrait = window.innerWidth <= cfg.maxWidth && window.innerHeight > window.innerWidth;
-  if (!portrait || !bar.offsetHeight) { bar.style.top = ''; bar.style.bottom = ''; return; }
+  // Alle Gerätemodule bleiben im #stage und werden nur per hidden ausgeblendet. Ist Capture
+  // nicht aktiv, darf die Zoom-Leiste der anderen Geräte keinen Capture-Inline-Stil behalten.
+  const container = content.closest('#capture-container');
+  const active = !!container && !container.hidden;
+  if (!active || !portrait || !bar.offsetHeight || !vp.getBoundingClientRect().height) {
+    if (bar.dataset.capZoomPlaced) { bar.style.top = ''; bar.style.bottom = ''; delete bar.dataset.capZoomPlaced; }
+    return;
+  }
   const stageRect = stage.getBoundingClientRect();
   const vpRect = vp.getBoundingClientRect();
   const top = vpRect.bottom - stageRect.top - bar.offsetHeight - cfg.zoomBarGap;
   bar.style.bottom = 'auto';
   bar.style.top = Math.round(top) + 'px';
+  bar.dataset.capZoomPlaced = 'yes';
 }
 
 /**

@@ -2,7 +2,7 @@
  * logic-pro/state.js – Demo-Projekt (Spuren, Aux-Kanäle, Plugins, Sends,
  * Transport) und Oberflächenzustand (Mixer an/aus, gewählte Spur).
  */
-import { PLUGIN_WINDOW, DEMO_TRACKS, DEFAULT_SELECTED, NEW_TRACK_COLOR, LEVELS, TRANSPORT, PLUGIN_MENU } from './config.js';
+import { AUTOMATION, PLUGIN_WINDOW, DEMO_TRACKS, DEFAULT_SELECTED, NEW_TRACK_COLOR, LEVELS, TRANSPORT, PLUGIN_MENU } from './config.js';
 
 const PLUGIN_LABELS = Object.fromEntries(PLUGIN_MENU.categories.flatMap((cat) => cat.plugins.map((p) => [p.key, p.label])));
 export const pluginLabel = (key) => PLUGIN_LABELS[key] ?? key;
@@ -12,6 +12,7 @@ function defaultTracks() {
   return DEMO_TRACKS.map((track, index) => ({
     id: index + 1, name: track.name, type: track.type, input: track.input, output: 'Stereo Out', color: track.color,
     regions: track.regions.map(([start, length]) => ({ start, length })),
+    automation: { parameter: AUTOMATION.defaultParameter, points: [] },
     fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false, inputMonitor: false
   }));
 }
@@ -22,7 +23,7 @@ export function createLogicState() {
     tracks: defaultTracks(),
     auxes: [],
     selected: DEFAULT_SELECTED,
-    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false, menu: null },
+    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false, menu: null, automation: false },
     stereoOut: { id: "out", volume: 0, fx: [] },
     pluginKnobs: {}
   };
@@ -50,7 +51,7 @@ export function createLogicState() {
     addTrack(type, input) {
       const id = Math.max(...state.tracks.map((t) => t.id)) + 1;
       const label = type === 'audio' ? 'Audio' : type === 'drummer' ? 'Drummer' : type === 'midi' ? 'MIDI' : 'Inst';
-      state.tracks.push({ id, name: `${label} ${id}`, type, input: type === 'audio' ? input : '–', output: 'Stereo Out', color: NEW_TRACK_COLOR, regions: [], fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false, inputMonitor: false });
+      state.tracks.push({ id, name: `${label} ${id}`, type, input: type === 'audio' ? input : '–', output: 'Stereo Out', color: NEW_TRACK_COLOR, regions: [], automation: { parameter: AUTOMATION.defaultParameter, points: [] }, fx: [], sends: [], volume: 0, pan: 0, mute: false, solo: false, rec: false, inputMonitor: false });
       state.selected = id;
       emit();
       return id;
@@ -102,6 +103,19 @@ export function createLogicState() {
       state.pluginKnobs[key] = list;
       emit();
     },
+    setInput(id, input) { const t = track(id); if (t && t.input !== input) { t.input = input; emit(); } },
+    setAutomation(on) { if (state.ui.automation !== on) { state.ui.automation = on; emit(); } },
+    setAutomationParameter(id, parameter) { const t = track(id); if (t && t.automation.parameter !== parameter) { t.automation.parameter = parameter; emit(); } },
+    /** Automationspunkt setzen; ein Punkt an derselben Stelle (Takt) wird ersetzt. */
+    addAutomationPoint(id, bar, value) {
+      const t = track(id);
+      if (!t) return;
+      const points = t.automation.points.filter((p) => Math.abs(p.bar - bar) > 0.01);
+      points.push({ bar, value });
+      points.sort((a, b) => a.bar - b.bar);
+      t.automation.points = points;
+      emit();
+    },
     setMixer(on) { if (state.ui.mixer !== on) { state.ui.mixer = on; emit(); } },
     /** Menüleiste: Menü key öffnen/schließen, null = alle zu. */
     setMenu(key) { if (state.ui.menu !== key) { state.ui.menu = key; emit(); } },
@@ -142,7 +156,7 @@ export function createLogicState() {
       state.selected = DEFAULT_SELECTED;
       state.stereoOut = { id: "out", volume: 0, fx: [] };
       state.pluginKnobs = {};
-      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false, menu: null });
+      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false, menu: null, automation: false });
       emit();
     }
   };

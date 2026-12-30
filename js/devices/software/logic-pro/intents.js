@@ -34,13 +34,33 @@ export const INTENTS = [
     tutorial: 'lp-bus'
   },
   {
+    id: 'lp-record',
+    keywords: [
+      { words: ['aufnahme', 'aufnehmen', 'record', 'einspielen', 'mitschnitt'], weight: 3 },
+      { words: ['starten', 'start', 'beginnen', 'scharf', 'record enable', 'eingang', 'input'], weight: 1 }
+    ],
+    reply: 'Aufnahme starten: Spur wählen, R im Spurkopf aktivieren, Eingang im Inspector prüfen, dann den roten Aufnahmeknopf drücken und mit Stopp beenden. Ich zeige es dir.',
+    tutorial: 'lp-record'
+  },
+  {
+    id: 'lp-automation',
+    keywords: [
+      { words: ['automation', 'automatisieren', 'automationspunkt', 'automationspunkte', 'lautstaerkeverlauf', 'fade'], weight: 3 },
+      { words: ['volume', 'lautstaerke', 'punkte', 'zeichnen', 'anzeigen'], weight: 1 }
+    ],
+    reply: 'Automation: Mit „Automation (A)“ einblenden, im Spurkopf den Parameter Volume wählen und auf der Spur Punkte setzen. Ich zeige es dir.',
+    tutorial: 'lp-automation'
+  },
+  {
     id: 'lp-help',
     keywords: [{ words: ['hilfe', 'help', 'was kannst du', 'tutorials', 'liste', 'uebersicht'], weight: 2 }],
     reply: 'In Logic Pro zeige ich dir aktuell:',
     suggestions: [
       { tutorial: 'lp-create-track', label: 'Neue Spur anlegen' },
+      { tutorial: 'lp-record', label: 'Aufnahme starten' },
       { tutorial: 'lp-insert-plugin', label: 'Plugin einfügen' },
-      { tutorial: 'lp-bus', label: 'Bus-Routing mit Hall' }
+      { tutorial: 'lp-bus', label: 'Bus-Routing mit Hall' },
+      { tutorial: 'lp-automation', label: 'Automation' }
     ]
   }
 ];
@@ -58,7 +78,9 @@ export const EXAMPLES = [
   'Wie lege ich eine Spur an?',
   'Plugin einfügen',
   'Kompressor einfügen',
-  'Hall auf einen Bus legen'
+  'Hall auf einen Bus legen',
+  'Wie starte ich eine Aufnahme?',
+  'Automation anzeigen'
 ];
 
 /** Plugin-Wunsch aus der Frage: Kompressor/Limiter/Gate statt Channel EQ. */

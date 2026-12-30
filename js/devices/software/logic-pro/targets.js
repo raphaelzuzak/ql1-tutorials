@@ -33,5 +33,16 @@ export const TARGETS = {
   'lp-aux-output': t('lp-aux-output', 'Output des Aux 1'),
   'lp-cs-output': t('lp-cs-output', 'Output der Spur Vocals'),
   'lp-btn-mixer': t('lp-btn-mixer', 'Mixer (X)'),
-  'lp-mixer-aux': t('lp-mixer-strip-aux1', 'Aux 1 im Mixer')
+  'lp-mixer-aux': t('lp-mixer-strip-aux1', 'Aux 1 im Mixer'),
+  'lp-track-rec': t('lp-track-{track}-rec', 'R (Record Enable) der Spur'),
+  'lp-cs-input': t('lp-cs-input', 'Input-Slot der Spur'),
+  'lp-input-2': t('lp-input-2', 'Input 2'),
+  'lp-track-input': t('lp-track-{track}-input', 'I (Input Monitoring) der Spur'),
+  'lp-btn-automation': t('lp-btn-automation', 'Automation (A)'),
+  'lp-track-auto-param': t('lp-track-{track}-auto-param', 'Automationsparameter im Spurkopf'),
+  'lp-auto-param-volume': t('lp-auto-param-volume', 'Volume'),
+  'lp-auto-lane': t('lp-auto-lane-{track}', 'Automationsspur'),
+  'lp-auto-spot-1': t('lp-auto-spot-{track}-1', 'Stelle für Punkt 1 (Takt 3)'),
+  'lp-auto-spot-2': t('lp-auto-spot-{track}-2', 'Stelle für Punkt 2 (Takt 7)'),
+  'lp-auto-spot-3': t('lp-auto-spot-{track}-3', 'Stelle für Punkt 3 (Takt 11)')
 };

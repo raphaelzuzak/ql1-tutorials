@@ -3,7 +3,7 @@
  * Plugin-Fenster und Send-Menü. Klicks über data-action (device.js).
  * Positionen als CSS-Variablen aus config.js.
  */
-import { TRACK_TYPES, INPUTS, PLUGIN_MENU, PLUGIN_WINDOW, SEND_MENU } from './config.js';
+import { TRACK_TYPES, INPUTS, INPUT_MENU, AUTOMATION, PLUGIN_MENU, PLUGIN_WINDOW, SEND_MENU } from './config.js';
 import { pluginLabel } from './state.js';
 import { escapeHtml } from '../shared/components.js';
 
@@ -54,6 +54,26 @@ export function createLogicScreens(store, dialog) {
           <div class="lp-pwin__title"><span>${escapeHtml(strip?.name ?? '')} · ${escapeHtml(pluginLabel(params.plugin))}</span><button type="button" class="sw-btn lp-pwin__close" data-control="lp-plugin-close" data-action="layer-close" aria-label="Plugin-Fenster schließen">×</button></div>
           <div class="lp-pwin__body">${controls.map((name, i) => { const v = store.actions.pluginKnob(params.strip ?? 'track', params.plugin, i); return `<div class="lp-pwin__ctl"><span class="lp-knob lp-knob--big" data-control="lp-plugin-knob-${i + 1}" data-drag="plugin" data-strip="${escapeHtml(params.strip ?? 'track')}" data-plugin="${escapeHtml(params.plugin)}" data-index="${i}" data-value="${v}" role="slider" aria-label="${escapeHtml(name)}" aria-valuenow="${v}" style="--angle:${(v / 100 - 0.5) * 270}deg"></span><small>${escapeHtml(name)}</small><output class="lp-pwin__val">${v} %</output></div>`; }).join('')}</div>
           <p class="lp-pwin__note">Schematische Darstellung – Regler nach oben/unten ziehen.</p>
+        </div>`;
+      }
+    },
+    'input-menu': {
+      title: 'Eingangs-Menü',
+      render: (params) => {
+        const t = store.track(params.track ?? store.get().selected);
+        const item = (label, index) => `<button type="button" class="sw-btn lp-menu__item ${t?.input === label ? 'is-active' : ''}" role="menuitem" data-control="lp-input-${index}" data-action="input-pick" data-track="${t?.id ?? ''}" data-input="${escapeHtml(label)}">${escapeHtml(label)}</button>`;
+        return `<div class="lp-menu lp-menu--inputs" role="menu" data-control="lp-input-menu">
+          ${item(INPUT_MENU.none, 'none')}
+          ${INPUTS.map((name, i) => item(name, i + 1)).join('')}
+        </div>`;
+      }
+    },
+    'auto-menu': {
+      title: 'Automationsparameter',
+      render: (params) => {
+        const t = store.track(params.track ?? store.get().selected);
+        return `<div class="lp-menu lp-menu--auto" role="menu" data-control="lp-auto-menu" style="top:calc(var(--lp-menu-h) + var(--lp-title-h) + var(--lp-cbar-h) + var(--lp-ttool-h) + var(--lp-ruler-h) + ${Math.max(0, store.get().tracks.findIndex((x) => x.id === t?.id))} * var(--lp-track-h))">
+          ${AUTOMATION.parameters.map((p) => `<button type="button" class="sw-btn lp-menu__item ${t?.automation.parameter === p.key ? 'is-active' : ''}" role="menuitem" data-control="lp-auto-param-${p.key}" data-action="auto-param-pick" data-track="${t?.id ?? ''}" data-param="${p.key}">${escapeHtml(p.label)}</button>`).join('')}
         </div>`;
       }
     },

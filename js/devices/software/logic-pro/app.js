@@ -6,7 +6,7 @@
  * ändert (nicht bei jedem Transport-Tick). Klicks laufen über data-action,
  * Ziehen (Fader, Pan, Send-Pegel) über data-drag – beides zentral hier.
  */
-import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, PLUGIN_WINDOW, MENU_BAR, MENU_DROPDOWNS, LIBRARY, BROWSER } from './config.js';
+import { CSS_VARS, TRANSPORT, LEVELS, SLOTS, TYPE_SHORT, FADER_SCALE, TYPE_ICON, PLUGIN_WINDOW, MENU_BAR, MENU_DROPDOWNS, AUTOMATION, LIBRARY, BROWSER } from './config.js';
 import { ensureLogicStyles } from './style.js';
 import { pluginLabel, formatDb } from './state.js';
 import { applyCssVars, escapeHtml } from '../shared/components.js';
@@ -83,7 +83,7 @@ export function buildLogicApp(content, store) {
   const inspector = h('aside', 'lp-inspector', { 'data-control': 'lp-inspector' });
   const work = h('div', 'lp-work');
   const ttool = h('div', 'lp-ttool');
-  ttool.append(btn('lp-addtrack', 'lp-track-new', 'track-new', '+', { 'aria-label': 'Neue Spur', title: 'Neue Spur (Option-Cmd-N)' }), h('span', 'lp-ttool__label', {}, 'Spuren'));
+  ttool.append(btn('lp-addtrack', 'lp-track-new', 'track-new', '+', { 'aria-label': 'Neue Spur', title: 'Neue Spur (Option-Cmd-N)' }), h('span', 'lp-ttool__label', {}, 'Spuren'), btn('lp-autobtn', 'lp-btn-automation', 'ui-automation', 'Automation (A)', { title: 'Automation ein-/ausblenden (A)' }));
   const tracksArea = h('div', 'lp-tracks', { 'data-control': 'lp-tracks-area' });
   const heads = h('div', 'lp-heads');
   const lanesWrap = h('div', 'lp-lanes-wrap');
@@ -182,7 +182,7 @@ export function buildLogicApp(content, store) {
     const pos = faderPos(s.volume);
     return `
       ${o.compact ? '' : `<button type="button" class="sw-btn lp-slot lp-slot--setting" data-control="${prefix}-setting" data-action="ui-none">Setting</button><div class="lp-eq-thumb" data-control="${prefix}-eq"><span></span></div>`}
-      ${o.input ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-input" data-action="ui-none">${escapeHtml(o.input)}</button>` : '<div class="lp-slot lp-slot--empty"></div>'}
+      ${o.input ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-input" data-action="${prefix === 'lp-cs' ? 'input-slot' : 'ui-none'}">${escapeHtml(o.input)}</button>` : '<div class="lp-slot lp-slot--empty"></div>'}
       <div class="lp-sec-label">Audio FX</div>${fx.join('')}
       ${sends}
       ${o.output ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-output" data-action="ui-none">${escapeHtml(o.output)}</button>` : ''}
@@ -236,17 +236,29 @@ export function buildLogicApp(content, store) {
   }
 
   function renderTracks(state) {
-    const key = JSON.stringify([state.tracks, state.selected]);
+    const key = JSON.stringify([state.tracks, state.selected, state.ui.automation]);
     if (key === keys.tracks) return;
     keys.tracks = key;
     heads.innerHTML = state.tracks.map((t) => `<div class="lp-head ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-track-${t.id}" data-action="track-select" data-track="${t.id}" role="button" tabindex="0">
       <span class="lp-head__color" style="background:${attr(t.color)}"></span><span class="lp-head__num">${t.id}</span><span class="lp-head__icon" style="--track:${attr(t.color)}" aria-hidden="true">${TYPE_ICON[t.type] ?? ''}</span>
-      <span class="lp-head__name">${escapeHtml(t.name)}<small>${TYPE_SHORT[t.type]}${t.patch ? ` · ${escapeHtml(t.patch)}` : ''}</small></span>
+      <span class="lp-head__name">${escapeHtml(t.name)}<small>${TYPE_SHORT[t.type]}${t.patch ? ` · ${escapeHtml(t.patch)}` : ''}</small></span>${state.ui.automation ? `<button type="button" class="sw-btn lp-auto-param" data-control="lp-track-${t.id}-auto-param" data-action="auto-param" data-track="${t.id}" title="Automationsparameter">${escapeHtml(AUTOMATION.parameters.find((p) => p.key === t.automation.parameter)?.label ?? '')} ▾</button>` : ''}
       <button type="button" class="sw-btn lp-m ${t.mute ? 'is-on' : ''}" data-control="lp-track-${t.id}-mute" data-action="track-mute" data-track="${t.id}">M</button>
       <button type="button" class="sw-btn lp-s ${t.solo ? 'is-on' : ''}" data-control="lp-track-${t.id}-solo" data-action="track-solo" data-track="${t.id}">S</button>
       ${t.type === 'audio' ? `<button type="button" class="sw-btn lp-r ${t.rec ? 'is-on' : ''}" data-control="lp-track-${t.id}-rec" data-action="track-rec" data-track="${t.id}">R</button><button type="button" class="sw-btn lp-i ${t.inputMonitor ? 'is-on' : ''}" data-control="lp-track-${t.id}-input" data-action="track-input" data-track="${t.id}" aria-label="Input Monitoring">I</button>` : '<span class="lp-r-gap"></span><span class="lp-r-gap"></span>'}
     </div>`).join('');
-    lanes.innerHTML = state.tracks.map((t) => `<div class="lp-lane ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-lane-${t.id}">${t.regions.map((r, i) => `<div class="lp-region ${r.recorded ? 'is-recorded' : ''}" data-control="lp-region-${t.id}-${i + 1}" style="left:calc(${r.start - 1} * var(--lp-bar-w));width:calc(${r.length} * var(--lp-bar-w));--region:${attr(t.color)}"><span>${escapeHtml(t.name)}</span><i class="lp-region__wave" aria-hidden="true"></i></div>`).join('')}</div>`).join('');
+    lanes.innerHTML = state.tracks.map((t) => `<div class="lp-lane ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-lane-${t.id}">${t.regions.map((r, i) => `<div class="lp-region ${r.recorded ? 'is-recorded' : ''}" data-control="lp-region-${t.id}-${i + 1}" style="left:calc(${r.start - 1} * var(--lp-bar-w));width:calc(${r.length} * var(--lp-bar-w));--region:${attr(t.color)}"><span>${escapeHtml(t.name)}</span><i class="lp-region__wave" aria-hidden="true"></i></div>`).join('')}${state.ui.automation ? automationHtml(t) : ''}</div>`).join('');
+  }
+
+
+  /** Automationslinie mit Punkten über der Spur (schematisch). */
+  function automationHtml(t) {
+    const pts = t.automation.points;
+    const y = (v) => (1 - v) * 100;
+    const line = pts.length
+      ? [[0, pts[0].value], ...pts.map((p) => [p.bar - 1, p.value]), [TRANSPORT.bars, pts[pts.length - 1].value]]
+      : [[0, AUTOMATION.baseValue], [TRANSPORT.bars, AUTOMATION.baseValue]];
+    const poly = line.map(([bar, v]) => `${(bar / TRANSPORT.bars) * 100},${y(v)}`).join(' ');
+    return `<div class="lp-auto" data-control="lp-auto-lane-${t.id}" data-action="auto-lane" data-track="${t.id}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${poly}"></polyline></svg>${pts.map((p, i) => `<span class="lp-auto__point" data-control="lp-auto-point-${t.id}-${i + 1}" style="left:calc(${p.bar - 1} * var(--lp-bar-w));bottom:calc(${p.value} * (100% - var(--lp-auto-point)))"></span>`).join('')}${AUTOMATION.tutorialPoints.map(([bar, v], i) => `<span class="lp-auto__spot" data-control="lp-auto-spot-${t.id}-${i + 1}" data-action="auto-spot" data-track="${t.id}" data-bar="${bar}" data-value="${v}" style="left:calc(${bar - 1} * var(--lp-bar-w));bottom:calc(${v} * (100% - var(--lp-auto-point)))"></span>`).join('')}<span class="lp-auto__label">${escapeHtml(AUTOMATION.parameters.find((p) => p.key === t.automation.parameter)?.label ?? '')}</span></div>`;
   }
 
   function renderMixer(state) {
@@ -288,6 +300,7 @@ export function buildLogicApp(content, store) {
     root.querySelector('[data-control="lp-cycle"]').classList.toggle('is-on', state.ui.cycle);
     root.querySelector('[data-control="lp-metronome"]').classList.toggle('is-on', state.ui.metronome);
     root.querySelector('[data-control="lp-btn-mixer"]').classList.toggle('is-on', state.ui.mixer);
+    root.querySelector('[data-control="lp-btn-automation"]').classList.toggle('is-on', state.ui.automation);
     root.querySelector('[data-control="lp-btn-inspector"]').classList.toggle('is-on', state.ui.inspector);
     cycle.hidden = !state.ui.cycle;
     renderDropdown(state);

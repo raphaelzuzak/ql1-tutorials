@@ -15,7 +15,7 @@
  *   arm          [spurId, true|false]  Record Enable
  *   stop         true = Transport anhalten
  */
-import { DESIGN, INPUTS, DEMO_TRACKS } from './config.js';
+import { DESIGN, INPUTS, DEMO_TRACKS, TRANSPORT } from './config.js';
 import { createLogicState } from './state.js';
 import { buildLogicApp } from './app.js';
 import { createLogicScreens } from './screens.js';
@@ -52,6 +52,10 @@ function applyStep(store, raw) {
   if ('mixer' in p) actions.setMixer(Boolean(p.mixer));
   // menu: 'track' | 'mix' öffnet das Menü, null schließt es; ohne Angabe wird ein offenes Menü geschlossen
   actions.setMenu(p.menu ?? null);
+  if ('automation' in p) actions.setAutomation(Boolean(p.automation));
+  if (p.autoParam) actions.setAutomationParameter(p.autoParam[0], p.autoParam[1]);
+  if (p.autoPoint) actions.addAutomationPoint(...p.autoPoint);
+  if (p.input) actions.setInput(p.input[0], p.input[1]);
 }
 
 function createActionHandler(store, screens, dialog) {
@@ -104,6 +108,24 @@ function createActionHandler(store, screens, dialog) {
         const ref = stripRef(node);
         actions.insertPlugin(ref, node.dataset.slot, node.dataset.plugin);
         screens.user.show('plugin-window', { plugin: node.dataset.plugin, strip: ref });
+        break;
+      }
+      case 'input-slot': {
+        const t = store.track(node.dataset.strip);
+        if (t?.type === 'audio') screens.user.show('input-menu', { track: t.id });
+        break;
+      }
+      case 'input-pick': actions.setInput(node.dataset.track, node.dataset.input); hide(); break;
+      case 'ui-automation': actions.setAutomation(!store.get().ui.automation); actions.setMenu(null); break;
+      case 'auto-param': screens.user.show('auto-menu', { track: Number(node.dataset.track) }); break;
+      case 'auto-param-pick': actions.setAutomationParameter(node.dataset.track, node.dataset.param); hide(); break;
+      case 'auto-spot': actions.addAutomationPoint(node.dataset.track, Number(node.dataset.bar), Number(node.dataset.value)); break;
+      case 'auto-lane': {
+        const lane = node.getBoundingClientRect();
+        const x = (event.clientX - lane.left) / lane.width;
+        const y = (event.clientY - lane.top) / lane.height;
+        const bar = Math.round((x * TRANSPORT.bars + 1) * 4) / 4;
+        actions.addAutomationPoint(node.dataset.track, bar, Math.max(0, Math.min(1, 1 - y)));
         break;
       }
       case 'send-slot': screens.user.show('send-menu', { strip: node.dataset.strip, slot: node.dataset.slot }); break;

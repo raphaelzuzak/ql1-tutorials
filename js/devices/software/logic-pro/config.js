@@ -178,6 +178,29 @@ export const MENU_DROPDOWN_LAYOUT = {
   offsetY: 1
 };
 
+/** Eingangs-Menü im Inspector (Input-Slot der gewählten Spur). */
+export const INPUT_MENU = {
+  rect: { x: 24, y: 236, width: 170 },
+  itemHeight: 30,
+  /** Einträge; „Kein Input“ nur zur Auswahl, Tutorial nutzt INPUTS. */
+  none: 'Kein Input'
+};
+
+/**
+ * Automation (Taste A): Spur-Automation mit Parameter Volume.
+ * Punkte: [Takt-Position (1 = Anfang), Wert 0…1 von unten].
+ * // ANNAHME: Schematische Darstellung; Logic zeigt die Automation als Linie mit Punkten auf der Spur.
+ */
+export const AUTOMATION = {
+  parameters: [{ key: 'volume', label: 'Volume' }, { key: 'pan', label: 'Pan' }],
+  defaultParameter: 'volume',
+  /** Vorgegebene Punkte, die das Tutorial setzt (Klick auf die Automationsspur). */
+  tutorialPoints: [[3, 0.7], [7, 0.35], [11, 0.6]],
+  /** Startlinie (Wert 0…1), solange kein Punkt gesetzt ist: 0 dB liegt bei dieser Höhe. */
+  baseValue: 0.6,
+  pointSize: 12
+};
+
 export const CSS_VARS = {
   'lp-width': DESIGN.width,
   'lp-height': DESIGN.height,
@@ -221,5 +244,10 @@ export const CSS_VARS = {
   'lp-nt-h': NEW_TRACK_DIALOG.rect.height,
   'lp-dd-w': MENU_DROPDOWN_LAYOUT.width,
   'lp-dd-item-h': MENU_DROPDOWN_LAYOUT.itemHeight,
-  'lp-dd-y': LAYOUT.menuBarHeight + MENU_DROPDOWN_LAYOUT.offsetY
+  'lp-dd-y': LAYOUT.menuBarHeight + MENU_DROPDOWN_LAYOUT.offsetY,
+  'lp-imenu-x': INPUT_MENU.rect.x,
+  'lp-imenu-y': INPUT_MENU.rect.y,
+  'lp-imenu-w': INPUT_MENU.rect.width,
+  'lp-imenu-item-h': INPUT_MENU.itemHeight,
+  'lp-auto-point': AUTOMATION.pointSize
 };

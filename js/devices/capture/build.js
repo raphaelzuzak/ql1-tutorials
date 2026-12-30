@@ -267,6 +267,13 @@ export function buildCapture(content) {
 
   render();
   installFill(content, container);
+  // Das gemeinsame Tutorial scrollt beim Nachführen eines Ziels auch den Modulrahmen
+  // (#capture-container). Dadurch rutschte auf dem Handy die Menüleiste oben aus dem Bild.
+  // Der Rahmen selbst darf nie scrollen; nur das Seitenpanel scrollt.
+  if (container) {
+    const keepFrameStill = () => { if (container.scrollTop) container.scrollTop = 0; if (container.scrollLeft) container.scrollLeft = 0; };
+    container.addEventListener('scroll', keepFrameStill, { passive: true });
+  }
   installTutorialReveal(root, slot('panel'));
   return { store, screenWindows: createSceneWindows(store) };
 }

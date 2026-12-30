@@ -9,7 +9,7 @@ export default {
   'cap-menu-tools': { title: 'Werkzeuge', text: 'Auswahl- und Bearbeitungswerkzeuge für Objekte auf der Bühne.' },
   'cap-menu-window': { title: 'Fenster', text: 'Blendet die Fenster Bibliothek, Design und Live ein oder aus.' },
   'cap-menu-help': { title: 'Hilfe', text: 'Öffnet die Hilfe und Informationen zu Capture.' },
-  'cap-menu-dropdown': 'Einträge des geöffneten Menüs (in dieser Demo nur zur Ansicht).',
+  'cap-menu-dropdown': 'Einträge des geöffneten Menüs. Antippen führt den Befehl aus, zum Beispiel Speichern, Rückgängig, Ansicht wechseln oder einen Reiter öffnen.',
   'cap-toolbar': { title: 'Werkzeugleiste', text: 'Werkzeuge, Raster, Ansicht, Darstellung und Kamera auf einen Blick.' },
   'cap-tools': 'Werkzeuge: Auswählen, Verschieben, Drehen und Fokus.',
   'cap-tool-select': { title: 'Auswählen', text: 'Objekte auf der Bühne anklicken, um sie auszuwählen.' },

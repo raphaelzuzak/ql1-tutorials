@@ -2,7 +2,7 @@
  * capture/state.js – Zustand und Aktionen des Capture-Moduls.
  * Reine Datenhaltung mit subscribe/notify; die Darstellung macht build.js.
  */
-import { INITIAL, LIBRARY, STAGE, PLACEMENT, RANGES, COLOR_PRESETS, SNAPSHOTS } from './config.js';
+import { INITIAL, LIBRARY, STAGE, PLACEMENT, RANGES, COLOR_PRESETS, SNAPSHOTS, MENU_TEXT } from './config.js';
 
 export const LIBRARY_ITEMS = LIBRARY.flatMap((category) => category.items);
 export const itemById = (id) => LIBRARY_ITEMS.find((item) => item.id === id) ?? null;
@@ -14,6 +14,10 @@ const clamp = (value, range) => Math.min(range.max, Math.max(range.min, Number(v
 export function createCaptureState() {
   let state = clone(INITIAL);
   const listeners = new Set();
+  const undoStack = [];
+  const redoStack = [];
+  let savedProject = null;
+  const remember = () => { undoStack.push(clone(state)); if (undoStack.length > MENU_TEXT.historyLimit) undoStack.shift(); redoStack.length = 0; };
   const notify = () => listeners.forEach((fn) => fn(state));
   const selected = () => state.fixtures.find((f) => f.id === state.selectedId) ?? null;
 
@@ -28,7 +32,7 @@ export function createCaptureState() {
   const actions = {
     get: () => state,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    reset(patch = {}) { state = { ...clone(INITIAL), ...clone(patch) }; notify(); },
+    reset(patch = {}) { remember(); state = { ...clone(INITIAL), ...clone(patch) }; notify(); },
     set(patch) { state = { ...state, ...patch }; notify(); },
     selected,
 
@@ -64,6 +68,7 @@ export function createCaptureState() {
 
     /** Traverse oder Bühnenobjekt auf die Bühne setzen (x in Metern, auf dem Boden). */
     placeProp(xM) {
+      remember();
       const type = state.armedType;
       const item = itemById(type);
       if (!item || item.kind === 'fixture') return null;
@@ -79,6 +84,7 @@ export function createCaptureState() {
 
     /** Auf Traverse oder Bühne platzieren (x in Metern). */
     place(where, xM) {
+      remember();
       const type = state.armedType;
       const item = itemById(type);
       if (!item || item.kind !== 'fixture') return null;
@@ -127,6 +133,7 @@ export function createCaptureState() {
     },
     deleteSelected() {
       if (!state.selectedId) return;
+      remember();
       state.fixtures = state.fixtures.filter((f) => f.id !== state.selectedId);
       state.selectedId = state.fixtures[0]?.id ?? null;
       notify();
@@ -134,6 +141,7 @@ export function createCaptureState() {
 
     /** Snapshot aufrufen: setzt Farbe und Intensität aller Scheinwerfer sowie Haze, Umgebungslicht und Exposure. */
     applySnapshot(id) {
+      remember();
       const snap = SNAPSHOTS.find((x) => x.id === id);
       if (!snap) return;
       state.fixtures = state.fixtures.map((f, i) => ({ ...f, ...snap.fixture, color: snap.colors[i % snap.colors.length] }));
@@ -143,6 +151,46 @@ export function createCaptureState() {
       state.activeSnapshot = id;
       notify();
     },
+
+    duplicateSelected() {
+      const fixture = selected();
+      if (!fixture) return null;
+      remember();
+      let x = clamp(fixture.x + MENU_TEXT.duplicateOffsetM, RANGES.position);
+      if (state.snap) x = Math.round(x / state.snapStepM) * state.snapStepM;
+      const copy = { ...clone(fixture), id: 'n' + (state.placeCounter + 1) + '-' + fixture.type, x, address: nextAddress(fixture.type) };
+      state.placeCounter += 1;
+      state.fixtures = [...state.fixtures, copy];
+      state.selectedId = copy.id;
+      notify();
+      return copy;
+    },
+    undo() {
+      if (!undoStack.length) return false;
+      redoStack.push(clone(state));
+      state = undoStack.pop();
+      state.openMenu = null;
+      notify();
+      return true;
+    },
+    redo() {
+      if (!redoStack.length) return false;
+      undoStack.push(clone(state));
+      state = redoStack.pop();
+      state.openMenu = null;
+      notify();
+      return true;
+    },
+    saveProject() { savedProject = clone(state); },
+    openProject() {
+      if (!savedProject) return false;
+      remember();
+      state = { ...clone(savedProject), openMenu: null };
+      notify();
+      return true;
+    },
+    newProject() { actions.reset({ fixtures: [], props: [], selectedId: null, notice: MENU_TEXT.newProject }); },
+    setNotice(text) { state.notice = text; notify(); },
 
     setHaze(v) { state.haze = clamp(v, RANGES.haze); notify(); },
     setAmbient(v) { state.ambient = clamp(v, RANGES.ambient); notify(); },

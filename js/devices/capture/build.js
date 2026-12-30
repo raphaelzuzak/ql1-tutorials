@@ -12,7 +12,7 @@ import { el } from '../../dom.js';
 import { LAYOUT } from '../../config.js';
 import {
   DESIGN, FILL, METRICS, COLORS, MENUS, TOOLS, VIEW_MODES, CAMERAS, PANEL_TABS, MOBILE_STAGE_TAB,
-  COLOR_PRESETS, LIBRARY, LAYERS, STAGE, RANGES, TEXT, SNAPSHOTS, VIEW
+  COLOR_PRESETS, LIBRARY, LAYERS, STAGE, RANGES, TEXT, SNAPSHOTS, MENU_ENTRIES, MENU_TEXT, VIEW
 } from './config.js';
 import { createCaptureState, itemById, colorById } from './state.js';
 import { renderViewport, metersFromPointer, fitViewport } from './viewport.js';
@@ -64,21 +64,13 @@ function menuBar(s) {
     out += '<span class="cap-menu__wrap">' + button('cap-menu-' + m.id, m.label, 'data-menu="' + m.id + '"', 'cap-menu__item' + (s.openMenu === m.id ? ' is-active' : ''));
     if (s.openMenu === m.id) {
       const entries = MENU_ENTRIES[m.id] ?? [];
-      out += '<span class="cap-menu__drop" data-control="cap-menu-dropdown">' + entries.map((e) => '<span>' + e + '</span>').join('') + '</span>';
+      out += '<span class="cap-menu__drop" data-control="cap-menu-dropdown">' + entries.map((e) => '<button type="button" class="cap-menu__entry" data-menu-action="' + e.action + '">' + e.label + '</button>').join('') + '</span>';
     }
     out += '</span>';
   });
   out += '<span class="cap-menu__project">' + TEXT.projectName + '</span></div>';
   return out;
 }
-const MENU_ENTRIES = {
-  file: ['Neues Projekt', 'Öffnen …', 'Speichern', 'Exportieren …'],
-  edit: ['Rückgängig', 'Wiederholen', 'Duplizieren', 'Löschen'],
-  view: ['Live', 'Plan', 'Split', 'Wireframe'],
-  tools: ['Auswählen', 'Verschieben', 'Drehen', 'Fokus'],
-  window: ['Bibliothek', 'Design', 'Live'],
-  help: ['Capture-Hilfe', 'Über Capture']
-};
 
 function toolbar(s) {
   let out = '<div class="cap-toolbar" data-control="cap-toolbar"><div class="cap-group" data-control="cap-tools">';
@@ -167,7 +159,8 @@ function livePanel(s) {
 
 function statusBar(s) {
   const f = s.fixtures.find((x) => x.id === s.selectedId);
-  const info = f ? TEXT.unit + ' ' + (s.fixtures.indexOf(f) + 1) + ' · ' + esc(itemById(f.type)?.label ?? '') + ' · DMX ' + STAGE.universe + '.' + String(f.address).padStart(3, '0') + ' · X ' + f.x.toFixed(1) + ' m' : TEXT.noSelection;
+  let info = f ? TEXT.unit + ' ' + (s.fixtures.indexOf(f) + 1) + ' · ' + esc(itemById(f.type)?.label ?? '') + ' · DMX ' + STAGE.universe + '.' + String(f.address).padStart(3, '0') + ' · X ' + f.x.toFixed(1) + ' m' : TEXT.noSelection;
+  if (s.notice) info = s.notice;
   return '<div class="cap-status" data-control="cap-status"><span>' + s.fixtures.length + ' Scheinwerfer</span><span>' + info + '</span><span>' + (s.snap ? TEXT.snap + ' ' + s.snapStepM + ' m' : TEXT.snap + ' aus') + '</span></div>';
 }
 
@@ -198,7 +191,7 @@ export function buildCapture(content) {
     tabs: { sig: (s) => s.panelTab, html: (s) => sideTabs(s, false) },
     mobiletabs: { sig: (s) => s.mobileTab, html: (s) => sideTabs(s, true) },
     panel: { sig: (s) => JSON.stringify([s.panelTab, s.libraryCategory, s.armedType, s.fixtures, s.selectedId, s.layersVisible, s.haze, s.ambient, s.exposure, s.quality, s.activeSnapshot]), html: (s) => ({ library: libraryPanel, design: designPanel, live: livePanel }[s.panelTab] ?? libraryPanel)(s) },
-    status: { sig: (s) => JSON.stringify([s.fixtures, s.selectedId, s.snap]), html: statusBar }
+    status: { sig: (s) => JSON.stringify([s.fixtures, s.selectedId, s.snap, s.notice]), html: statusBar }
   };
   const sigs = {};
   function render(s = store.get()) {
@@ -217,12 +210,48 @@ export function buildCapture(content) {
   }
   store.subscribe(render);
 
+  // ----- Menüeinträge -----
+  const tab = (id) => { store.setPanelTab(id); store.setMobileTab(id); };
+  const menuActions = {
+    newProject: () => store.newProject(),
+    saveProject: () => { store.saveProject(); store.setNotice(MENU_TEXT.saved); },
+    openProject: () => { if (store.openProject()) store.setNotice(MENU_TEXT.opened); else store.setNotice(MENU_TEXT.nothingSaved); },
+    exportProject: () => {
+      const data = JSON.stringify(store.get(), null, 2);
+      const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = MENU_TEXT.exportFile;
+      document.body.append(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      store.setNotice(MENU_TEXT.exported + MENU_TEXT.exportFile);
+    },
+    undo: () => store.setNotice(store.undo() ? MENU_TEXT.undone : MENU_TEXT.nothingUndo),
+    redo: () => store.setNotice(store.redo() ? MENU_TEXT.redone : MENU_TEXT.nothingRedo),
+    duplicate: () => { if (!store.selected()) return store.setNotice(MENU_TEXT.noSelection); store.duplicateSelected(); store.setNotice(MENU_TEXT.duplicated); },
+    delete: () => { if (!store.selected()) return store.setNotice(MENU_TEXT.noSelection); store.deleteSelected(); store.setNotice(MENU_TEXT.deleted); },
+    viewLive: () => store.setViewMode('live'),
+    viewPlan: () => store.setViewMode('plan'),
+    viewSplit: () => store.setViewMode('split'),
+    wireframe: () => store.toggleWireframe(),
+    toolSelect: () => store.setTool('select'),
+    toolMove: () => store.setTool('move'),
+    toolRotate: () => store.setTool('rotate'),
+    toolFocus: () => store.setTool('focus'),
+    tabLibrary: () => tab('library'),
+    tabDesign: () => tab('design'),
+    tabLive: () => tab('live'),
+    // Gemeinsames Erklärsystem: derselbe Schalter wie „Erklärungen“ in der Kopfzeile.
+    help: () => { const toggle = document.querySelector('.explain-toggle'); if (toggle && !toggle.classList.contains('is-on')) toggle.click(); },
+    about: () => store.setNotice(MENU_TEXT.about)
+  };
+
   // ----- Bedienung (ein Listener für alles) -----
   root.addEventListener('click', (event) => {
     const t = event.target;
     const s = store.get();
     const hit = (sel) => t.closest?.(sel);
     let node;
+    if ((node = hit('[data-menu-action]'))) { store.closeMenu(); return menuActions[node.dataset.menuAction]?.(); }
     if ((node = hit('[data-menu]'))) return store.toggleMenu(node.dataset.menu);
     if ((node = hit('[data-tool]'))) return store.setTool(node.dataset.tool);
     if (hit('[data-snap]')) return store.toggleSnap();

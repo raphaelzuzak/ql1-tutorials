@@ -302,6 +302,7 @@ export const INITIAL = {
   quality: 'medium',
   layersVisible: { stage: true, truss: true, fixtures: true },
   openMenu: null,
+  notice: null,
   placeCounter: 0
 };
 
@@ -377,4 +378,64 @@ export const PROP_SHAPES = {
   'drum-riser': { w: 1.5, d: 1, h: 0.6 },
   'truss-straight': { w: 1.5, d: 0.15, h: 3, truss: true },
   'truss-corner': { w: 1.5, d: 0.15, h: 3, truss: true, corner: true }
+};
+
+/**
+ * Einträge der Menüs. action verweist auf eine Funktion in build.js (menuActions).
+ * Speichern/Öffnen gelten innerhalb der Sitzung (kein Dateizugriff).
+ */
+export const MENU_ENTRIES = {
+  file: [
+    { action: 'newProject', label: 'Neues Projekt' },
+    { action: 'openProject', label: 'Öffnen …' },
+    { action: 'saveProject', label: 'Speichern' },
+    { action: 'exportProject', label: 'Exportieren …' }
+  ],
+  edit: [
+    { action: 'undo', label: 'Rückgängig' },
+    { action: 'redo', label: 'Wiederholen' },
+    { action: 'duplicate', label: 'Duplizieren' },
+    { action: 'delete', label: 'Löschen' }
+  ],
+  view: [
+    { action: 'viewLive', label: 'Live' },
+    { action: 'viewPlan', label: 'Plan' },
+    { action: 'viewSplit', label: 'Split' },
+    { action: 'wireframe', label: 'Wireframe' }
+  ],
+  tools: [
+    { action: 'toolSelect', label: 'Auswählen' },
+    { action: 'toolMove', label: 'Verschieben' },
+    { action: 'toolRotate', label: 'Drehen' },
+    { action: 'toolFocus', label: 'Fokus' }
+  ],
+  window: [
+    { action: 'tabLibrary', label: 'Bibliothek' },
+    { action: 'tabDesign', label: 'Design' },
+    { action: 'tabLive', label: 'Live' }
+  ],
+  help: [
+    { action: 'help', label: 'Capture-Hilfe' },
+    { action: 'about', label: 'Über Capture' }
+  ]
+};
+
+/** Menü-Meldungen in der Statusleiste und Grenzen. */
+export const MENU_TEXT = {
+  saved: 'Projekt gespeichert (in dieser Sitzung).',
+  opened: 'Gespeichertes Projekt geöffnet.',
+  nothingSaved: 'Noch kein gespeichertes Projekt.',
+  exported: 'Projekt als Datei exportiert: ',
+  exportFile: 'capture-projekt.json',
+  newProject: 'Neues, leeres Projekt.',
+  duplicated: 'Scheinwerfer dupliziert.',
+  deleted: 'Scheinwerfer gelöscht.',
+  noSelection: 'Kein Scheinwerfer gewählt.',
+  undone: 'Rückgängig.',
+  redone: 'Wiederholt.',
+  nothingUndo: 'Nichts zum Rückgängigmachen.',
+  nothingRedo: 'Nichts zum Wiederholen.',
+  about: 'Capture – schematische Licht-Visualisierung zum Üben: Scheinwerfer platzieren, Licht steuern, visualisieren.',
+  historyLimit: 50,
+  duplicateOffsetM: 1
 };

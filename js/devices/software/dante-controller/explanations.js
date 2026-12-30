@@ -2,7 +2,33 @@
  * dante-controller/explanations.js – Erklärtexte (Format: js/explain/registry.js).
  * Schlüssel = data-control-ID, `*` = beliebiger Teil ({1}, {2} … im Text).
  */
+import { DEVICES } from './config.js';
+
+/**
+ * Kreuzungen: genaue Schlüssel je Gerätekombination, damit das Erklärfenster
+ * Gerätenamen statt der internen IDs zeigt (das Register kennt nur Text-Vorlagen).
+ */
+function crosspointExplanations() {
+  const table = {};
+  DEVICES.forEach((rx) => DEVICES.forEach((tx) => {
+    if (rx.id === tx.id) return;
+    table[`dc-xp-${rx.id}-${tx.id}`] = { title: 'Zusammenfassung', text: `Empfänger ${rx.name} ist zugeklappt. Das Symbol fasst seine Abos von ${tx.name} zusammen. Antippen klappt auf.` };
+    for (let r = 1; r <= rx.rx; r += 1) {
+      table[`dc-xp-${rx.id}-${r}-${tx.id}`] = { title: 'Zusammenfassung', text: `Sender ${tx.name} ist zugeklappt. Das Symbol fasst alle Abos dieser Zeile zusammen. Antippen klappt den Sender auf.` };
+      for (let t = 1; t <= tx.tx; t += 1) {
+        table[`dc-xp-${rx.id}-${r}-${tx.id}-${t}`] = {
+          title: `Kreuzung ${rx.name} ${r} ← ${tx.name} ${t}`,
+          text: `Antippen: Empfangskanal ${r} von ${rx.name} abonniert Sendekanal ${t} von ${tx.name} (oder das Abo wird gelöscht).`,
+          tip: 'Grün ✓ = verbunden, gelb … = wird verbunden, rot ✕ = Fehler.'
+        };
+      }
+    }
+  }));
+  return table;
+}
+
 export const EXPLANATIONS = {
+  ...crosspointExplanations(),
   'dc-titlebar': { title: 'Dante Controller', text: 'Software von Audinate zum Verwalten eines Dante-Netzes: Wer empfängt welches Signal, Clock, Sample Rate, Latenz, Namen.', tip: 'Kostenlos für Mac und Windows. Der Rechner muss im selben Netz wie die Dante-Geräte sein.' },
   'dc-menu-file': { title: 'Menü File', text: 'Presets speichern und laden: Ein Preset sichert das komplette Routing mit allen Namen und Einstellungen.' },
   'dc-menu-device': { title: 'Menü Device', text: 'Befehle für das ausgewählte Gerät, z. B. Device View öffnen oder Gerät identifizieren.' },
@@ -30,9 +56,6 @@ export const EXPLANATIONS = {
   'dc-tx-device-*': { title: 'Sender {1}', text: 'Antippen klappt die Sendekanäle dieses Geräts auf oder zu.' },
   'dc-rx-*-*': { title: 'Empfangskanal {2} ({1})', text: 'Eine Zeile = ein Eingang des Geräts, der Audio aus dem Netz empfängt.' },
   'dc-tx-*-*': { title: 'Sendekanal {2} ({1})', text: 'Eine Spalte = ein Signal, das dieses Gerät ins Netz schickt (z. B. ein Mikrofoneingang der Stagebox).' },
-  'dc-xp-*-*-*-*': { title: 'Kreuzung {1} {2} ← {3} {4}', text: 'Antippen: Empfangskanal {2} von {1} abonniert Sendekanal {4} von {3} (oder das Abo wird gelöscht).', tip: 'Grün ✓ = verbunden, gelb … = wird verbunden, rot ✕ = Fehler.' },
-  'dc-xp-*-*-*': { title: 'Zusammenfassung', text: 'Sender {3} ist zugeklappt. Das Symbol fasst alle Abos dieser Zeile zusammen. Antippen klappt den Sender auf.' },
-  'dc-xp-*-*': { title: 'Zusammenfassung', text: 'Empfänger {1} ist zugeklappt. Das Symbol fasst seine Abos von {2} zusammen. Antippen klappt auf.' },
   'dc-info-table': { title: 'Device Info', text: 'Alle Geräte auf einen Blick. Sample Rate und Latenz müssen zwischen Sender und Empfänger passen.' },
   'dc-info-sr-*': { title: 'Sample Rate', text: 'Abtastrate des Geräts. Alle Geräte, die Audio austauschen, brauchen dieselbe Rate (meist 48 kHz).' },
   'dc-clock-table': { title: 'Clock Status', text: 'Ein Gerät ist Leader und gibt den Takt vor; alle anderen sind Follower und müssen Locked anzeigen.' },

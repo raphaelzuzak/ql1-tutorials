@@ -218,7 +218,7 @@ export function buildDanteApp(content, store) {
 
     groups.forEach(({ device, open, start, span }) => {
       const symbol = open ? ROUTING.expandSymbol.open : ROUTING.expandSymbol.closed;
-      place(button('dc-dev-head dc-dev-head--tx', `dc-tx-device-${device.id}`, 'toggle-tx', `${symbol} ${device.name}`, { 'data-device': device.id, 'aria-expanded': String(open) }), 1, start, 1, span);
+      place(button('dc-dev-head dc-dev-head--tx', `dc-tx-device-${device.id}`, 'toggle-tx', `${symbol} ${device.name}`, { 'data-device': device.id, 'aria-expanded': String(open), ...(span < ROUTING.narrowHeaderColumns ? { 'data-narrow': '' } : {}) }), 1, start, 1, span);
       if (open) {
         device.txLabels.forEach((label, index) => {
           place(h('div', 'dc-ch-label dc-ch-label--tx', { 'data-control': `dc-tx-${device.id}-${index + 1}` }, label), 2, start + index);

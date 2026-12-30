@@ -1,0 +1,14 @@
+/*
+ * dante-controller.css – nur Dante Controller (Präfix dc-), Ergänzungen zu
+ * css/software-devices.css. Geladen vom Dante-Modul (device.js).
+ * Maße kommen als CSS-Variablen aus dante-controller/config.js.
+ */
+
+/* Sender-Kopf schmaler Geräte (z. B. Laptop-DVS mit 2 Kanälen): Name darf nach rechts
+   über den Kopf hinausragen (rechts vom Raster ist Platz), statt abgeschnitten zu werden. */
+.dc-dev-head--tx[data-narrow] { overflow: visible; text-overflow: clip; position: relative; z-index: 1; text-align: left; padding-left: 3px; font-size: var(--dc-narrow-head-font); }
+
+/* Device View: kompaktere Tabellenzeilen, damit alle 16 QL1-Empfangskanäle ohne Abschneiden sichtbar sind. */
+.dc-dv .dc-table td { padding-top: 4px; padding-bottom: 4px; }
+.dc-dv .dc-table th { padding-top: 5px; padding-bottom: 5px; }
+.dc-dv .dc-label-btn { height: 24px; }

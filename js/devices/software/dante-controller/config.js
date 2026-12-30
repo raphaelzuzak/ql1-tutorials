@@ -101,7 +101,10 @@ export const ROUTING = {
   // ANNAHME: Startzustand so gewählt, dass alles auf 1440 × 900 passt.
   expandedRx: { ql1: true, rio: false, dvs: false },
   expandedTx: { ql1: true, rio: true, dvs: true },
-  expandSymbol: { open: '−', closed: '+' }
+  expandSymbol: { open: '−', closed: '+' },
+  /** Sender-Kopf mit weniger Spalten als dieser Wert: Name darf nach rechts über den Kopf hinausragen, damit er nicht abgeschnitten wird (Laptop-DVS: 2 Spalten). */
+  narrowHeaderColumns: 4,
+  narrowHeaderFontSize: 11
 };
 
 /** Kreuzungspunkte: Zeichen und Text je Status (Farbe über CSS-Klasse). */
@@ -171,7 +174,7 @@ export const DEFAULT_SUBSCRIPTIONS = [
 
 /** Device-View-Fenster (schwebend über dem Hauptfenster). */
 export const DEVICE_VIEW = {
-  rect: { x: 230, y: 120, width: 960, height: 660 },
+  rect: { x: 230, y: 110, width: 960, height: 700 },
   titleHeight: 34,
   toolbarHeight: 46,
   tabsHeight: 34,
@@ -188,7 +191,7 @@ export const DEVICE_VIEW = {
   optionHeight: 32,
   /** Balken im Latenz-Histogramm (schematische Demo-Werte, Anteil 0..1). */
   // ANNAHME: Demo-Verteilung, keine Messwerte.
-  latencyBars: [0.04, 0.3, 0.92, 0.5, 0.18, 0.05, 0, 0],
+  latencyBars: [0.04, 0.3, 0.92, 0.5, 0, 0, 0, 0],
   latencyBarLabels: ['0.25', '0.5', '0.75', '1', '1.5', '2', '3', '5'],
   latencyChartHeight: 300
 };
@@ -234,6 +237,7 @@ export const CSS_VARS = {
   'dc-devrow-h': ROUTING.deviceRowHeight,
   'dc-chrow-h': ROUTING.channelRowHeight,
   'dc-cell': ROUTING.cell,
+  'dc-narrow-head-font': ROUTING.narrowHeaderFontSize,
   'dc-menu-x': FILE_MENU.rect.x,
   'dc-menu-y': FILE_MENU.rect.y,
   'dc-menu-w': FILE_MENU.rect.width,

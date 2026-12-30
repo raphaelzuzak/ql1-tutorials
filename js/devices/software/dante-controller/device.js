@@ -21,6 +21,16 @@ import { TUTORIALS } from './tutorials/index.js';
 import { ensureSoftwareStylesheet, createTutorialScreens } from '../shared/components.js';
 import { fillTemplate } from '../../../tutorials/targets.js';
 
+const DANTE_STYLESHEET = 'css/dante-controller.css';
+/** Eigenes Stylesheet nur für Dante Controller (nach dem gemeinsamen geladen). */
+function ensureDanteStylesheet() {
+  if (document.querySelector('link[href="' + DANTE_STYLESHEET + '"]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = DANTE_STYLESHEET;
+  document.head.append(link);
+}
+
 /** {platzhalter} in allen Texten (auch in Listen/Objekten) durch Tutorial-Parameter ersetzen. */
 function resolveDeep(value, params) {
   if (typeof value === 'string') return fillTemplate(value, params);
@@ -109,6 +119,7 @@ export default {
   design: { width: DESIGN.width, height: DESIGN.height },
   build(content) {
     ensureSoftwareStylesheet();
+    ensureDanteStylesheet();
     const store = createDanteState();
     const app = buildDanteApp(content, store);
     const screens = createTutorialScreens({

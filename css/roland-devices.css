@@ -84,11 +84,13 @@
 .rl-meter { background: #0b0c0e; border: 1px solid #3a3d42; overflow: hidden; }
 .rl-meter::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 4px; height: calc((100% - 8px) * var(--rl-meter, 0.7)); background: linear-gradient(to top, #2fd15a 0%, #2fd15a 65%, #ffd23f 82%, #ff3b30 100%); background-size: 100% calc((100% - 8px)); background-position: bottom; border-radius: 2px; transition: height 0.15s ease; }
 
-/* Zoom-Leiste der App liegt unten rechts über der Ansicht. Auf niedrigen,
+/* Zoom-Leiste der App liegt unten über der Ansicht. Auf niedrigen,
    breiten Bildschirmen (Handy quer) überdeckt sie bei allen drei
    Roland-Mischern Bedienelemente am unteren Rand: Die Ansicht hält unten
-   Platz dafür frei (Höhe der Zoom-Leiste inkl. Abstand). */
-:root { --rl-zoombar-reserve: 3.25rem; }
+   Platz dafür frei. Die Reserve reicht bis über die Oberkante der
+   Zoom-Leiste, auch wenn sie (wie derzeit auf Handy quer) etwas höher
+   und links sitzt. */
+:root { --rl-zoombar-reserve: 5.5rem; }
 @media (max-height: 650px) and (min-aspect-ratio: 4 / 3) {
   #roland-v1hd-container,
   #roland-v8hd-container,

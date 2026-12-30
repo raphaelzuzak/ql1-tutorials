@@ -45,12 +45,98 @@ function pictureFilter(wheels) {
   return `brightness(${brightness.toFixed(3)}) contrast(${contrast.toFixed(3)})`;
 }
 
+function sceneSvg(scene, clip) {
+  if (scene === 'title') {
+    const label = attr((clip?.name ?? 'Imagefilm').replace(/^Titel\s*/, '').replace(/[„“"]/g, ''));
+    return `<svg class="dr-picture__svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="dr-tg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#2c241c"/><stop offset="100%" stop-color="#0d0d0f"/></radialGradient></defs>
+      <rect width="320" height="180" fill="url(#dr-tg)"/>
+      <line x1="96" y1="106" x2="224" y2="106" stroke="#e8543f" stroke-width="2" opacity="0.9"/>
+      <text x="160" y="92" text-anchor="middle" fill="#f3f3f3" font-size="24" font-weight="600" letter-spacing="4" font-family="system-ui,sans-serif">${label}</text>
+      <text x="160" y="124" text-anchor="middle" fill="#a8a8a8" font-size="9" letter-spacing="3" font-family="system-ui,sans-serif">UNTERNEHMENSFILM · 2026</text>
+    </svg>`;
+  }
+  if (scene === 'stadt') {
+    return `<svg class="dr-picture__svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="dr-sky-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3554"/><stop offset="58%" stop-color="#4d7396"/><stop offset="100%" stop-color="#d89b6a"/></linearGradient></defs>
+      <rect width="320" height="122" fill="url(#dr-sky-s)"/>
+      <circle cx="248" cy="76" r="18" fill="#ffd9a0" opacity="0.35"/>
+      <path d="M0 122V86h26v-18h22v24h14V52h30v42h16V68h26v28h18V40h34v58h20V74h28v26h18V60h32v38h36v24z" fill="#1b2430"/>
+      <g fill="#f5cf86" opacity="0.72">
+        <rect x="68" y="60" width="4" height="5"/><rect x="76" y="60" width="4" height="5"/><rect x="68" y="70" width="4" height="5"/><rect x="82" y="70" width="4" height="5"/>
+        <rect x="158" y="48" width="5" height="6"/><rect x="168" y="48" width="5" height="6"/><rect x="158" y="60" width="5" height="6"/><rect x="174" y="60" width="5" height="6"/>
+        <rect x="260" y="68" width="4" height="5"/><rect x="268" y="68" width="4" height="5"/><rect x="260" y="78" width="4" height="5"/>
+      </g>
+      <rect y="122" width="320" height="58" fill="#121a24"/>
+      <rect y="122" width="320" height="4" fill="#d89b6a" opacity="0.35"/>
+      <g opacity="0.22" fill="#f5cf86"><rect x="68" y="130" width="18" height="2"/><rect x="158" y="134" width="24" height="2"/><rect x="242" y="132" width="28" height="2"/><rect x="120" y="146" width="40" height="2"/></g>
+    </svg>`;
+  }
+  if (scene === 'detail') {
+    return `<svg class="dr-picture__svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="dr-bg-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a221d"/><stop offset="50%" stop-color="#584333"/><stop offset="100%" stop-color="#1b1715"/></linearGradient></defs>
+      <rect width="320" height="180" fill="url(#dr-bg-d)"/>
+      <circle cx="64" cy="48" r="24" fill="#f2c47d" opacity="0.16"/>
+      <circle cx="256" cy="54" r="32" fill="#e6a55c" opacity="0.14"/>
+      <circle cx="218" cy="130" r="18" fill="#ffdfa6" opacity="0.12"/>
+      <circle cx="160" cy="92" r="46" fill="#1c1e24" stroke="#6f7582" stroke-width="4"/>
+      <circle cx="160" cy="92" r="34" fill="#101318" stroke="#3c4454" stroke-width="2"/>
+      <circle cx="160" cy="92" r="22" fill="#1c2a3a"/>
+      <circle cx="151" cy="83" r="7" fill="#9bc9ff" opacity="0.45"/>
+      <circle cx="171" cy="102" r="3.5" fill="#ffd294" opacity="0.5"/>
+    </svg>`;
+  }
+  // Default / Interview: warm studio interview framing with key light & bokeh
+  return `<svg class="dr-picture__svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dr-bg-i" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#263445"/><stop offset="55%" stop-color="#3c4b59"/><stop offset="100%" stop-color="#1f252b"/></linearGradient>
+      <radialGradient id="dr-key" cx="28%" cy="28%" r="55%"><stop offset="0%" stop-color="#ffdcb3" stop-opacity="0.28"/><stop offset="100%" stop-color="#ffdcb3" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="320" height="180" fill="url(#dr-bg-i)"/>
+    <rect x="20" y="18" width="76" height="108" rx="3" fill="#6f8ca8" opacity="0.22"/>
+    <line x1="58" y1="18" x2="58" y2="126" stroke="#1e2936" stroke-width="3" opacity="0.45"/>
+    <line x1="20" y1="72" x2="96" y2="72" stroke="#1e2936" stroke-width="3" opacity="0.45"/>
+    <circle cx="256" cy="44" r="14" fill="#ffd294" opacity="0.22"/>
+    <circle cx="282" cy="70" r="9" fill="#9ec5eb" opacity="0.18"/>
+    <rect y="128" width="320" height="52" fill="#23201e"/>
+    <rect width="320" height="180" fill="url(#dr-key)"/>
+    <path d="M98 180c4-34 22-50 62-50s58 16 62 50z" fill="#2c3b52"/>
+    <path d="M144 130l16 20 16-20z" fill="#d9e0e8" opacity="0.85"/>
+    <rect x="149" y="108" width="22" height="24" rx="8" fill="#cfa07c"/>
+    <ellipse cx="160" cy="84" rx="22" ry="28" fill="#d9ae8b"/>
+    <path d="M138 78c1-22 13-30 24-30 14 0 21 9 20 28-5-9-11-12-21-12-10 0-17 4-23 14z" fill="#2b231e"/>
+    <g stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" fill="none">
+      <path d="M16 26V16h10M304 26V16h-10M16 154v10h10M304 154v10h-10"/>
+    </g>
+  </svg>`;
+}
+
+function waveformHtml(clip) {
+  const bars = Math.max(24, Math.min(90, Math.round(clip.length * 3.5)));
+  const isMusic = clip.id.startsWith('musik');
+  const step = 120 / bars;
+  let rects = '';
+  for (let i = 0; i < bars; i++) {
+    const t = i / bars;
+    let amp;
+    if (isMusic) {
+      amp = 0.35 + 0.45 * Math.abs(Math.sin(i * 0.65)) * (0.65 + 0.35 * Math.sin(t * 14));
+    } else {
+      const phrase = Math.sin(t * 19) > -0.35 ? 1 : 0.14;
+      amp = phrase * (0.18 + 0.78 * Math.abs(Math.sin(i * 1.37 + 0.5) * Math.cos(i * 0.43)));
+    }
+    const h = Math.max(2, Math.round(amp * 18));
+    const y = Math.round((20 - h) / 2);
+    rects += `<rect x="${(i * step).toFixed(2)}" y="${y}" width="${Math.max(0.8, step * 0.62).toFixed(2)}" height="${h}" rx="0.4"/>`;
+  }
+  return `<svg class="dr-wave" viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+}
+
 function pictureHtml(clip, wheels, control) {
   const style = `filter:${pictureFilter(wheels)}`;
   const scene = clip?.kind === 'title' ? 'title' : (clip?.id ?? 'none').split('-')[0];
   return `<div class="dr-picture dr-picture--${attr(scene)}" data-control="${attr(control)}" style="${style}">
-    <div class="dr-picture__sky"></div><div class="dr-picture__ground"></div>
-    ${clip?.kind === 'title' ? `<div class="dr-picture__title">${attr(clip.name.replace(/^Titel\s*/, ''))}</div>` : '<div class="dr-picture__person"></div>'}
+    ${sceneSvg(scene, clip)}
     <div class="dr-picture__name">${clip ? attr(clip.name) : 'Kein Clip'}</div>
   </div>`;
 }
@@ -147,8 +233,8 @@ export function buildResolveApp(content, store) {
     const selected = store.clip(state.selectedClip);
     const shown = clipAtPlayhead(state);
     const bins = BINS.map((b) => `<button type="button" class="sw-btn dr-bin ${state.bin === b.key ? 'is-active' : ''}" data-control="dr-bin-${b.key}" data-action="bin" data-bin="${b.key}">▸ ${attr(b.label)}</button>`).join('');
-    const media = MEDIA_CLIPS.filter((m) => state.bin === 'master' || m.bin === state.bin).map((m) => `<button type="button" class="sw-btn dr-media" data-control="dr-media-${m.id}" data-action="none">
-        <span class="dr-media__thumb" style="--clip:${attr(m.color)}"></span><span class="dr-media__name">${attr(m.name)}</span><small>${attr(m.duration)}</small></button>`).join('');
+    const media = MEDIA_CLIPS.filter((m) => state.bin === 'master' || m.bin === state.bin).map((m) => `<button type="button" class="sw-btn dr-media" data-control="dr-media-${m.id}" data-action="none" title="${attr(m.name)}">
+        <span class="dr-media__thumb" style="--clip:${attr(m.color)}"></span><span class="dr-media__name">${attr(m.shortName ?? m.name)}</span><small>${attr(m.duration)}</small></button>`).join('');
     const toolbar = `<div class="dr-toolbar" data-control="dr-edit-toolbar">
       <button type="button" class="sw-btn dr-tool-toggle ${state.mediaPool ? 'is-on' : ''}" data-control="dr-btn-mediapool" data-action="toggle-pool">Media Pool</button>
       <button type="button" class="sw-btn dr-tool-toggle" data-control="dr-btn-effects" data-action="none">Effects</button>
@@ -191,7 +277,7 @@ export function buildResolveApp(content, store) {
     const tlActions = TIMELINE_ACTIONS.map((a) => `<button type="button" class="sw-btn dr-tltool ${a.key === 'snap' ? 'is-on' : ''}" data-control="dr-tl-${a.key}" data-action="none" title="${attr(a.label)}" aria-label="${attr(a.label)}">${a.icon}</button>`).join('');
     const heads = TRACKS.map((t) => `<div class="dr-thead dr-thead--${t.kind}" data-control="dr-track-header-${t.id}"><b>${t.label}</b><span>${t.kind === 'video' ? 'Video ' + t.label.slice(1) : 'Audio ' + t.label.slice(1)}</span>
         <span class="dr-thead__btns">${t.kind === 'video' ? '<i data-control="dr-track-' + t.id + '-lock">🔒</i><i>◉</i>' : '<i>M</i><i>S</i>'}</span></div>`).join('');
-    const lanes = TRACKS.map((t) => `<div class="dr-lane dr-lane--${t.kind}" data-control="dr-track-${t.id}">${state.clips.filter((c) => c.track === t.id).sort((a, b) => a.start - b.start).map((c) => `<button type="button" class="sw-btn dr-clip dr-clip--${c.kind} ${c.id === state.selectedClip ? 'is-selected' : ''}" data-control="dr-clip-${c.id}" data-action="clip" data-clip="${c.id}" style="left:calc(${c.start} * var(--dr-sec-w));width:calc(${c.length} * var(--dr-sec-w));--clip:${attr(c.color)}"><span>${attr(c.name)}</span>${c.kind === 'audio' ? '<i class="dr-wave"></i>' : ''}</button>`).join('')}</div>`).join('');
+    const lanes = TRACKS.map((t) => `<div class="dr-lane dr-lane--${t.kind}" data-control="dr-track-${t.id}">${state.clips.filter((c) => c.track === t.id).sort((a, b) => a.start - b.start).map((c) => `<button type="button" class="sw-btn dr-clip dr-clip--${c.kind} ${c.id === state.selectedClip ? 'is-selected' : ''}" data-control="dr-clip-${c.id}" data-action="clip" data-clip="${c.id}" style="left:calc(${c.start} * var(--dr-sec-w));width:calc(${c.length} * var(--dr-sec-w));--clip:${attr(c.color)}"><span>${attr(c.name)}</span>${c.kind === 'audio' ? waveformHtml(c) : ''}</button>`).join('')}</div>`).join('');
     const ticks = Array.from({ length: TIMELINE.seconds / 5 + 1 }, (_, i) => `<span class="dr-tick" style="left:calc(${i * 5} * var(--dr-sec-w))">${timecode(i * 5)}</span>`).join('');
     const timeline = `<section class="dr-timeline ${state.tool === 'blade' ? 'is-blade' : ''}" data-control="dr-timeline">
       <div class="dr-tl-toolbar" data-control="dr-timeline-toolbar"><div class="dr-tl-group">${tools}</div><div class="dr-tl-group">${tlActions}</div>

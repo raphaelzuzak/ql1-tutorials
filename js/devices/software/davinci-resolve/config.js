@@ -23,15 +23,16 @@ export const LAYOUT = {
   toolbarHeight: 40,
   pageBarHeight: 44,
   pageButtonWidth: 92,
-  mediaPoolWidth: 300,
+  mediaPoolWidth: 312,
   inspectorWidth: 300,
   editViewerHeight: 330,
-  timelineToolbarHeight: 36,
+  timelineToolbarHeight: 40,
+  timelineToolMinWidth: 42,
   rulerHeight: 26,
   videoTrackHeight: 56,
   audioTrackHeight: 48,
   trackHeaderWidth: 150,
-  binListWidth: 120,
+  binListWidth: 96,
   colorTopHeight: 400,
   galleryWidth: 240,
   nodeGraphWidth: 420,
@@ -110,13 +111,13 @@ export const BINS = [
   { key: 'timelines', label: 'Timelines' }
 ];
 export const MEDIA_CLIPS = [
-  { id: 'm-interview', bin: 'interview', name: 'Interview_A.mov', duration: '00:02:14:08', color: '#2f5f8f' },
-  { id: 'm-interview-b', bin: 'interview', name: 'Interview_B.mov', duration: '00:01:48:12', color: '#2f5f8f' },
-  { id: 'm-stadt', bin: 'broll', name: 'B-Roll_Stadt.mov', duration: '00:00:21:00', color: '#2f7a62' },
-  { id: 'm-detail', bin: 'broll', name: 'B-Roll_Detail.mov', duration: '00:00:17:15', color: '#5d4f8f' },
-  { id: 'm-drohne', bin: 'broll', name: 'B-Roll_Drohne.mov', duration: '00:00:32:04', color: '#3f7a8f' },
-  { id: 'm-musik', bin: 'audio', name: 'Musik_Piano.wav', duration: '00:01:30:00', color: '#345f7a' },
-  { id: 'm-timeline', bin: 'timelines', name: 'Timeline 1', duration: '00:00:30:00', color: '#6b6b6b' }
+  { id: 'm-interview', bin: 'interview', name: 'Interview_A.mov', shortName: 'Interview A', duration: '02:14:08', color: '#2f5f8f' },
+  { id: 'm-interview-b', bin: 'interview', name: 'Interview_B.mov', shortName: 'Interview B', duration: '01:48:12', color: '#2f5f8f' },
+  { id: 'm-stadt', bin: 'broll', name: 'B-Roll_Stadt.mov', shortName: 'Stadt B-Roll', duration: '00:21:00', color: '#2f7a62' },
+  { id: 'm-detail', bin: 'broll', name: 'B-Roll_Detail.mov', shortName: 'Detail B-Roll', duration: '00:17:15', color: '#5d4f8f' },
+  { id: 'm-drohne', bin: 'broll', name: 'B-Roll_Drohne.mov', shortName: 'Drohne', duration: '00:32:04', color: '#3f7a8f' },
+  { id: 'm-musik', bin: 'audio', name: 'Musik_Piano.wav', shortName: 'Musik Piano', duration: '01:30:00', color: '#345f7a' },
+  { id: 'm-timeline', bin: 'timelines', name: 'Timeline 1', shortName: 'Timeline 1', duration: '00:30:00', color: '#6b6b6b' }
 ];
 
 /** Werkzeuge der Timeline (Edit-Seite). */
@@ -228,6 +229,7 @@ export const CSS_VARS = {
   'dr-insp-w': L.inspectorWidth,
   'dr-viewer-h': L.editViewerHeight,
   'dr-tltool-h': L.timelineToolbarHeight,
+  'dr-tltool-w': L.timelineToolMinWidth,
   'dr-ruler-h': L.rulerHeight,
   'dr-vtrack-h': L.videoTrackHeight,
   'dr-atrack-h': L.audioTrackHeight,

@@ -48,7 +48,7 @@ export function createCaptureState() {
 
     select(id) { state.selectedId = id; if (id) state.armedType = null; notify(); },
 
-    /** Bibliothekseintrag wählen: Scheinwerfer werden „scharf“, Objekte kommen sofort auf die Bühne. */
+    /** Bibliothekseintrag wählen: Der Eintrag wird „scharf“ und beim nächsten Tipp auf die Bühne (Scheinwerfer auch auf die Traverse) gesetzt. */
     armLibraryItem(type) {
       const item = itemById(type);
       if (!item) return;
@@ -57,11 +57,24 @@ export function createCaptureState() {
         notify();
         return;
       }
-      if (item.kind === 'stage') {
-        state.props = [...state.props, { id: 'p' + state.placeCounter + '-' + type, type, x: 6, y: 5.2 }];
-        state.placeCounter += 1;
-      }
+      // Traversen und Bühnenobjekte werden wie Scheinwerfer „scharf“ und per Tipp auf die Bühne gesetzt.
+      state.armedType = state.armedType === type ? null : type;
       notify();
+    },
+
+    /** Traverse oder Bühnenobjekt auf die Bühne setzen (x in Metern, auf dem Boden). */
+    placeProp(xM) {
+      const type = state.armedType;
+      const item = itemById(type);
+      if (!item || item.kind === 'fixture') return null;
+      let x = clamp(xM, { min: 0.5, max: STAGE.widthM - 0.5 });
+      if (state.snap) x = Math.round(x / state.snapStepM) * state.snapStepM;
+      const prop = { id: 'p' + (state.placeCounter + 1) + '-' + type, type, x, y: PLACEMENT.propY[item.kind] };
+      state.placeCounter += 1;
+      state.props = [...state.props, prop];
+      state.armedType = null;
+      notify();
+      return prop;
     },
 
     /** Auf Traverse oder Bühne platzieren (x in Metern). */

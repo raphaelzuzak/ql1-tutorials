@@ -107,7 +107,7 @@ function sideTabs(s, mobile) {
 function libraryPanel(s) {
   let out = '<div class="cap-panel__body" data-control="cap-library"><div class="cap-cats">';
   LIBRARY.forEach((c) => { out += button('cap-lib-cat-' + c.id, c.label, 'data-cat="' + c.id + '"', 'cap-chip' + (s.libraryCategory === c.id ? ' is-active' : '')); });
-  out += '</div><p class="cap-hint">' + (s.armedType ? TEXT.libraryArmed : TEXT.libraryHint) + '</p><div class="cap-lib-list">';
+  out += '</div><p class="cap-hint">' + (s.armedType ? (itemById(s.armedType)?.kind === 'fixture' ? TEXT.libraryArmed : TEXT.libraryArmedProp) : TEXT.libraryHint) + '</p><div class="cap-lib-list">';
   const cat = LIBRARY.find((c) => c.id === s.libraryCategory) ?? LIBRARY[0];
   cat.items.forEach((item) => {
     out += '<button type="button" class="cap-lib-item' + (s.armedType === item.id ? ' is-armed' : '') + '" data-control="cap-lib-' + item.id + '" data-lib="' + item.id + '">' +
@@ -241,7 +241,9 @@ export function buildCapture(content) {
     if (s.armedType && (node = hit('[data-control="cap-truss"], [data-control="cap-stage-drop"], [data-control="cap-stage-floor"]'))) {
       const svg = node.closest('svg');
       const where = node.dataset.control === 'cap-truss' ? 'truss' : 'stage';
-      return void store.place(where, metersFromPointer(svg, s, event.clientX));
+      const xM = metersFromPointer(svg, s, event.clientX);
+      if (itemById(s.armedType)?.kind !== 'fixture') return void store.placeProp(xM);
+      return void store.place(where, xM);
     }
     if (s.openMenu && !hit('.cap-menu')) store.closeMenu();
   });

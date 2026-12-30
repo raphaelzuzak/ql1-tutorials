@@ -313,7 +313,9 @@ export const PLACEMENT = {
   tilt: 60,
   newBeamFromType: true,
   defaultZ: 6.2,
-  floorZ: 1
+  floorZ: 1,
+  /** Tiefe (m), auf der neue Traversen bzw. Bühnenobjekte stehen. */
+  propY: { truss: 1.6, stage: 5.2 }
 };
 
 /** Texte der Oberfläche. */
@@ -349,7 +351,8 @@ export const TEXT = {
   camera: 'Kamera',
   delete: 'Löschen',
   unit: 'Unit',
-  propsNote: 'Nur Deko in dieser Demo.',
+  propsNote: 'Wählen, dann auf die Bühne tippen.',
+  libraryArmedProp: 'Jetzt auf die Bühne tippen.',
   placedStatus: 'platziert auf',
   trussName: 'Traverse',
   stageName: 'Bühne'
@@ -364,3 +367,14 @@ export const SNAPSHOTS = [
   { id: 'blue', label: 'Show Blau', fixture: { intensity: 90 }, colors: ['blue', 'cyan'], haze: 45, ambient: 20, exposure: 50 },
   { id: 'finale', label: 'Finale', fixture: { intensity: 100 }, colors: ['red', 'orange', 'magenta', 'yellow'], haze: 60, ambient: 10, exposure: 60 }
 ];
+
+/**
+ * Grössen der Traversen und Bühnenobjekte aus der Bibliothek (Meter).
+ * w: halbe Breite, d: halbe Tiefe, h: Höhe über dem Boden; corner: Eckstück mit Schenkel nach hinten.
+ */
+export const PROP_SHAPES = {
+  riser: { w: 1, d: 0.6, h: 0.4 },
+  'drum-riser': { w: 1.5, d: 1, h: 0.6 },
+  'truss-straight': { w: 1.5, d: 0.15, h: 3, truss: true },
+  'truss-corner': { w: 1.5, d: 0.15, h: 3, truss: true, corner: true }
+};

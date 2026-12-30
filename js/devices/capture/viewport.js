@@ -2,7 +2,7 @@
  * capture/viewport.js – Bühnen-Visualisierung als SVG (Live 3D, Plan, Split).
  * Reine Funktion: renderViewport(state) → SVG-Markup. Alle Maße aus config.js (VIEW, STAGE).
  */
-import { VIEW, STAGE, COLORS, TEXT } from './config.js';
+import { PROP_SHAPES, VIEW, STAGE, COLORS, TEXT } from './config.js';
 import { itemById, colorById } from './state.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,11 +58,37 @@ function stageAndTruss(P, s, cameraId) {
     }
     out += grid(P, wire);
     s.props.forEach((prop) => {
-      const w = 1; const dpt = 0.6;
-      const p1 = P(prop.x - w, prop.y - dpt, 0.4); const p2 = P(prop.x + w, prop.y - dpt, 0.4);
-      const p3 = P(prop.x + w, prop.y + dpt, 0.4); const p4 = P(prop.x - w, prop.y + dpt, 0.4);
-      out += '<g data-control="cap-prop">' + poly([p1, p2, p3, p4], 'fill="' + (wire ? 'none' : '#4a4440') + '" stroke="#7a716b"') + '</g>';
+      const sh = PROP_SHAPES[prop.type] ?? PROP_SHAPES.riser;
+      if (sh.truss) {
+        // Traversenstück: waagrechter Holm auf zwei Stützen, Eckstück zusätzlich mit Schenkel nach hinten.
+        const z = sh.h; const t = STAGE.trussThicknessM;
+        const a = P(prop.x - sh.w, prop.y, z); const b = P(prop.x + sh.w, prop.y, z);
+        const c = P(prop.x + sh.w, prop.y, z - t); const d = P(prop.x - sh.w, prop.y, z - t);
+        let g = poly([a, b, c, d], 'fill="' + (wire ? 'none' : '#5d666f') + '" stroke="' + COLORS.truss + '" stroke-width="1.5"');
+        if (cameraId !== 'top') {
+          [prop.x - sh.w + t, prop.x + sh.w - t].forEach((lx) => {
+            const top = P(lx, prop.y, z - t); const bottom = P(lx, prop.y, 0);
+            g += '<line x1="' + top.x + '" y1="' + top.y + '" x2="' + bottom.x + '" y2="' + bottom.y + '" stroke="#5d666f" stroke-width="4"/>';
+          });
+        }
+        if (sh.corner) {
+          const e1 = P(prop.x - sh.w, prop.y, z); const e2 = P(prop.x - sh.w, prop.y + sh.w, z);
+          const e3 = P(prop.x - sh.w + t, prop.y + sh.w, z); const e4 = P(prop.x - sh.w + t, prop.y, z);
+          g += poly([e1, e2, e3, e4], 'fill="' + (wire ? 'none' : '#5d666f') + '" stroke="' + COLORS.truss + '" stroke-width="1.5"');
+        }
+        out += '<g data-control="cap-prop" data-prop-type="' + prop.type + '">' + g + '</g>';
+        return;
+      }
+      const w = sh.w; const dpt = sh.d;
+      const p1 = P(prop.x - w, prop.y - dpt, sh.h); const p2 = P(prop.x + w, prop.y - dpt, sh.h);
+      const p3 = P(prop.x + w, prop.y + dpt, sh.h); const p4 = P(prop.x - w, prop.y + dpt, sh.h);
+      let g = poly([p1, p2, p3, p4], 'fill="' + (wire ? 'none' : '#4a4440') + '" stroke="#7a716b"');
+      if (cameraId !== 'top') {
+        g += poly([p1, p2, P(prop.x + w, prop.y - dpt, 0), P(prop.x - w, prop.y - dpt, 0)], 'fill="' + (wire ? 'none' : '#3a3532') + '" stroke="#7a716b"');
+      }
+      out += '<g data-control="cap-prop" data-prop-type="' + prop.type + '">' + g + '</g>';
     });
+
   }
   if (s.layersVisible.truss) {
     [STAGE.trussY, STAGE.backTrussY].forEach((ty, index) => {

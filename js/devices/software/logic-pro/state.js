@@ -23,7 +23,7 @@ export function createLogicState() {
     tracks: defaultTracks(),
     auxes: [],
     selected: DEFAULT_SELECTED,
-    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false, menu: null, automation: false },
+    ui: { mixer: false, inspector: true, playing: false, recording: false, cycle: false, metronome: false, position: 0, library: false, browser: false, menu: null, automation: false, editors: false },
     stereoOut: { id: "out", volume: 0, fx: [] },
     pluginKnobs: {}
   };
@@ -156,7 +156,7 @@ export function createLogicState() {
       state.selected = DEFAULT_SELECTED;
       state.stereoOut = { id: "out", volume: 0, fx: [] };
       state.pluginKnobs = {};
-      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false, menu: null, automation: false });
+      Object.assign(state.ui, { mixer: false, inspector: true, playing: false, recording: false, cycle: false, position: 0, library: false, browser: false, menu: null, automation: false, editors: false });
       emit();
     }
   };

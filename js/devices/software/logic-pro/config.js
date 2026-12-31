@@ -70,10 +70,10 @@ export const LEVELS = {
 /** Demo-Projekt. Regionen: [Starttakt, Länge in Takten]. */
 // ANNAHME: Beispielprojekt mit vier Spuren; Namen und Farben frei gewählt.
 export const DEMO_TRACKS = [
-  { name: 'Kick', type: 'audio', input: 'Input 1', color: '#3f8fd8', regions: [[1, 8], [9, 8]] },
-  { name: 'Vocals', type: 'audio', input: 'Input 2', color: '#e0a72e', regions: [[3, 6], [11, 5]] },
-  { name: 'Guitar', type: 'audio', input: 'Input 3', color: '#4bb36b', regions: [[1, 16]] },
-  { name: 'Keys', type: 'instrument', input: '–', color: '#a46ad8', regions: [[5, 8]] }
+  { name: 'Kick', type: 'audio', input: 'Input 1', color: '#3aa0e6', regions: [[1, 8], [9, 8]] },
+  { name: 'Vocals', type: 'audio', input: 'Input 2', color: '#3aa0e6', regions: [[3, 6], [11, 5]] },
+  { name: 'Guitar', type: 'audio', input: 'Input 3', color: '#3aa0e6', regions: [[1, 16]] },
+  { name: 'Keys', type: 'instrument', input: '–', color: '#5cc23c', regions: [[5, 8]] }
 ];
 export const DEFAULT_SELECTED = 2;
 export const NEW_TRACK_COLOR = '#d8584b';
@@ -201,6 +201,48 @@ export const AUTOMATION = {
   pointSize: 12
 };
 
+/**
+ * Farben des realistischen Looks (dunkles Grau, Regionen, Meter, LCD).
+ * // ANNAHME: Farbwerte aus den Abbildungen des Logic Pro User Guide (Apple) abgeschätzt, nicht gemessen.
+ */
+export const THEME = {
+  window: '#1c1c1e',
+  controlBar: '#2c2c2e',
+  controlBarTop: '#3a3a3c',
+  panel: '#242426',
+  header: '#2a2a2c',
+  headerSelected: '#4a4a4e',
+  lane: '#1e1e20',
+  laneAlt: '#232325',
+  grid: '#343436',
+  ruler: '#3a3a3c',
+  text: '#d6d6d8',
+  textDim: '#9a9a9e',
+  audioRegion: '#3aa0e6',
+  midiRegion: '#5cc23c',
+  drummerRegion: '#e0c23a',
+  lcdBg: '#1a1a1c',
+  lcdText: '#f2f2f4',
+  lcdDim: '#8e8e93',
+  playhead: '#f5f5f5',
+  meterGreen: '#3ecf5a',
+  meterYellow: '#e6d23a',
+  meterRed: '#e5483a',
+  accent: '#2f8cff',
+  editorBg: '#1a2a1c'
+};
+
+/** Editorbereich unten (Audio-Editor bzw. Piano Roll), schematisch. */
+export const EDITOR = {
+  height: 230,
+  /** Piano Roll: Tonhöhen von oben nach unten. // ANNAHME: Noten frei gewählt. */
+  rows: 12,
+  notes: [[0, 1, 7], [1, 1, 5], [2, 2, 9], [4, 1, 4], [5, 1, 6], [6, 2, 8], [8, 1, 3], [9, 1, 7], [10, 2, 5], [12, 1, 9], [13, 2, 6], [15, 1, 4]]
+};
+
+/** Regionsinhalt: Dichte der Wellenform-Striche und MIDI-Noten. // ANNAHME: rein dekorativ. */
+export const REGION_LOOK = { samplesPerBar: 14, notesPerBar: 3, midiRows: 6 };
+
 export const CSS_VARS = {
   'lp-width': DESIGN.width,
   'lp-height': DESIGN.height,
@@ -249,5 +291,27 @@ export const CSS_VARS = {
   'lp-imenu-y': INPUT_MENU.rect.y,
   'lp-imenu-w': INPUT_MENU.rect.width,
   'lp-imenu-item-h': INPUT_MENU.itemHeight,
-  'lp-auto-point': AUTOMATION.pointSize
+  'lp-auto-point': AUTOMATION.pointSize,
+  'lp-editor-h': EDITOR.height,
+  'lp-c-window': THEME.window,
+  'lp-c-cbar': THEME.controlBar,
+  'lp-c-cbar-top': THEME.controlBarTop,
+  'lp-c-panel': THEME.panel,
+  'lp-c-header': THEME.header,
+  'lp-c-header-sel': THEME.headerSelected,
+  'lp-c-lane': THEME.lane,
+  'lp-c-lane-alt': THEME.laneAlt,
+  'lp-c-grid': THEME.grid,
+  'lp-c-ruler': THEME.ruler,
+  'lp-c-text': THEME.text,
+  'lp-c-dim': THEME.textDim,
+  'lp-c-lcd': THEME.lcdBg,
+  'lp-c-lcd-text': THEME.lcdText,
+  'lp-c-lcd-dim': THEME.lcdDim,
+  'lp-c-playhead': THEME.playhead,
+  'lp-c-meter-g': THEME.meterGreen,
+  'lp-c-meter-y': THEME.meterYellow,
+  'lp-c-meter-r': THEME.meterRed,
+  'lp-c-accent': THEME.accent,
+  'lp-c-editor': THEME.editorBg
 };

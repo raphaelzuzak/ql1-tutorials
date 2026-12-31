@@ -76,6 +76,7 @@ function createActionHandler(store, screens, dialog) {
       case 'track-input': actions.toggleTrackFlag(node.dataset.track, 'inputMonitor'); break;
       case 'lib-patch': actions.setPatch(node.dataset.patch); break;
       case 'ui-none': break;
+      case 'ui-editors': actions.toggleUi('editors'); break;
       case 'ui-inspector': actions.toggleUi('inspector'); break;
       case 'ui-mixer': actions.setMixer(!store.get().ui.mixer); actions.setMenu(null); break;
       case 'tr-play': store.get().ui.playing ? actions.stop() : actions.play(); break;

@@ -202,6 +202,16 @@ body[data-layout="stacked"] .lp-pwin__ctl small { max-width: 100%; white-space: 
 .lp-mstrip .lp-ms { order: 6; }
 .lp-mstrip .lp-strip__icon { margin-top: 1px; height: 14px; }
 .lp-mstrip .lp-strip__name { flex: none; }
+/* Kanalzug unten: Pan über dem Fader, Pegel darunter, M/S darunter – wie im Original */
+.lp-strip .lp-strip__lower, .lp-mstrip .lp-strip__lower { display: grid; grid-template-columns: auto auto auto; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-content: center; align-items: center; column-gap: 3px; row-gap: 3px; }
+.lp-strip .lp-strip__lower .lp-knob--pan, .lp-mstrip .lp-strip__lower .lp-knob--pan { grid-column: 1 / -1; grid-row: 1; order: 0; justify-self: center; }
+.lp-strip .lp-strip__lower .lp-faderbox, .lp-mstrip .lp-strip__lower .lp-faderbox { grid-column: 2; grid-row: 2; order: 0; align-self: stretch; }
+.lp-strip .lp-strip__lower .lp-meter, .lp-mstrip .lp-strip__lower .lp-meter { grid-column: 3; grid-row: 2; order: 0; align-self: stretch; }
+.lp-strip .lp-strip__lower .lp-peak, .lp-mstrip .lp-strip__lower .lp-peak { grid-column: 1 / -1; grid-row: 3; order: 0; flex-basis: auto; }
+.lp-strip .lp-strip__lower .lp-ms, .lp-mstrip .lp-strip__lower .lp-ms { grid-column: 1 / -1; grid-row: 4; order: 0; justify-self: center; }
+.lp-strip .lp-strip__lower .lp-fader, .lp-mstrip .lp-strip__lower .lp-fader { height: 100%; }
+.lp-mstrip .lp-strip__lower { min-height: 0; }
+.lp-mstrip .lp-faderbox, .lp-mstrip .lp-fader { height: 100%; }
 `;
 
 export function ensureLogicStyles() {

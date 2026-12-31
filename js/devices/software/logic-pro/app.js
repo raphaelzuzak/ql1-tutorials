@@ -182,14 +182,24 @@ export function buildLogicApp(content, store) {
       sends = `<div class="lp-sec-label">Sends</div>${rows.join('')}`;
     }
     const pos = faderPos(s.volume);
+    // Ergänzte Zeilen wie im Original (dekorativ, ohne eigene Aktion): Gain Reduction, MIDI FX, Group, Automation, Symbol, Pegel.
+    const kind = o.kind ?? 'audio';
+    const midiFx = kind === 'instrument' ? `<div class="lp-slot lp-slot--midi" aria-hidden="true">MIDI FX</div>` : '';
+    const gr = `<div class="lp-gr" data-control="${prefix}-gr" aria-hidden="true"><i></i></div>`;
+    const eq = `<div class="lp-eq-thumb" data-control="${prefix}-eq" aria-hidden="true"><span></span></div>`;
     return `
-      ${o.compact ? '' : `<button type="button" class="sw-btn lp-slot lp-slot--setting" data-control="${prefix}-setting" data-action="ui-none">Setting</button><div class="lp-eq-thumb" data-control="${prefix}-eq"><span></span></div>`}
+      <button type="button" class="sw-btn lp-slot lp-slot--setting" data-control="${prefix}-setting" data-action="ui-none">Setting</button>${gr}${eq}
+      ${midiFx}
       ${o.input ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-input" data-action="${prefix === 'lp-cs' ? 'input-slot' : 'ui-none'}">${escapeHtml(o.input)}</button>` : '<div class="lp-slot lp-slot--empty"></div>'}
       <div class="lp-sec-label">Audio FX</div>${fx.join('')}
       ${sends}
       ${o.output ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-output" data-action="ui-none">${escapeHtml(o.output)}</button>` : ''}
+      <div class="lp-slot lp-slot--group" aria-hidden="true">Group</div>
+      <div class="lp-slot lp-slot--autom" aria-hidden="true">Read</div>
+      <span class="lp-strip__icon lp-strip__icon--${kind}" aria-hidden="true"><i></i></span>
       <div class="lp-strip__lower">
         <span class="lp-knob lp-knob--pan" data-control="${prefix}-pan" data-drag="pan" data-strip="${attr(ref)}" data-value="${s.pan ?? 0}" title="Pan ${s.pan ?? 0}" style="--angle:${panAngle(s.pan ?? 0)}deg"></span>
+        <div class="lp-peak" aria-hidden="true"><span>${formatDb(s.volume)}</span><span class="lp-peak__max">${formatDb(s.volume)}</span></div>
         <div class="lp-db">${formatDb(s.volume)}</div>
         <div class="lp-meter" aria-hidden="true"><i></i></div><div class="lp-faderbox"><i class="lp-fader__scale" aria-hidden="true">${FADER_SCALE.map((db) => `<b style="bottom:calc(${faderPos(db)} * (100% - 16px) + 8px)">${db > 0 ? '+' + db : db}</b>`).join('')}</i><div class="lp-fader" data-control="${prefix}-fader" data-drag="fader" data-strip="${attr(ref)}" data-value="${s.volume}"><span class="lp-fader__cap" style="bottom:calc(${pos} * (100% - 16px))"></span></div></div>
         ${'mute' in s ? `<div class="lp-ms"><button type="button" class="sw-btn lp-m ${s.mute ? 'is-on' : ''}" data-control="${prefix}-mute" data-action="strip-mute" data-strip="${attr(ref)}">M</button><button type="button" class="sw-btn lp-s ${s.solo ? 'is-on' : ''}" data-control="${prefix}-solo" data-action="strip-solo" data-strip="${attr(ref)}">S</button></div>` : ''}
@@ -207,7 +217,7 @@ export function buildLogicApp(content, store) {
     library.hidden = !state.ui.library;
     if (!state.ui.library || !t) { library.innerHTML = ''; return; }
     const groups = t.type === 'instrument' ? LIBRARY.instrument : LIBRARY.audio;
-    library.innerHTML = `<div class="lp-side__head">Library · ${escapeHtml(t.name)}</div>` + groups.map((g) => `<div class="lp-lib__group" data-control="lp-library-group">${escapeHtml(g.group)}</div>` + g.items.map((item) => `<button type="button" class="sw-btn lp-lib__item ${t.patch === item ? 'is-active' : ''}" data-control="lp-library-patch" data-action="lib-patch" data-patch="${attr(item)}">${escapeHtml(item)}</button>`).join('')).join('');
+    library.innerHTML = `<div class="lp-side__head lp-lib__title"><span>Library</span><small>${escapeHtml(t.name)}</small></div><div class="lp-lib__search" aria-hidden="true"><i></i><span>Suchen</span></div><div class="lp-lib__cols"><div class="lp-lib__cats">${groups.map((g, i) => `<div class="lp-lib__group ${i === 0 ? 'is-active' : ''}" data-control="lp-library-group"><i aria-hidden="true"></i>${escapeHtml(g.group)}</div>`).join('')}</div><div class="lp-lib__patches">` + groups.map((g) => g.items.map((item) => `<button type="button" class="sw-btn lp-lib__item ${t.patch === item ? 'is-active' : ''}" data-control="lp-library-patch" data-action="lib-patch" data-patch="${attr(item)}"><i class="lp-lib__icon lp-lib__icon--${t.type}" aria-hidden="true"></i><span>${escapeHtml(item)}</span></button>`).join('')).join('') + `</div></div>`;
   }
 
   function renderBrowser(state) {
@@ -231,10 +241,10 @@ export function buildLogicApp(content, store) {
     inspector.hidden = !state.ui.inspector;
     if (!t) { inspector.innerHTML = ''; return; }
     const rightStrip = aux
-      ? `<div class="lp-strip lp-strip--aux" data-control="lp-aux-strip">${stripHtml(aux, 'lp-aux', aux.id, { name: aux.name, input: aux.input, output: aux.output })}</div>`
-      : `<div class="lp-strip lp-strip--out" data-control="lp-out-strip">${stripHtml(state.stereoOut, 'lp-out', 'out', { name: 'Stereo Out' })}</div>`;
+      ? `<div class="lp-strip lp-strip--aux" data-control="lp-aux-strip"><span class="lp-zoom-anchor" data-control="lp-aux-strip-zone" aria-hidden="true"></span>${stripHtml(aux, 'lp-aux', aux.id, { name: aux.name, input: aux.input, output: aux.output, kind: 'aux' })}</div>`
+      : `<div class="lp-strip lp-strip--out" data-control="lp-out-strip">${stripHtml(state.stereoOut, 'lp-out', 'out', { name: 'Stereo Out', kind: 'out' })}</div>`;
     inspector.innerHTML = `<div class="lp-insp__head" data-control="lp-inspector-region">Region: ${escapeHtml(t.name)}</div>
-      <div class="lp-insp__strips"><div class="lp-strip" data-control="lp-cs-strip">${stripHtml(t, 'lp-cs', t.id, { name: t.name, input: t.type === 'audio' ? t.input : 'Instrument', output: t.output, sends: true })}</div>${rightStrip}</div>`;
+      <div class="lp-insp__strips"><div class="lp-strip" data-control="lp-cs-strip">${stripHtml(t, 'lp-cs', t.id, { name: t.name, input: t.type === 'audio' ? t.input : 'Instrument', output: t.output, sends: true, kind: t.type })}</div>${rightStrip}</div>`;
   }
 
   function renderTracks(state) {
@@ -290,11 +300,11 @@ export function buildLogicApp(content, store) {
     mixer.hidden = !state.ui.mixer;
     if (!state.ui.mixer) { mixer.innerHTML = ''; return; }
     const strips = [
-      ...state.tracks.map((t) => `<div class="lp-mstrip ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-mixer-strip-${t.id}">${stripHtml(t, `lp-mx-${t.id}`, t.id, { compact: true, name: t.name, input: t.type === 'audio' ? t.input : 'Inst', output: t.output, sends: true })}</div>`),
-      ...state.auxes.map((a) => `<div class="lp-mstrip lp-mstrip--aux" data-control="lp-mixer-strip-${a.id}">${stripHtml(a, `lp-mx-${a.id}`, a.id, { compact: true, name: a.name, input: a.input, output: a.output })}</div>`),
-      `<div class="lp-mstrip lp-mstrip--out" data-control="lp-mixer-strip-out">${stripHtml(state.stereoOut, 'lp-mx-out', 'out', { compact: true, name: 'Stereo Out' })}</div>`
+      ...state.tracks.map((t) => `<div class="lp-mstrip ${t.id === state.selected ? 'is-selected' : ''}" data-control="lp-mixer-strip-${t.id}">${stripHtml(t, `lp-mx-${t.id}`, t.id, { compact: true, name: t.name, input: t.type === 'audio' ? t.input : 'Inst', output: t.output, sends: true, kind: t.type })}</div>`),
+      ...state.auxes.map((a) => `<div class="lp-mstrip lp-mstrip--aux" data-control="lp-mixer-strip-${a.id}"><span class="lp-zoom-anchor" data-control="lp-mixer-aux-zone" aria-hidden="true"></span>${stripHtml(a, `lp-mx-${a.id}`, a.id, { compact: true, name: a.name, input: a.input, output: a.output, kind: 'aux' })}</div>`),
+      `<div class="lp-mstrip lp-mstrip--out" data-control="lp-mixer-strip-out">${stripHtml(state.stereoOut, 'lp-mx-out', 'out', { compact: true, name: 'Stereo Out', kind: 'out' })}</div>`
     ];
-    mixer.innerHTML = `<div class="lp-mixer__strips">${strips.join('')}</div>`;
+    mixer.innerHTML = `<div class="lp-mixer__bar" aria-hidden="true"><span class="lp-mixer__menu">Ansicht ▾</span><span class="lp-mixer__seg"><b>Einzeln</b><b class="is-on">Spuren</b><b>Alle</b></span><span class="lp-mixer__seg lp-mixer__types"><b class="is-on">Audio</b><b class="is-on">Inst</b><b class="is-on">Aux</b><b>Bus</b><b>Input</b><b class="is-on">Output</b><b>Master</b><b>MIDI</b></span></div><div class="lp-mixer__body"><div class="lp-mixer__legend"><span>Setting</span><span>Gain Reduction</span><span>EQ</span><span>Input</span><span>Audio FX</span><span>Sends</span><span>Output</span><span>Group</span><span>Automation</span><span>Pan</span><span>Pegel</span><span>M / S</span><span>Name</span></div><div class="lp-mixer__strips">${strips.join('')}</div></div>`;
   }
 
   function renderDropdown(state) {

@@ -25,7 +25,7 @@ export const TARGETS = {
   'lp-plugin-close': t('lp-plugin-close', 'Plugin-Fenster schließen'),
   'lp-cs-send-1': t('lp-cs-send-1', 'Freier Send-Slot'),
   'lp-send-bus-1': t('lp-send-bus-1', 'Bus 1'),
-  'lp-aux-strip': t('lp-aux-strip', 'Aux 1 (automatisch angelegt)'),
+  'lp-aux-strip': t('lp-aux-strip-zone', 'Aux 1 (automatisch angelegt)'), // Zoom-Anker oben im Aux-Kanalzug: der ganze Kanalzug ist bei 1920 px zu hoch für eine Zoom-Zone
   'lp-aux-fx-1': t('lp-aux-fx-1', 'Audio-FX-Slot des Aux'),
   'lp-plugin-cat-reverb': t('lp-plugin-cat-reverb', 'Kategorie Reverb'),
   'lp-plugin-chromaverb': t('lp-plugin-chromaverb', 'ChromaVerb'),
@@ -33,7 +33,7 @@ export const TARGETS = {
   'lp-aux-output': t('lp-aux-output', 'Output des Aux 1'),
   'lp-cs-output': t('lp-cs-output', 'Output der Spur Vocals'),
   'lp-btn-mixer': t('lp-btn-mixer', 'Mixer (X)'),
-  'lp-mixer-aux': t('lp-mixer-strip-aux1', 'Aux 1 im Mixer'),
+  'lp-mixer-aux': t('lp-mixer-aux-zone', 'Aux 1 im Mixer'), // kleiner Zoom-Anker, damit ein Tipp in die Zone nicht auf dem Ziel landet
   'lp-track-rec': t('lp-track-{track}-rec', 'R (Record Enable) der Spur'),
   'lp-cs-input': t('lp-cs-input', 'Input-Slot der Spur'),
   'lp-input-2': t('lp-input-2', 'Input 2'),

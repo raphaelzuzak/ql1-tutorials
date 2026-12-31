@@ -28,7 +28,7 @@ export const LAYOUT = {
   menuBarHeight: 22,
   libraryWidth: 190,
   browserWidth: 210,
-  mixerHeight: 360,
+  mixerHeight: 440, // vorher 360; Mixer-Kanalzüge haben jetzt mehr Zeilen (Setting, EQ, Group, Automation …), Namen und M/S sollen sichtbar bleiben. // ANNAHME: 440 reicht bei 1080 px Höhe.
   mixerStripWidth: 118,
   faderHeight: 220,
   mixerFaderHeight: 120,
@@ -108,6 +108,9 @@ export const PLUGIN_WINDOW = {
    *  Nach dem Zonen-Tipp auf „Schließen“ (353 %) sind so auch die linken Regler im Bild.
    *  // ANNAHME: 380 Designpixel passen bei 353 % auf 390 px Bildschirmbreite (sichtbar ca. 408 Designpixel). */
   phoneWidth: 380,
+  /** Handy: Plugin-Fenster weiter oben, damit der Knopf „Gesamtansicht“ (unten rechts) keine Reglerbeschriftung verdeckt.
+   *  // ANNAHME: 4 statt 170 Designpixel reicht, damit auch „Wet“ (ChromaVerb, unten rechts) frei bleibt. */
+  phoneTop: 4,
   controls: {
     'channel-eq': ['Low Cut', 'Low Shelf', 'Peak 1', 'Peak 2', 'High Shelf', 'High Cut'],
     compressor: ['Threshold', 'Ratio', 'Attack', 'Release', 'Make Up', 'Mix'],
@@ -155,6 +158,14 @@ export const LIBRARY = {
   audio: [{ group: 'Vocal', items: ['Lead Vocal', 'Warm Vocal', 'Vocal Hall'] }, { group: 'Drums', items: ['Kick Punch', 'Snare Room'] }, { group: 'Guitar', items: ['Clean Guitar', 'Crunch Guitar'] }],
   instrument: [{ group: 'Piano', items: ['Steinway-Stil Piano', 'E-Piano'] }, { group: 'Synth', items: ['Classic Poly', 'Warm Pad'] }, { group: 'Bass', items: ['Finger Bass'] }]
 };
+/**
+ * Zoom-Anker: kleines, unsichtbares Feld oben im Aux-Kanalzug (Inspector) bzw. im Aux im Mixer.
+ * Das Tutorial markiert diesen Anker statt des ganzen, sehr hohen Kanalzugs, damit jeder Schritt
+ * eine Zoom-Zone bekommt und ein Tipp in die Zone nicht auf dem Ziel selbst landet.
+ * // ANNAHME: Größe frei gewählt, klein genug für Zoom und Tipp neben dem Ziel.
+ */
+export const ZOOM_ANCHOR = { width: 40, height: 24, inset: 6 };
+
 export const BROWSER = {
   tabs: ['Loops', 'Projekt'],
   loops: ['Drum Loop 120', 'Percussion 120', 'Guitar Riff Am', 'Piano Chords', 'Bass Groove'],
@@ -282,6 +293,10 @@ export const CSS_VARS = {
   'lp-pwin-w': PLUGIN_WINDOW.rect.width,
   'lp-pwin-h': PLUGIN_WINDOW.rect.height,
   'lp-pwin-phone-w': PLUGIN_WINDOW.phoneWidth,
+  'lp-pwin-phone-y': PLUGIN_WINDOW.phoneTop,
+  'lp-anchor-w': ZOOM_ANCHOR.width,
+  'lp-anchor-h': ZOOM_ANCHOR.height,
+  'lp-anchor-inset': ZOOM_ANCHOR.inset,
   'lp-smenu-x': SEND_MENU.rect.x,
   'lp-smenu-y': SEND_MENU.rect.y,
   'lp-smenu-w': SEND_MENU.rect.width,

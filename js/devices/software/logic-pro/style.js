@@ -132,10 +132,76 @@ const CSS = `
 .lp-head:has(> .lp-auto-param) > .lp-s { grid-column: 6; justify-self: end; margin-right: -28px; }
 .lp-head:has(> .lp-auto-param) .lp-head__mix { display: none; }
 /* Handy: Plugin-Fenster schmaler, an der rechten Kante ausgerichtet – linke Regler bleiben nach dem Zonen-Tipp sichtbar */
-body[data-layout="stacked"] .lp-pwin { width: calc(var(--lp-pwin-phone-w) * 1px); left: calc((var(--lp-pwin-x) + var(--lp-pwin-w) - var(--lp-pwin-phone-w)) * 1px); }
+body[data-layout="stacked"] .lp-pwin { top: var(--lp-pwin-phone-y); width: calc(var(--lp-pwin-phone-w) * 1px); left: calc((var(--lp-pwin-x) + var(--lp-pwin-w) - var(--lp-pwin-phone-w)) * 1px); }
 body[data-layout="stacked"] .lp-pwin__body { padding: 12px 6px; }
 body[data-layout="stacked"] .lp-pwin .lp-knob--big { width: 56px; height: 56px; }
 body[data-layout="stacked"] .lp-pwin .lp-knob--big::after { transform-origin: 50% 25px; }
+/* ===== Library, Inspector- und Mixer-Kanalzüge im Logic-Look ===== */
+.lp-zoom-anchor { display: block; position: absolute; left: var(--lp-anchor-inset); top: var(--lp-anchor-inset); width: var(--lp-anchor-w); height: var(--lp-anchor-h); pointer-events: none; z-index: 1; }
+.lp-strip--aux, .lp-mstrip--aux { position: relative; }
+.lp-library { display: flex; flex-direction: column; background: #1f1f21; }
+.lp-lib__title { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #2c2c2e; border-bottom: 1px solid #0d0d0e; font-weight: 600; }
+.lp-lib__title small { color: #9a9a9e; font-weight: 400; }
+.lp-lib__search { display: flex; align-items: center; gap: 6px; margin: 6px 8px; padding: 3px 8px; border-radius: 6px; background: #151516; color: #7c7c80; }
+.lp-lib__search i { width: 9px; height: 9px; border: 1.5px solid #8e8e93; border-radius: 50%; position: relative; }
+.lp-lib__search i::after { content: ""; position: absolute; right: -4px; bottom: -3px; width: 5px; height: 1.5px; background: #8e8e93; transform: rotate(45deg); }
+.lp-lib__cols { flex: 1; min-height: 0; display: flex; }
+.lp-lib__cats { flex: none; width: 42%; border-right: 1px solid #0d0d0e; padding: 4px 0; background: #232325; }
+.lp-lib__cats .lp-lib__group { display: flex; align-items: center; gap: 6px; padding: 4px 8px; color: #d6d6d8; text-transform: none; letter-spacing: 0; }
+.lp-lib__cats .lp-lib__group i { width: 10px; height: 8px; border-radius: 1px; background: #8e8e93; }
+.lp-lib__cats .lp-lib__group.is-active { background: #3a3a3d; border-radius: 4px; margin: 0 4px; }
+.lp-lib__patches { flex: 1; min-width: 0; padding: 4px; overflow: auto; }
+.lp-lib__item { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 3px 6px; border-radius: 4px; background: transparent; border-color: transparent; color: #e0e0e2; }
+.lp-lib__item.is-active { background: #1d4f91; box-shadow: inset 0 0 0 1px #2f8cff; color: #fff; }
+.lp-lib__icon { flex: none; width: 14px; height: 10px; border-radius: 2px; background: #5cc23c; }
+.lp-lib__icon--audio { background: repeating-linear-gradient(90deg, #3aa0e6 0 2px, transparent 2px 3px); }
+.lp-gr { height: 6px; margin: 1px 2px; border-radius: 2px; background: #121214; position: relative; overflow: hidden; }
+.lp-gr i { position: absolute; right: 0; top: 0; bottom: 0; width: 18%; background: linear-gradient(90deg, #7b4fd6, #b08cff); }
+.lp-eq-thumb span { border-top-color: #4aa3ff; }
+.lp-slot--midi { background: #2f8f3a; border-color: #46b052; color: #fff; }
+.lp-slot--group { color: #6e6e73; background: #232325; border-color: #333336; }
+.lp-slot--autom { color: #3ecf5a; background: #1b1b1d; border-color: #333336; font-weight: 600; }
+.lp-strip__icon { display: block; width: 26px; height: 18px; margin: 3px auto 0; position: relative; }
+.lp-strip__icon i { display: block; width: 100%; height: 100%; border-radius: 2px; background: repeating-linear-gradient(90deg, #3aa0e6 0 2px, transparent 2px 4px); }
+.lp-strip__icon--instrument i { background: repeating-linear-gradient(0deg, #5cc23c 0 2px, transparent 2px 4px); }
+.lp-strip__icon--aux i { background: #e0c23a; opacity: .85; }
+.lp-strip__icon--out i { background: #d06ad0; opacity: .85; }
+.lp-peak { order: 3; flex-basis: 100%; display: flex; justify-content: center; gap: 8px; font-size: 10px; font-variant-numeric: tabular-nums; color: #d0d0d3; }
+.lp-peak__max { color: #3ecf5a; }
+.lp-strip__lower .lp-db { display: none; }
+.lp-strip__name, .lp-mstrip .lp-strip__name { color: #06121c; background: #3aa0e6; }
+.lp-strip--aux .lp-strip__name, .lp-mstrip--aux .lp-strip__name { background: #e0c23a; color: #1c1800; }
+.lp-strip--out .lp-strip__name, .lp-mstrip--out .lp-strip__name { background: #d06ad0; color: #1c061c; }
+.lp-strip:has(.lp-strip__icon--instrument) .lp-strip__name, .lp-mstrip:has(.lp-strip__icon--instrument) .lp-strip__name { background: #5cc23c; color: #061a06; }
+.lp-mixer { display: flex; flex-direction: column; background: #1c1c1e; }
+.lp-mixer__bar { flex: none; height: 28px; display: flex; align-items: center; gap: 14px; padding: 0 10px; background: linear-gradient(#333335, #2a2a2c); border-bottom: 1px solid #0d0d0e; font-size: 11px; color: #d0d0d3; }
+.lp-mixer__seg { display: flex; padding: 2px; border-radius: 6px; background: rgba(0,0,0,.28); }
+.lp-mixer__seg b { font-weight: 500; padding: 2px 8px; border-radius: 4px; }
+.lp-mixer__seg b.is-on { background: #2f6fd6; color: #fff; }
+.lp-mixer__types { margin-left: auto; }
+.lp-mixer__body { flex: 1; min-height: 0; display: flex; }
+.lp-mixer__legend { flex: none; width: 92px; display: flex; flex-direction: column; padding: 6px 6px 6px 8px; box-sizing: border-box; color: #8e8e93; font-size: 10px; }
+.lp-mixer__legend span { height: 22px; line-height: 22px; white-space: nowrap; }
+.lp-mixer__legend span:nth-child(2) { height: 8px; line-height: 8px; }
+.lp-mixer__legend span:nth-child(3) { height: 36px; line-height: 36px; }
+.lp-mixer__strips { flex: 1; min-width: 0; }
+.lp-mstrip .lp-slot, .lp-mstrip .lp-gr { flex: none; }
+.lp-mstrip .lp-slot { height: 18px; line-height: 18px; }
+.lp-mstrip .lp-eq-thumb { flex: none; height: 26px; }
+.lp-mstrip .lp-sec-label { display: none; }
+/* Handy: Beschriftungen im schmalen Plugin-Fenster nicht abschneiden */
+body[data-layout="stacked"] .lp-pwin__ctl { max-width: 100%; min-width: 0; }
+body[data-layout="stacked"] .lp-pwin__ctl small { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; text-align: center; font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; }
+.lp-mstrip .lp-strip__lower { flex: 1 1 auto; min-height: 64px; margin-top: 2px; align-content: flex-start; }
+.lp-mstrip .lp-faderbox { height: 64px; }
+.lp-mstrip .lp-fader { height: 64px; }
+.lp-mstrip .lp-meter { min-height: 0; }
+.lp-mstrip .lp-knob--pan { width: 22px; height: 22px; }
+.lp-mstrip .lp-knob--pan::after { transform-origin: 50% 8px; }
+.lp-mstrip .lp-peak { flex-basis: auto; order: 5; gap: 4px; }
+.lp-mstrip .lp-ms { order: 6; }
+.lp-mstrip .lp-strip__icon { margin-top: 1px; height: 14px; }
+.lp-mstrip .lp-strip__name { flex: none; }
 `;
 
 export function ensureLogicStyles() {

@@ -115,6 +115,20 @@ export default {
   'aa-brightness-*': { title: 'Helligkeit', text: 'Helligkeit nur dieses Targets in Prozent.' },
 
   // Dialoge allgemein
+  // Die Dialogfenster selbst (Tippen auf freie Fläche im Dialog): eigene Texte, damit kein Fenster ohne Erklärung bleibt.
+  'aa-sheet-menu': { title: 'Menü', text: 'Das Hauptmenü der App: My Bridges, Actions for all lights, Minimum Runtime und Manuals.' },
+  'aa-sheet-bridges': { title: 'My Bridges', text: 'Dialog mit den Bluetooth-Bridges. Hier fügst du eine Bridge hinzu oder koppelst Leuchten.' },
+  'aa-sheet-add-bridge': { title: 'Add a Bluetooth Bridge', text: 'Dialog zum Hinzufügen einer Bridge: AsteraBox oder eine Leuchte mit eingebauter Bridge.' },
+  'aa-sheet-runtime': { title: 'Minimum Runtime', text: 'Dialog für die Mindestlaufzeit der Leuchten.' },
+  'aa-sheet-actions': { title: 'Actions for all lights', text: 'Dialog mit Aktionen für alle Leuchten: DMX Configuration, Reset lights und Standby.' },
+  'aa-sheet-dmx': { title: 'DMX Configuration', text: 'Dialog für DMX-Modus, Startadresse, Strobe und Eingang. Mit Send an die Leuchten übertragen.' },
+  'aa-sheet-input': { title: 'Input Select', text: 'Dialog für die Steuerquelle der gewählten Leuchten: Auto, App, CRMX oder kabelgebundenes DMX.' },
+  'aa-sheet-new-target': { title: 'Neues Target', text: 'Dialog zum Anlegen einer Gruppe: Sync set, Flow set oder einzelne Leuchten.' },
+  'aa-sheet-pick-lights': { title: 'Leuchten wählen', text: 'Dialog, in dem du die Leuchten für die neue Gruppe antippst.' },
+  'aa-sheet-name': { title: 'Name', text: 'Dialog, in dem du der neuen Gruppe einen Namen gibst.' },
+  'aa-sheet-new-program': { title: 'Neues Programm', text: 'Dialog mit Vorlagen für ein neues Programm.' },
+  'aa-sheet-colour': { title: 'Farbdialog', text: 'Dialog zum Wählen einer Farbe: Farbrad, Schnellwahl, Gels, HSI oder sRGB.' },
+
   'aa-sheet-close': { title: 'Schließen', text: 'Schließt den Dialog ohne Änderung.' },
   'aa-sheet-cancel': { title: 'Cancel', text: 'Bricht ab und schließt den Dialog.' }
 };

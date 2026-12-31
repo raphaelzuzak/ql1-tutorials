@@ -32,6 +32,13 @@ export const LAYOUT = {
   mixerStripWidth: 118,
   faderHeight: 220,
   mixerFaderHeight: 120,
+  /**
+   * Gemeinsames Zeilenraster für Mixer-Kanalzüge und die Zeilenlegende links daneben (Designpixel).
+   * Jeder Kanalzug (Audio, Instrument mit MIDI FX, Aux, Stereo Out) belegt dieselben Zeilen;
+   * fehlende Zeilen sind leere Platzhalter. pan/peak/ms liegen im unteren Bereich, der Fader nimmt den Rest.
+   * // ANNAHME: Höhen so gewählt, dass Legende und Kanalzüge bei 440 px Mixerhöhe ohne Abschneiden passen.
+   */
+  mixerRows: { setting: 20, gr: 7, eq: 26, midi: 20, input: 20, fx: 38, sends: 38, output: 20, group: 20, autom: 20, icon: 15, pan: 24, peak: 15, ms: 22, name: 23, gap: 2, padTop: 4 },
   knobSize: 34,
   fontSize: 13,
   smallFontSize: 11
@@ -277,6 +284,7 @@ export const CSS_VARS = {
   'lp-mstrip-w': LAYOUT.mixerStripWidth,
   'lp-fader-h': LAYOUT.faderHeight,
   'lp-mfader-h': LAYOUT.mixerFaderHeight,
+  ...Object.fromEntries(Object.entries(LAYOUT.mixerRows).map(([k, v]) => ['lp-mrow-' + k, v])),
   'lp-knob': LAYOUT.knobSize,
   'lp-font': LAYOUT.fontSize,
   'lp-font-small': LAYOUT.smallFontSize,

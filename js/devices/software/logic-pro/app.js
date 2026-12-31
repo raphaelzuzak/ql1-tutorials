@@ -184,16 +184,17 @@ export function buildLogicApp(content, store) {
     const pos = faderPos(s.volume);
     // Ergänzte Zeilen wie im Original (dekorativ, ohne eigene Aktion): Gain Reduction, MIDI FX, Group, Automation, Symbol, Pegel.
     const kind = o.kind ?? 'audio';
-    const midiFx = kind === 'instrument' ? `<div class="lp-slot lp-slot--midi" aria-hidden="true">MIDI FX</div>` : '';
+    // Im Mixer bekommt jede Spur die MIDI-FX-Zeile (bei Nicht-Instrumenten als leerer Platzhalter), damit alle Kanalzüge dasselbe Zeilenraster haben.
+    const midiFx = kind === 'instrument' ? `<div class="lp-slot lp-slot--midi" aria-hidden="true">MIDI FX</div>` : (o.compact ? '<div class="lp-slot lp-slot--empty lp-slot--midi-ph" aria-hidden="true"></div>' : '');
     const gr = `<div class="lp-gr" data-control="${prefix}-gr" aria-hidden="true"><i></i></div>`;
     const eq = `<div class="lp-eq-thumb" data-control="${prefix}-eq" aria-hidden="true"><span></span></div>`;
     return `
       <button type="button" class="sw-btn lp-slot lp-slot--setting" data-control="${prefix}-setting" data-action="ui-none">Setting</button>${gr}${eq}
       ${midiFx}
       ${o.input ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-input" data-action="${prefix === 'lp-cs' ? 'input-slot' : 'ui-none'}">${escapeHtml(o.input)}</button>` : '<div class="lp-slot lp-slot--empty"></div>'}
-      <div class="lp-sec-label">Audio FX</div>${fx.join('')}
-      ${sends}
-      ${o.output ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-output" data-action="ui-none">${escapeHtml(o.output)}</button>` : ''}
+      <div class="lp-sec-label">Audio FX</div>${o.compact ? `<div class="lp-fx-stack">${fx.join('')}</div>` : fx.join('')}
+      ${o.compact ? `<div class="lp-sends-stack">${sends}</div>` : sends}
+      ${o.output ? `<button type="button" class="sw-btn lp-slot lp-slot--io" data-control="${prefix}-output" data-action="ui-none">${escapeHtml(o.output)}</button>` : (o.compact ? '<div class="lp-slot lp-slot--empty lp-slot--out-ph" aria-hidden="true"></div>' : '')}
       <div class="lp-slot lp-slot--group" aria-hidden="true">Group</div>
       <div class="lp-slot lp-slot--autom" aria-hidden="true">Read</div>
       <span class="lp-strip__icon lp-strip__icon--${kind}" aria-hidden="true"><i></i></span>
@@ -304,7 +305,7 @@ export function buildLogicApp(content, store) {
       ...state.auxes.map((a) => `<div class="lp-mstrip lp-mstrip--aux" data-control="lp-mixer-strip-${a.id}"><span class="lp-zoom-anchor" data-control="lp-mixer-aux-zone" aria-hidden="true"></span>${stripHtml(a, `lp-mx-${a.id}`, a.id, { compact: true, name: a.name, input: a.input, output: a.output, kind: 'aux' })}</div>`),
       `<div class="lp-mstrip lp-mstrip--out" data-control="lp-mixer-strip-out">${stripHtml(state.stereoOut, 'lp-mx-out', 'out', { compact: true, name: 'Stereo Out', kind: 'out' })}</div>`
     ];
-    mixer.innerHTML = `<div class="lp-mixer__bar" aria-hidden="true"><span class="lp-mixer__menu">Ansicht ▾</span><span class="lp-mixer__seg"><b>Einzeln</b><b class="is-on">Spuren</b><b>Alle</b></span><span class="lp-mixer__seg lp-mixer__types"><b class="is-on">Audio</b><b class="is-on">Inst</b><b class="is-on">Aux</b><b>Bus</b><b>Input</b><b class="is-on">Output</b><b>Master</b><b>MIDI</b></span></div><div class="lp-mixer__body"><div class="lp-mixer__legend"><span>Setting</span><span>Gain Reduction</span><span>EQ</span><span>Input</span><span>Audio FX</span><span>Sends</span><span>Output</span><span>Group</span><span>Automation</span><span>Pan</span><span>Pegel</span><span>M / S</span><span>Name</span></div><div class="lp-mixer__strips">${strips.join('')}</div></div>`;
+    mixer.innerHTML = `<div class="lp-mixer__bar" aria-hidden="true"><span class="lp-mixer__menu">Ansicht ▾</span><span class="lp-mixer__seg"><b>Einzeln</b><b class="is-on">Spuren</b><b>Alle</b></span><span class="lp-mixer__seg lp-mixer__types"><b class="is-on">Audio</b><b class="is-on">Inst</b><b class="is-on">Aux</b><b>Bus</b><b>Input</b><b class="is-on">Output</b><b>Master</b><b>MIDI</b></span></div><div class="lp-mixer__body"><div class="lp-mixer__legend"><span>Setting</span><span>Gain Reduction</span><span>EQ</span><span>MIDI FX</span><span>Input</span><span>Audio FX</span><span>Sends</span><span>Output</span><span>Group</span><span>Automation</span><span>Pan</span><span>Pegel</span><span>M / S</span><span>Name</span></div><div class="lp-mixer__strips">${strips.join('')}</div></div>`;
   }
 
   function renderDropdown(state) {

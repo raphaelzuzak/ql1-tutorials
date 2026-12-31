@@ -212,6 +212,75 @@ body[data-layout="stacked"] .lp-pwin__ctl small { max-width: 100%; white-space: 
 .lp-strip .lp-strip__lower .lp-fader, .lp-mstrip .lp-strip__lower .lp-fader { height: 100%; }
 .lp-mstrip .lp-strip__lower { min-height: 0; }
 .lp-mstrip .lp-faderbox, .lp-mstrip .lp-fader { height: 100%; }
+
+/* ===== Mixer: gemeinsames Zeilenraster für Legende und alle Kanalzüge ===== */
+.lp-mixer__legend, .lp-mstrip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    var(--lp-mrow-setting)
+    var(--lp-mrow-gr)
+    var(--lp-mrow-eq)
+    var(--lp-mrow-midi)
+    var(--lp-mrow-input)
+    var(--lp-mrow-fx)
+    var(--lp-mrow-sends)
+    var(--lp-mrow-output)
+    var(--lp-mrow-group)
+    var(--lp-mrow-autom)
+    var(--lp-mrow-icon)
+    var(--lp-mrow-pan)
+    minmax(0, 1fr)
+    var(--lp-mrow-peak)
+    var(--lp-mrow-ms)
+    var(--lp-mrow-name);
+  row-gap: var(--lp-mrow-gap);
+  align-content: stretch;
+}
+/* Oben/unten wie die Kanalzüge: Innenabstand der Mixer-Fläche (6) + Rahmen (1) + Innenabstand des Kanalzugs. */
+.lp-mixer__legend { padding: calc(6px + 1px + var(--lp-mrow-padTop)) 6px calc(6px + 1px + var(--lp-mrow-padTop)) 8px; }
+.lp-mixer__legend span, .lp-mixer__legend span:nth-child(2), .lp-mixer__legend span:nth-child(3) { height: auto; line-height: normal; display: flex; align-items: center; }
+.lp-mixer__legend span:nth-child(1) { grid-row: 1; }
+.lp-mixer__legend span:nth-child(2) { grid-row: 2; }
+.lp-mixer__legend span:nth-child(3) { grid-row: 3; }
+.lp-mixer__legend span:nth-child(4) { grid-row: 4; }
+.lp-mixer__legend span:nth-child(5) { grid-row: 5; }
+.lp-mixer__legend span:nth-child(6) { grid-row: 6; }
+.lp-mixer__legend span:nth-child(7) { grid-row: 7; }
+.lp-mixer__legend span:nth-child(8) { grid-row: 8; }
+.lp-mixer__legend span:nth-child(9) { grid-row: 9; }
+.lp-mixer__legend span:nth-child(10) { grid-row: 10; }
+.lp-mixer__legend span:nth-child(11) { grid-row: 12; }
+.lp-mixer__legend span:nth-child(12) { grid-row: 14; }
+.lp-mixer__legend span:nth-child(13) { grid-row: 15; }
+.lp-mixer__legend span:nth-child(14) { grid-row: 16; }
+.lp-mstrip { gap: var(--lp-mrow-gap); }
+.lp-mstrip > .lp-slot--setting { grid-row: 1; }
+.lp-mstrip > .lp-gr { grid-row: 2; height: 100%; margin: 0 2px; }
+.lp-mstrip > .lp-eq-thumb { grid-row: 3; height: 100%; }
+.lp-mstrip > .lp-slot--midi, .lp-mstrip > .lp-slot--midi-ph { grid-row: 4; }
+.lp-mstrip > .lp-slot--io:not([data-control$="-output"]), .lp-mstrip > .lp-slot--empty:not(.lp-slot--midi-ph):not(.lp-slot--out-ph) { grid-row: 5; }
+.lp-mstrip > .lp-fx-stack { grid-row: 6; }
+.lp-mstrip > .lp-sends-stack { grid-row: 7; }
+.lp-mstrip > [data-control$="-output"], .lp-mstrip > .lp-slot--out-ph { grid-row: 8; }
+.lp-mstrip > .lp-slot--group { grid-row: 9; }
+.lp-mstrip > .lp-slot--autom { grid-row: 10; }
+.lp-mstrip > .lp-strip__icon { grid-row: 11; margin: 0 auto; height: 100%; }
+.lp-mstrip > .lp-strip__name { grid-row: 16; }
+.lp-mstrip > .lp-slot, .lp-mstrip .lp-fx-stack .lp-slot, .lp-mstrip .lp-sends-stack .lp-slot { height: 100%; line-height: normal; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.lp-mstrip .lp-fx-stack, .lp-mstrip .lp-sends-stack { display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow: hidden; }
+.lp-mstrip .lp-fx-stack > .lp-slot, .lp-mstrip .lp-sends-stack > .lp-send { flex: 1 1 0; min-height: 0; }
+.lp-mstrip .lp-sends-stack .lp-send { min-height: 0; }
+.lp-mstrip .lp-sends-stack .lp-knob--send { width: 14px; height: 14px; }
+.lp-mstrip .lp-slot--midi-ph, .lp-mstrip .lp-slot--out-ph { border-color: transparent; background: transparent; }
+.lp-mstrip > .lp-strip__lower { display: contents; }
+.lp-mstrip .lp-strip__lower .lp-knob--pan { grid-row: 12; grid-column: 1; align-self: center; }
+.lp-mstrip .lp-strip__lower .lp-faderbox { grid-row: 13; grid-column: 1; justify-self: center; }
+.lp-mstrip .lp-strip__lower .lp-meter { grid-row: 13; grid-column: 1; justify-self: center; margin-left: 44px; }
+.lp-mstrip .lp-strip__lower .lp-peak { grid-row: 14; grid-column: 1; }
+.lp-mstrip .lp-strip__lower .lp-ms { grid-row: 15; grid-column: 1; }
+.lp-mstrip .lp-strip__lower .lp-db { display: none; }
+
 `;
 
 export function ensureLogicStyles() {

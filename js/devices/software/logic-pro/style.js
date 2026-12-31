@@ -131,6 +131,11 @@ const CSS = `
 .lp-head:has(> .lp-auto-param) > .lp-m { grid-column: 6; justify-self: end; }
 .lp-head:has(> .lp-auto-param) > .lp-s { grid-column: 6; justify-self: end; margin-right: -28px; }
 .lp-head:has(> .lp-auto-param) .lp-head__mix { display: none; }
+/* Handy: Plugin-Fenster schmaler, an der rechten Kante ausgerichtet – linke Regler bleiben nach dem Zonen-Tipp sichtbar */
+body[data-layout="stacked"] .lp-pwin { width: calc(var(--lp-pwin-phone-w) * 1px); left: calc((var(--lp-pwin-x) + var(--lp-pwin-w) - var(--lp-pwin-phone-w)) * 1px); }
+body[data-layout="stacked"] .lp-pwin__body { padding: 12px 6px; }
+body[data-layout="stacked"] .lp-pwin .lp-knob--big { width: 56px; height: 56px; }
+body[data-layout="stacked"] .lp-pwin .lp-knob--big::after { transform-origin: 50% 25px; }
 `;
 
 export function ensureLogicStyles() {

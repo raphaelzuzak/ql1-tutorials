@@ -104,6 +104,10 @@ export const PLUGIN_MENU = {
 /** Plugin-Fenster: angezeigte Regler je Plugin (nur schematisch). */
 export const PLUGIN_WINDOW = {
   rect: { x: 420, y: 170, width: 600, height: 400 },
+  /** Handy (gestapeltes Layout): schmaleres Plugin-Fenster, rechte Kante bleibt an derselben Stelle.
+   *  Nach dem Zonen-Tipp auf „Schließen“ (353 %) sind so auch die linken Regler im Bild.
+   *  // ANNAHME: 380 Designpixel passen bei 353 % auf 390 px Bildschirmbreite (sichtbar ca. 408 Designpixel). */
+  phoneWidth: 380,
   controls: {
     'channel-eq': ['Low Cut', 'Low Shelf', 'Peak 1', 'Peak 2', 'High Shelf', 'High Cut'],
     compressor: ['Threshold', 'Ratio', 'Attack', 'Release', 'Make Up', 'Mix'],
@@ -277,6 +281,7 @@ export const CSS_VARS = {
   'lp-pwin-y': PLUGIN_WINDOW.rect.y,
   'lp-pwin-w': PLUGIN_WINDOW.rect.width,
   'lp-pwin-h': PLUGIN_WINDOW.rect.height,
+  'lp-pwin-phone-w': PLUGIN_WINDOW.phoneWidth,
   'lp-smenu-x': SEND_MENU.rect.x,
   'lp-smenu-y': SEND_MENU.rect.y,
   'lp-smenu-w': SEND_MENU.rect.width,
